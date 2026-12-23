@@ -19,6 +19,7 @@ const SPECS={
  potion:{n:"藥劑之國",w:"煉藥坊",v:"煉藥",d:"研發回復與強化藥劑",i:1,mat:"herb",buff:["heal",.1,"國民回復藥效果"]},
  magic:{n:"魔法之國",w:"附魔塔",v:"附魔",d:"替武器與護甲附上魔力",i:2,mat:"crystal",buff:["crit",.02,"國民爆擊率"]},
  farm:{n:"農牧之國",w:"農莊",v:"烹調",d:"料理長效的戰鬥餐點",i:3,mat:"hide",buff:["hp",.03,"國民生命"]},
+ quest:{n:"任務之國",w:"編年館",v:"撰寫",d:"永久中立，設置大量放置物、場景與故事線",i:5,mat:"hide",buff:["xp",.04,"國民經驗"]},
  trade:{n:"商貿之國",w:"大市集",v:"交易",d:"低價供應各種材料",i:4,mat:"ore",buff:["gold",.05,"國民金幣收穫"]}
 };
 const POTIONS={heal:{n:"回復藥",i:16,lv:1,d:"回復一半生命",c:{herb:3},g:5},power:{n:"力量藥",i:17,lv:2,d:"攻擊 +30%，三分鐘",c:{herb:4,hide:1},g:12},iron:{n:"鐵膚藥",i:18,lv:3,d:"防禦 +40%，三分鐘",c:{herb:4,ore:2},g:18},luck:{n:"幸運藥",i:19,lv:4,d:"掉落加倍，五分鐘",c:{herb:6,crystal:2},g:30},dew:{n:"天露",i:20,lv:5,d:"生命全滿，攻防 +30%，五分鐘",c:{herb:10,crystal:4,star:1},g:60}};
@@ -27,7 +28,8 @@ const BUFF={power:{atk:.3,m:3},iron:{def:.4,m:3},luck:{luck:1,m:5},dew:{atk:.3,d
 const NPCN=[
  {id:"npc0",npc:1,n:"奧德蘭王國",spec:"forge",pts:60,cul:0,color:"#3f73c8",motto:"法出於劍，劍繫於誓。",king:{n:"艾蓮諾女王"},m:[],tax:10,gold:0},
  {id:"npc1",npc:1,n:"曜朝",spec:"potion",pts:60,cul:1,color:"#c93a2b",motto:"天命無常，惟德是輔。",king:{n:"長公主曜寧"},m:[],tax:10,gold:0},
- {id:"npc2",npc:1,n:"日冕神庭",spec:"magic",pts:60,cul:2,color:"#e0a624",motto:"凡光所至，皆為神土。",king:{n:"聖座瑟拉菲"},m:[],tax:10,gold:0}];
+ {id:"npc2",npc:1,n:"日冕神庭",spec:"magic",pts:60,cul:2,color:"#e0a624",motto:"凡光所至，皆為神土。",king:{n:"聖座瑟拉菲"},m:[],tax:10,gold:0},
+ {id:"npc3",npc:1,n:"無名驛",spec:"quest",pts:60,cul:0,color:"#4f8a94",motto:"不問來處，只問故事。",king:{n:"驛長"},m:[],tax:0,gold:0,qs:4}];
 const NLV=[0,60,200,450,900],FOUND={lv:3,gold:150};
 const MAIN=[
  {n:"初到帝墟",d:"葛溫把一張皺巴巴的告示塞給你：「想在這裡活下去，先去西邊的銀溪林練練手。」",t:"kill",z:"forest",c:3,g:20,xp:20},
@@ -43,7 +45,7 @@ const fresh=(n,s)=>({v:1,n,s,l:1,x:0,hp:52,g:30,z:"hub",px:13,py:18,b:{ore:0,her
 const need=l=>Math.round(26*l**1.45);
 const nlv=n=>n?NLV.filter(x=>n.pts>=x).length:0;
 function stats(h,nat,now=Date.now()){const B=k=>Object.entries(h.buf).reduce((a,[b,u])=>a+(u>now?BUFF[b]?.[k]||0:0),0),N=k=>nat&&SPECS[nat.spec].buff[0]===k?SPECS[nat.spec].buff[1]*nlv(nat):0,E=(o,k)=>o.e===k?o.el:0;
- return{hp:Math.round((40+12*h.l+12*h.a.t)*(1+B("hp")+N("hp"))),atk:Math.round((6+2*h.l+5*h.w.t)*(1+B("atk")+N("atk")+.08*(E(h.w,"flame")+E(h.a,"flame")))),def:Math.round((2+h.l+3*h.a.t)*(1+B("def"))),crit:.05+N("crit"),drain:.04*(E(h.w,"drain")+E(h.a,"drain")),ward:.05*(E(h.w,"ward")+E(h.a,"ward")),luck:B("luck"),gold:1+N("gold"),heal:.5*(1+N("heal"))}}
+ return{hp:Math.round((40+12*h.l+12*h.a.t)*(1+B("hp")+N("hp"))),atk:Math.round((6+2*h.l+5*h.w.t)*(1+B("atk")+N("atk")+.08*(E(h.w,"flame")+E(h.a,"flame")))),def:Math.round((2+h.l+3*h.a.t)*(1+B("def"))),crit:.05+N("crit"),drain:.04*(E(h.w,"drain")+E(h.a,"drain")),ward:.05*(E(h.w,"ward")+E(h.a,"ward")),luck:B("luck"),gold:1+N("gold"),heal:.5*(1+N("heal")),xp:1+N("xp")}}
 const hit=(a,d,w=0)=>Math.max(1,Math.round(a*(.85+R()*.3)*20/(20+d)*(1-w)));
 function gain(h,x){h.x+=x;let up=0;while(h.l<20&&h.x>=need(h.l)){h.x-=need(h.l);h.l++;up++}if(h.l>=20)h.x=Math.min(h.x,need(20));return up}
 function loot(h,m,S){const r=[],k=1+S.luck,add=(i,n)=>{h.b[i]+=n;r.push([i,n])},g=Math.round(m.g*(.8+R()*.4)*S.gold);h.g+=g;
@@ -71,6 +73,22 @@ const boardOk=(h,q)=>q.t==="mob"?q.k>=q.c:h.b[q.m]>=q.c;
 const mainK=(h,q)=>q.t==="have"?Math.min(q.c,h.b[q.m]):q.t==="nation"?+!!h.nat:Math.min(q.c,h.qc);
 function onKill(h,m,z){const q=MAIN[h.q];if(q&&(q.t==="kill"&&q.z===z||q.t==="mob"&&q.m===m.i))h.qc++;h.board.forEach(b=>{if(b.t==="mob"&&b.m===m.i&&b.k<b.c)b.k++})}
 function onCraft(h,s){const q=MAIN[h.q];if(q?.t==="craft"&&q.s===s)h.qc++}
-const clean=(id,d)=>{if(!d||typeof d.n!=="string"||!SPECS[d.spec])return null;return{id,n:d.n.slice(0,10),spec:d.spec,pts:cl(+d.pts||0,0,1e6),cul:cl(d.cul|0,0,2),color:/^#[0-9a-f]{6}$/i.test(d.color)?d.color:"#888888",motto:String(d.motto||"").slice(0,30),king:{id:d.king?.id,n:String(d.king?.n||"").slice(0,12)},m:Array.isArray(d.m)?d.m.slice(0,200):[],tax:cl(+d.tax||0,0,30),gold:cl(+d.gold||0,0,1e7),at:+d.at||0}};
+const clean=(id,d)=>{if(!d||typeof d.n!=="string"||!SPECS[d.spec])return null;return{id,n:d.n.slice(0,10),spec:d.spec,pts:cl(+d.pts||0,0,1e6),cul:cl(d.cul|0,0,2),color:/^#[0-9a-f]{6}$/i.test(d.color)?d.color:"#888888",motto:String(d.motto||"").slice(0,30),king:{id:d.king?.id,n:String(d.king?.n||"").slice(0,12)},m:Array.isArray(d.m)?d.m.slice(0,200):[],tax:cl(+d.tax||0,0,30),gold:cl(+d.gold||0,0,1e7),qs:+d.qs||0,open:!!d.open,at:+d.at||0}};
 return{wareCost,wearLv,ware,worth,take,drop,fresh,need,nlv,stats,hit,gain,loot,fee,gearCost,enchCost,price,can,pay,costText,boardNew,boardText,boardOk,mainK,onKill,onCraft,clean}})();
+// 放置物上限 [物件, 場景, 任務]，需與資料庫 game.cap 一致
+const buildCap=n=>{const v=Rpg.nlv(n);return n.spec==="quest"?[100+50*v,4+v,40+10*v]:[8+4*v,0,2]};
+const THEMES={n0:"草原城鎮",n1:"秋色庭園",n2:"雪原聖地",forest:"幽暗森林",mine:"礦山荒地",desert:"沙漠古墟",swamp:"迷霧沼澤"};
+const LOOKN=["獅心女王","王國元帥","邊境遊俠","攝政公主","龍驤將軍","尚書令","審判官","聖女","村民","村婦","老者","衛兵","商人","黑袍人"];
+const PROPN={oak:"橡樹",pine:"松樹",autumn:"楓樹",snowpine:"雪松",bamboo:"竹叢",dead:"枯樹",bush:"灌木",flowers:"花圃",cactus:"仙人掌",rock:"岩石",crag:"尖峰",crystal:"魔晶簇",statue:"雕像",column:"石柱",wall:"城牆",fence:"木柵",lamp:"路燈",fire:"營火",well:"水井",tent:"帳篷",crate:"貨箱",grave:"墓碑",house0:"木屋",house1:"東方小屋",house2:"圓頂屋"};
+const STEPN={talk:"與人對話",find:"尋找地點或物品",kill:"打倒怪物",give:"交付材料",ask:"回答謎題",go:"前往場景"};
+// 內建的任務之國，也是玩家創作時的示範
+const TALES={scenes:[{i:"dock",n:"霧中渡口",t:"swamp"},{i:"lib",n:"遺忘書庫",t:"n2"}],open:false,cap:[150,5,50],done:{},docs:[{a:"npc00000",n:"驛長",o:[
+ {i:"a",k:"npc",x:10,y:13,l:10,n:"驛長老莫",t:"歡迎來到無名驛。這裡不屬於任何一國，刀劍請收好，故事請留下。"},{i:"b",k:"npc",x:16,y:13,l:9,n:"織夢的阿蘿",t:"你聽見了嗎？霧裡有人在數船。"},{i:"c",k:"door",x:19,y:19,n:"往霧中渡口",to:"dock"},{i:"d",k:"door",x:7,y:19,n:"往遺忘書庫",to:"lib"},
+ {i:"e",k:"prop",x:10,y:19,p:"lamp"},{i:"f",k:"prop",x:16,y:19,p:"lamp"},{i:"g",k:"prop",x:9,y:10,p:"flowers"},{i:"h",k:"prop",x:17,y:10,p:"flowers"},{i:"i",k:"prop",x:4,y:19,p:"tent"},{i:"j",k:"prop",x:5,y:21,p:"fire"},{i:"k",k:"prop",x:22,y:18,p:"well"},{i:"l",k:"sign",x:15,y:21,n:"驛站守則",t:"一、此地永久中立。二、任何人都可以留下故事。三、聽完別人的故事，記得道謝。"},{i:"m",k:"prop",x:21,y:22,p:"crate"},
+ {i:"n",k:"npc",s:"dock",x:14,y:18,l:13,n:"擺渡人",t:"船還沒到齊，我不能走。"},{i:"o",k:"chest",s:"dock",x:20,y:12,n:"泡水的木箱",t:"箱子裡只有一卷濕透的名冊，每個名字後面都畫著一艘小船。"},{i:"p",k:"prop",s:"dock",x:11,y:19,p:"lamp"},{i:"q",k:"mob",s:"dock",x:7,y:11,m:9,c:3},{i:"r",k:"prop",s:"dock",x:17,y:20,p:"crate"},{i:"s",k:"prop",s:"dock",x:9,y:21,p:"grave"},{i:"t",k:"prop",s:"dock",x:8,y:22,p:"grave"},
+ {i:"u",k:"npc",s:"lib",x:13,y:12,l:5,n:"無面館長",t:"安靜。書正在作夢。"},{i:"v",k:"sign",s:"lib",x:9,y:16,n:"第一座書架",t:"「最後一位共主不是死於戰場，他死於無人敢對他說實話。」"},{i:"w",k:"sign",s:"lib",x:17,y:16,n:"第二座書架",t:"「天冠裂開那天，有三個孩子各撿走一片。他們原本是朋友。」"},{i:"x",k:"prop",s:"lib",x:10,y:9,p:"column"},{i:"y",k:"prop",s:"lib",x:16,y:9,p:"column"},{i:"z",k:"prop",s:"lib",x:13,y:8,p:"statue"}],
+ q:[{i:"q1",n:"霧裡數船的人",l:"最後一班渡船",v:"a",lv:1,g:30,d:"渡口的擺渡人三十年沒離開過了。每到起霧，他就開始數船。你去看看他好嗎？帶上一句話：驛站還替他留著燈。",e:"他聽見燈還亮著，是什麼表情？……算了，別告訴我。",s:[{t:"go",s:"dock"},{t:"talk",o:"n",d:"燈……還亮著？那表示還有人記得。可是名冊不見了，沒有名冊，我不知道該等誰。"},{t:"find",o:"o",d:"你撈起木箱裡的名冊。最後一頁寫著擺渡人自己的名字。"},{t:"talk",o:"n",d:"原來最後一個沒上船的人，是我自己。"}]},
+ {i:"q2",n:"送他一程",l:"最後一班渡船",v:"n",r:"q1",lv:2,g:40,d:"岸邊那些骨頭是當年的船工，他們也還在等開船的號令。讓他們放下吧，然後我就走。",e:"霧散了。渡口空空的，只剩一盞燈，和一支還溫著的槳。",s:[{t:"kill",m:9,c:3},{t:"talk",o:"n",d:"聽見了嗎？這次換我被數進去了。"}]},
+ {i:"q3",n:"作夢的書",l:"三個孩子",v:"b",lv:1,g:30,d:"書庫裡有兩座書架在說同一個故事，卻各說一半。你替我去聽完整，好不好？",e:"所以他們原本是朋友啊。難怪我每次織到這裡，線都會斷。",s:[{t:"find",o:"v",d:"你記下第一座書架的話：共主死於無人敢對他說實話。"},{t:"find",o:"w",d:"你記下第二座書架的話：三個孩子各撿走一片天冠，他們原本是朋友。"},{t:"ask",o:"u",d:"館長沒有臉，卻像在看你。「撿走天冠的孩子，一共有幾個？」",a:"3|三|三個|3個"}]},
+ {i:"q4",n:"缺了一頁",l:"三個孩子",v:"u",r:"q3",lv:2,g:50,d:"第三座書架是空的，因為第三個孩子還活著。我需要三張獸皮來裝訂那一頁，等那個人自己來寫。",e:"館長把空白的一頁夾進書裡，遞給你一支筆。「也許就是你。」",s:[{t:"give",o:"u",m:"hide",c:3,d:"很好。空白，是最誠實的紙。"}]}]}]};
 if(typeof module!=="undefined")module.exports={Rpg,MOBS,ZONES,MAIN,ZONEBLOCK,SPECS};

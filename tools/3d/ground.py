@@ -1,0 +1,61 @@
+import numpy as np,cv2,json,re
+src=open('/home/claude/build/zones.py').read()
+# 重跑原本的產生器，只取道路與廣場遮罩（亂數順序不變，碰撞資料因此一致）
+src=src[:src.index("bs=Image.new('RGBA',(48*10,48))")].replace("open('map.py')","open('/home/claude/build/map.py')")
+src=src.replace("im=Image.fromarray(img).convert('RGBA');blk=","MASK[name]=(rd.copy(),(np.hypot((xx-C[0]),(yy-C[1])*1.15)<plaza*16) if plaza else np.zeros((H,W),bool),(noise2(40)>.5));im=Image.fromarray(img).convert('RGBA');blk=").replace("im.convert('RGB').quantize(160,dither=0).save(","0 and (")
+MASK={}
+def noise2(s): return np.zeros((480,416))
+src=src.replace("noise2(40)>.5","np.zeros((H,W))>1")
+exec(src)
+old=json.load(open('/home/claude/build/zones.json'));print('collision same:',{k:Z[k]==old[k] for k in Z})
+K=48;TW,TH=26,30;W,H=TW*K,TH*K;rg=np.random.default_rng(3)
+def fbm(s,o=5):
+    a=np.zeros((H,W),np.float32)
+    for i in range(o):
+        n=rg.standard_normal((int(H/s)+4,int(W/s)+4)).astype(np.float32);a+=cv2.resize(n,(W+int(3*s),H+int(3*s)),interpolation=cv2.INTER_CUBIC)[:H,:W]*.55**i;s=max(1.5,s/2)
+    return (a-a.mean())/a.std()
+def strokes(n,l,wd):
+    a=np.zeros((H,W),np.float32)
+    xs=rg.integers(0,W,n);ys=rg.integers(0,H,n);an=rg.normal(-2.0,.5,n);L=rg.uniform(l*.5,l,n);v=rg.uniform(-1,1,n)
+    for x,y,t,q,c in zip(xs,ys,an,L,v): cv2.line(a,(int(x),int(y)),(int(x+np.cos(t)*q),int(y+np.sin(t)*q)),float(c),wd,cv2.LINE_AA)
+    return a
+def col(c,f): return np.array(c,np.float32)[None,None]*f[...,None]
+def light(h,k): # 高度場受光（光從右側來）
+    gx=cv2.Sobel(h,cv2.CV_32F,1,0,ksize=3);gy=cv2.Sobel(h,cv2.CV_32F,0,1,ksize=3);return np.clip(1-(gx*.8-gy*.6)*k,.45,1.7)
+def grass(c,c2):
+    f=fbm(90,6);s=strokes(60000,9,1);b=fbm(6,3);t=np.clip(f*.35+.5,0,1)[...,None]
+    return (col(c,1+s*.32+b*.09)*(1-t)+col(c2,1+s*.32+b*.09)*t)*light(b*.5+s*.6,.06)[...,None]
+def rough(c,c2,k=.12,sc=60):
+    f=fbm(sc,7);b=fbm(5,4);t=np.clip(f*.35+.5,0,1)[...,None];return (col(c,1+b*.1)*(1-t)+col(c2,1+b*.1)*t)*light(b+f*1.2,k)[...,None]
+def paving(c,cell=24,run=2,rot=False,k=.9):
+    yy,xx=np.mgrid[0:H,0:W];r=yy//cell;x2=xx+(r%2)*cell*run//2;q=x2//(cell*run);j=rg.random((H//cell+2,W//(cell*run)+3)).astype(np.float32);v=j[r,q]
+    ex=np.minimum(x2%(cell*run),cell*run-1-x2%(cell*run));ey=np.minimum(yy%cell,cell-1-yy%cell);e=np.minimum(ex,ey).astype(np.float32);h=np.clip(e/3.5,0,1)
+    b=fbm(5,4);tone=.8+v*.34+b*.055;return col(c,tone)*light(h*3+b*.4,.1)[...,None]*(np.clip(e/1.8,0,1)*.62+.38)[...,None]
+def cobble(c,n=5200):
+    p=np.stack([rg.uniform(0,W,n),rg.uniform(0,H,n)],1).astype(np.float32);from scipy.spatial import cKDTree
+    yy,xx=np.mgrid[0:H,0:W];q=np.stack([xx.ravel(),yy.ravel()],1);d,i=cKDTree(p).query(q,k=2,workers=-1);e=(d[:,1]-d[:,0]).reshape(H,W).astype(np.float32);v=rg.random(n).astype(np.float32)[i[:,0]].reshape(H,W);h=np.clip(e/7,0,1)**.6;b=fbm(5,3)
+    return col(c,.74+v*.42+b*.05)*light(h*4,.09)[...,None]*(np.clip(e/3,0,1)*.62+.38)[...,None]
+def up(m,bl=5): 
+    a=cv2.resize(m.astype(np.float32),(W,H),interpolation=cv2.INTER_LINEAR);a=cv2.GaussianBlur(a,(0,0),bl);n=fbm(7,3);return np.clip((a-.5+n*.09)*7+.5,0,1)[...,None]
+G1=lambda:grass((40,66,24),(60,84,34))
+def compose(name,base,road,plz):
+    rd,pz,_=MASK[name];g=base();r=up(rd);edge=np.clip(1-np.abs(r-.5)*2,0,1);g=g*(1-r)+road()*r;g*=1-edge*.35
+    if pz.any():
+        p=up(pz,3);pv=plz();e=np.clip(1-np.abs(p-.5)*2,0,1);g=g*(1-p)+pv*p;g*=1-e*.5
+        # 廣場外圈石緣
+        dd=cv2.distanceTransform(cv2.resize(pz.astype(np.uint8),(W,H),interpolation=cv2.INTER_NEAREST),cv2.DIST_L2,5);rim=((dd>5)&(dd<17)).astype(np.float32);rim=cv2.GaussianBlur(rim,(0,0),1)[...,None];g=g*(1-rim)+g*.62*rim
+    g*=(1+fbm(260,3)*.07)[...,None];g=np.clip(g,0,255)
+    # 俯視 → 45 度
+    OW,OH=(TW+TH)*48,(TW+TH)*24;s=48/K;A=np.float32([[s,-s,TH*48],[s*.5,s*.5,0]]);o=cv2.warpAffine(cv2.GaussianBlur(g.astype(np.float32),(0,0),.55),A,(OW,OH),flags=cv2.INTER_LINEAR,borderValue=(0,0,0))
+    Image.fromarray(o.astype(np.uint8)).save(f'/home/claude/game/art/g_{name}.webp',quality=68,method=6);return o
+dirt=lambda:rough((104,80,54),(128,100,68),.1,40)
+R={}
+R['hub']=compose('hub',G1,lambda:cobble((128,116,98)),lambda:paving((150,142,128),24,2))
+R['forest']=compose('forest',lambda:grass((30,52,20),(46,66,28)),dirt,None)
+R['mine']=compose('mine',lambda:rough((74,68,62),(98,88,76),.075),dirt,None)
+R['desert']=compose('desert',lambda:rough((158,122,74),(184,146,92),.03,110),lambda:rough((186,152,104),(202,170,120),.05,60),None)
+R['swamp']=compose('swamp',lambda:grass((38,42,24),(56,50,32)),lambda:rough((66,54,38),(82,68,46),.12,40),None)
+R['n0']=compose('n0',G1,lambda:cobble((124,112,94)),lambda:paving((138,120,104),24,2))
+R['n1']=compose('n1',lambda:grass((52,68,26),(88,84,36)),lambda:paving((128,116,104),16,2),lambda:paving((132,74,60),16,3))
+R['n2']=compose('n2',lambda:rough((186,196,212),(222,230,240),.022,80),lambda:cobble((136,140,152)),lambda:paving((186,184,190),32,1))
+v=np.vstack([np.hstack([cv2.resize(R[k],(896,448)) for k in r]) for r in(['hub','forest'],['mine','desert'],['swamp','n0'],['n1','n2'])]);Image.fromarray(v.astype(np.uint8)).save('g.png')
