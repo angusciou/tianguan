@@ -1,0 +1,33 @@
+// 連線層（Supabase 版）。資料只透過 tgj_* 函式讀寫，即時位置與更新通知走 Realtime 廣播。
+// 這裡的金鑰是可公開的 publishable key，權限由資料庫函式把關。
+const Net=(()=>{
+const URL_="https://ihjvmuagdzjewspuydsu.supabase.co",PUB="sb_publishable_C_NUZLfd14gwE-mSsxBUqA_WrbY3s4Y";
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let key=ls.get("tgj-key"),me=null,job=null,ok=false,first=null;
+const rpc=async(f,a)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(URL_+"/rest/v1/rpc/"+f,{method:"POST",signal:c.signal,headers:{apikey:PUB,"content-type":"application/json"},body:JSON.stringify(a||{})}),x=await r.text();if(!r.ok){let m=x;try{m=JSON.parse(x).message}catch(e){}throw Error(m)}return x?JSON.parse(x):null}finally{clearTimeout(t)}};
+const newKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
+function login(){return job||(job=(async()=>{if(!key){key=newKey();ls.set("tgj-key",key)}for(let i=0;i<2;i++)try{first=await rpc("tgj_login",{k:key});me=first.id;ok=true;return true}catch(e){await new Promise(r=>setTimeout(r,700))}job=null;return false})())}
+// ---- 即時通道
+let sb=null;const chan=(n,on)=>{try{sb=sb||supabase.createClient(URL_,PUB,{auth:{persistSession:false,autoRefreshToken:false}});return sb.channel(n,{config:{broadcast:{self:false}}}).on("broadcast",{event:"m"},p=>on(p.payload))}catch(e){return null}},send=(c,p)=>{try{c?.send({type:"broadcast",event:"m",payload:p})}catch(e){}},drop=c=>{try{c&&sb.removeChannel(c)}catch(e){}};
+const later=(f,ms)=>{let t=0;return()=>{if(!t)t=setTimeout(()=>{t=0;f()},ms)}};
+// ---- 國家
+let nch=null;const ping=later(()=>send(nch,{}),900);
+function watchAll(_,cb,bad){let stop=false,miss=0;const load=async()=>{try{const o=await rpc("tgj_nations");miss=0;if(!stop)cb(o)}catch(e){if(++miss===2&&!stop)bad()}},soon=later(load,500);nch=chan("tgj:nations",soon);nch?.subscribe();load();const t=setInterval(()=>document.hidden||load(),30000);watchAll.now=load;return()=>{stop=true;clearInterval(t);drop(nch);nch=null}}
+async function nation(id,act,a={}){const r=await rpc("tgj_nation",{k:key,nid:id,act,a});if(act==="found"||act==="join")first.nation=r;if(act==="leave")first.nation=null;ping();watchAll.now?.();return r}
+// ---- 國戰棋局
+let mch=null,mc=null;const mping=later(()=>send(mch,{}),500),get=c=>rpc("tgj_match_get",{c});
+function watch(c,cb,bad){let stop=false,miss=0;const load=async()=>{try{const d=await get(c);miss=0;if(!stop&&d)cb(d)}catch(e){if(++miss===4&&!stop)bad()}},soon=later(load,150);mch=chan("tgj:match:"+c,soon);mch?.subscribe();mc=c;load();const t=setInterval(()=>document.hidden||load(),9000),v=()=>document.hidden||load();document.addEventListener("visibilitychange",v);return()=>{stop=true;clearInterval(t);document.removeEventListener("visibilitychange",v);drop(mch);mch=mc=null}}
+let q=null,busy=false,fail=null;
+function commit(c,s,bad){q={c,s:JSON.parse(JSON.stringify(s))};fail=bad;if(!busy)flush()}
+async function flush(){busy=true;while(q){const x=q;q=null;let r=null;for(let i=0;i<4&&r===null;i++)try{r=await rpc("tgj_match_put",{k:key,c:x.c,d:x.s})}catch(e){if(q)break;await new Promise(z=>setTimeout(z,600+i*1200))}if(r)mping();else if(!q)fail?.(r===false?"stale":"net");else if(r===false){q=null;fail?.("stale")}}busy=false}
+const create=async d=>rpc("tgj_match_new",{k:key,nick:d.seats[0].name}),sit=async(c,f,n)=>{const r=await rpc("tgj_match_sit",{k:key,c,f,nick:n});mping();return r},list=()=>rpc("tgj_match_list",{k:key});
+// ---- 同地圖的玩家：只在換目的地時送出，節省即時訊息額度
+let R=null;async function room(){if(R)return R;let st={},ch=null,z="",live=false,cb=null,ps=new Map(),say=0;const id=me.slice(0,8)+Math.random().toString(36).slice(2,6);
+ const out=()=>cb&&cb({peers:[...ps.values()],left:[]}),tell=t=>live&&send(ch,{t,id,s:st}),answer=()=>setTimeout(()=>tell("st"),Math.random()*900);
+ const hear=p=>{if(!p||typeof p.id!=="string"||p.id===id)return;if(p.t==="bye"){const o=ps.get(p.id);ps.delete(p.id);cb&&cb({peers:[...ps.values()],left:o?[o]:[]});return}if(!p.s||typeof p.s!=="object"||(!ps.has(p.id)&&ps.size>=60))return;ps.set(p.id,{peer:p.id,sameTab:false,presence:p.s,updatedAt:Date.now()});out();if(p.t==="hi")answer()};
+ const move=n=>{tell("bye");drop(ch);ch=null;live=false;z=n;ps=new Map();out();if(!n)return;const c=ch=chan("tgj:zone:"+n,p=>c===ch&&hear(p));c?.subscribe(s=>{if(c!==ch)return;live=s==="SUBSCRIBED";if(live)tell("hi")})};
+ setInterval(()=>{tell("st");const t=Date.now();let k=0;for(const[i,p]of ps)if(t-p.updatedAt>65000){ps.delete(i);k=1}if(k)out()},25000);addEventListener("pagehide",()=>tell("bye"));
+ return R={gap:1200,async presence(p){st={...st,...p};for(const k in st)if(st[k]===null)delete st[k];if(p.say){clearTimeout(say);say=setTimeout(()=>{delete st.say},5000)}if(st.z!==z)move(st.z||"");else tell("st")},onPeers(f){cb=f;out()}}}
+const savePriv=async(slot,o)=>{if(ok)try{await rpc("tgj_save",{k:key,slot,data:o})}catch(e){}},loadPriv=async s=>first?.[s]||null;
+return{get ready(){return login()},idle:()=>!key,hint:"目前連不上伺服器，請確認網路後重新整理。單人與同機模式仍然可以玩。",key:()=>key,useKey(k){for(const x of["tgj-hero","tgj-solo"])try{localStorage.removeItem(x)}catch(e){}ls.set("tgj-key",k);location.reload()},link:c=>location.origin+location.pathname+"#"+c,
+ room,nation,watchAll,savePriv,loadPriv,saveSolo:o=>savePriv("solo",o),loadSolo:()=>loadPriv("solo"),create,get,sit,watch,commit,list,drive:async()=>true,get myNation(){return first?.nation??null},get uid(){return me},get ok(){return ok},readonly:false}})();
