@@ -47,7 +47,18 @@ function tap(wx,wy){if(open||P.down)return;const x=wx/T-.5,y=wy/T-.5,near=(a,r,d
  const n=nodes.find(n=>!n.t&&near(n,.9));if(n)return go({x:n.x,y:n.y,near:1.5,node:n});
  const s=spots().find(s=>Math.abs(s.x-x)<(s.k==="gate"?1.6:1.8)&&y>s.y-(s.k==="gate"?1:s.k==="hall"||s.k==="throne"?4:3.4)&&y<s.y+1);if(s)return go({x:s.x,y:s.y+(s.k==="gate"?0:1),near:1.5,spot:s});
  const e=ZONES[h.z]?.exits.find(e=>near(e,1.7));if(e)return go({x:e.x,y:e.y,near:.5,exit:e});
- go({x:Math.max(0,Math.min(W-1,Math.round(x))),y:Math.max(0,Math.min(H-1,Math.round(y)))})}
+}
+// ---------- 搖桿與動作鍵：在地圖上拖曳就是搖桿，輕點人事物才是互動
+let stick=null,dragged=false;
+function stickTo(e){const dx=e.clientX-stick.x,dy=e.clientY-stick.y,d=Math.hypot(dx,dy);if(!stick.on&&d<9)return;const el=$("#wstick"),b=$("#wstage").getBoundingClientRect();if(!stick.on){stick.on=dragged=true;el.classList.add("on");el.style.left=stick.x-b.left-59+"px";el.style.top=stick.y-b.top-59+"px"}
+ const m=Math.min(d,44)/(d||1);el.firstElementChild.style.transform=`translate(${dx*m}px,${dy*m}px)`;const f=Math.min(1,d/40);stick.vx=d>7?dx/d*f:0;stick.vy=d>7?dy/d*f:0}
+function stickOff(){if(!stick)return;stick=null;const el=$("#wstick");el.classList.remove("on");el.style.left=el.style.top="";el.firstElementChild.style.transform=""}
+const dist=a=>Math.hypot(a.x-P.x,a.y-P.y);
+function nearest(){const by=(l,r)=>l.filter(a=>dist(a)<r).sort((a,b)=>dist(a)-dist(b))[0],live=mobs.filter(m=>m.hp>0),q=by(live.filter(m=>m.angry>0),4)||by(live,2.2);if(q)return{t:"攻擊",g:{x:q.x,y:q.y,near:1.5,mob:q}};
+ const s=spots().map(s=>({...s,y:s.y+(s.k==="gate"?0:1),s})).filter(s=>dist(s)<2.6).sort((a,b)=>dist(a)-dist(b))[0];if(s)return{t:{gate:"傳送",market:"交易",work:"進入",hall:"進入"}[s.k]||"查看",g:{x:s.x,y:s.y,near:1.5,spot:s.s}};
+ const n=by(nodes.filter(n=>!n.t),2);if(n)return{t:"採集",g:{x:n.x,y:n.y,near:1.5,node:n}};const f=by(live,7);if(f)return{t:"攻擊",g:{x:f.x,y:f.y,near:1.5,mob:f}};return null}
+function act(){if(open||P.down)return;const n=nearest();if(n)go(n.g)}
+function actLabel(){const n=nearest(),b=$("#wact"),t=n?n.t:"動作";if(b.textContent!==t)b.textContent=t;const k="act"+(t==="攻擊"?" hot":"")+(n?"":" off");if(b.className!==k)b.className=k}
 function arrive(){const g=goal;if(!g)return;if(g.mob)return;goal=null;const d=Math.hypot(g.x-P.x,g.y-P.y);if(d>(g.near??0)+1.2)return;
  if(g.exit)return enter(g.exit.to,...g.exit.at);
  if(g.node&&!g.node.t){g.node.t=18;const n=1+(Math.random()<.4?1:0);h.b[g.node.k]+=n;pop(g.node.x,g.node.y,"+"+n+" "+ITEMS[g.node.k].n,"#b8f0a0");save();hud()}
@@ -56,11 +67,12 @@ const pop=(x,y,t,c)=>fx.push({x,y,t,c,a:0});
 // ---------- 主迴圈
 function tick(t){if(!on)return;raf=requestAnimationFrame(tick);const dt=Math.min(.05,(t-last)/1000||0);last=t;const S=st();cool.p-=dt;cool.rest+=dt;
  let sp=4.6*dt,vx=0,vy=0;if(!open){vx=(keys.d||keys.ArrowRight?1:0)-(keys.a||keys.ArrowLeft?1:0);vy=(keys.s||keys.ArrowDown?1:0)-(keys.w||keys.ArrowUp?1:0)}
+ if(stick?.on&&!open){vx=stick.vx;vy=stick.vy}
  let moving=false;
- if((vx||vy)&&!P.down){path=[];goal=foe=null;const l=Math.hypot(vx,vy);const nx=P.x+vx/l*sp,ny=P.y+vy/l*sp;if(free(Math.round(nx),Math.round(P.y)))P.x=nx;if(free(Math.round(P.x),Math.round(ny)))P.y=ny;if(vx)P.face=vx;moving=true;const e=ZONES[h.z]?.exits.find(e=>Math.hypot(e.x-P.x,e.y-P.y)<.6);if(e)return enter(e.to,...e.at)}
+ if((vx||vy)&&!P.down){path=[];goal=foe=null;const l=Math.max(1,Math.hypot(vx,vy));const nx=P.x+vx/l*sp,ny=P.y+vy/l*sp;if(free(Math.round(nx),Math.round(P.y)))P.x=nx;if(free(Math.round(P.x),Math.round(ny)))P.y=ny;if(Math.abs(vx)>.15)P.face=Math.sign(vx);moving=true;const e=ZONES[h.z]?.exits.find(e=>Math.hypot(e.x-P.x,e.y-P.y)<.6);if(e)return enter(e.to,...e.at)}
  else if(path.length&&!P.down){moving=true;while(sp>0&&path.length){const[a,b]=path[0],d=Math.hypot(a-P.x,b-P.y);if(a!==P.x&&Math.abs(a-P.x)>.05)P.face=Math.sign(a-P.x);if(d<=sp){P.x=a;P.y=b;sp-=d;path.shift()}else{P.x+=(a-P.x)/d*sp;P.y+=(b-P.y)/d*sp;sp=0}}if(!path.length)arrive()}
  else if(goal&&!goal.mob&&!P.down)arrive();
- if(moving){P.walk+=dt;h.px=Math.round(P.x);h.py=Math.round(P.y)}
+ P.mv=moving;if(moving){P.walk+=dt;h.px=Math.round(P.x);h.py=Math.round(P.y)}
  // 戰鬥
  if(foe&&!P.down){if(foe.hp<=0)foe=null;else{const d=Math.hypot(foe.x-P.x,foe.y-P.y);if(d>1.7){if(!path.length||Math.hypot(goal.x-foe.x,goal.y-foe.y)>1)go({x:foe.x,y:foe.y,near:1.5,mob:foe})}else{path=[];P.face=Math.sign(foe.x-P.x)||P.face;if(cool.p<=0){cool.p=.9;cool.rest=0;P.hit=.18;let n=Rpg.hit(S.atk,foe.d.l*1.2),c=Math.random()<S.crit;if(c)n=Math.round(n*1.8);foe.hp-=n;foe.angry=6;foe.flash=.15;pop(foe.x,foe.y-.8,c?n+"！":n,c?"#ffd24a":"#fff");if(S.drain)h.hp=Math.min(S.hp,h.hp+n*S.drain);if(foe.hp<=0)slain(foe,S)}}}}
  for(const m of mobs){if(m.hp<=0){m.dead+=dt;if(m.dead>(m.d.boss?40:9))spawn(m.d.i,m);continue}m.flash=Math.max(0,(m.flash||0)-dt);m.t-=dt;const d=Math.hypot(m.x-P.x,m.y-P.y);
@@ -69,6 +81,7 @@ function tick(t){if(!on)return;raf=requestAnimationFrame(tick);const dt=Math.min
  for(const n of nodes)if(n.t>0){n.t-=dt;if(n.t<=0){n.t=0;[n.x,n.y]=rndTile()}}
  if(!P.down&&h.hp<S.hp&&cool.rest>4){h.hp=Math.min(S.hp,h.hp+S.hp*.05*dt);if((t/400|0)!==((t-dt*1000)/400|0))bars()}if(h.hp>S.hp)h.hp=S.hp;
  P.flash=Math.max(0,(P.flash||0)-dt);P.hit=Math.max(0,(P.hit||0)-dt);fx=fx.filter(f=>(f.a+=dt)<1.1);
+ if(t-(actLabel.t||0)>150){actLabel.t=t;actLabel()}
  if(t-(shout.t||0)>(room?.gap||200))shout();draw(t)}
 function walk(m,x,y,s){const d=Math.hypot(x-m.x,y-m.y)||1,a=m.x+(x-m.x)/d*s,b=m.y+(y-m.y)/d*s;if(Math.abs(x-m.x)>.1)m.face=Math.sign(x-m.x);if(free(Math.round(a),Math.round(m.y)))m.x=a;if(free(Math.round(m.x),Math.round(b)))m.y=b}
 function slain(m,S){m.dead=0;foe=goal=null;const L=Rpg.loot(h,m.d,S);Rpg.onKill(h,m.d,h.z);const up=Rpg.gain(h,m.d.xp);pop(m.x,m.y-.2,"+"+m.d.xp+" 經驗","#a7d48c");say(`${m.d.n}　${L.g} 金${L.r.map(([i,n])=>"、"+ITEMS[i].n+" "+n).join("")}`);
@@ -87,7 +100,7 @@ function draw(t){const w=cv.width/dpr/Z,hh=cv.height/dpr/Z,c=(p,v,m)=>v>=m?(m-v)
   if(m.hp>0&&(m===foe||m.hp<m.d.hp)){cx.fillStyle="#22121c";cx.fillRect(x-20,y-z-9,40,7);cx.fillStyle="#e0523f";cx.fillRect(x-18,y-z-7,36*m.hp/m.d.hp,3)}if(m.d.boss||m===foe)label(`${m.d.n} ${m.d.l}`,x,y-z-17,m.d.boss?"#ffd24a":"#fff6df",11)}});
  const man=(x,y,lk,face,nm,nc,o={})=>{const X=x*T+16,Y=y*T+30-(o.walk?Math.abs(Math.sin(o.walk*11))*3:0),a=LOOKS[lk]||LOOKS[0];cx.save();cx.fillStyle="#0003";cx.fillRect(X-11,y*T+26,22,5);cx.translate(X+(o.hit?face*6:0),Y);cx.scale(face>0?-1:1,1);if(o.down)cx.rotate(Math.PI/2);if(o.flash)cx.globalAlpha=.55;const im=I.heroes;if(im?.complete)cx.drawImage(im,a[1]*32,0,32,32,-20,-39,40,40);cx.restore();label(nm,X,Y-46,"#fff6df",12);if(nc)label(nc.n,X,Y-60,nc.color,11);if(o.say){cx.font='13px "Noto Sans TC",sans-serif';ball(o.say,X,Y-(nc?66:52))}};
  const now=Date.now();for(const p of peers){const q=p.presence;if(p.sameTab||q.z!==h.z||typeof q.x!=="number"||typeof q.y!=="number")continue;const k=see[p.peer]=see[p.peer]||{x:q.x,y:q.y,f:1,w:0};const dx=q.x-k.x,dy=q.y-k.y;const D=Math.hypot(dx,dy);if(D>(room?.gap?20:6)){k.x=q.x;k.y=q.y}else if(room?.gap){const m=Math.min(D,4.8*.0167);if(D>.01){k.x+=dx/D*m;k.y+=dy/D*m}}else{k.x+=dx*.12;k.y+=dy*.12}if(Math.abs(dx)>.05)k.f=Math.sign(dx);k.w=Math.hypot(dx,dy)>.08?k.w+.016:0;L.push({y:k.y,f(){man(k.x,k.y,q.s|0,k.f,String(q.n||"旅人").slice(0,12)+" "+(q.l|0),nations.get(q.k),{walk:k.w,say:q.say&&p.updatedAt&&now-(k.st===q.say.i?k.sa:(k.st=q.say.i,k.sa=now))<6000?String(q.say.t||"").slice(0,24):""})}})}
- L.push({y:P.y+.01,f(){man(P.x,P.y,h.s,P.face,h.n,nat(),{walk:path.length?P.walk:0,flash:P.flash,hit:P.hit,down:P.down,say:say.me&&now-say.me.a<6000?say.me.t:""})}});
+ L.push({y:P.y+.01,f(){man(P.x,P.y,h.s,P.face,h.n,nat(),{walk:path.length||P.mv?P.walk:0,flash:P.flash,hit:P.hit,down:P.down,say:say.me&&now-say.me.a<6000?say.me.t:""})}});
  L.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
  for(const q of spots())label(q.n,q.x*T+16,q.y*T+(q.k==="gate"?46:42),"#fff6df",12);
  for(const e of ZONES[h.z]?.exits||[]){const x=Math.max(1.6,Math.min(W-2.6,e.x))*T+16,y=Math.max(1,Math.min(H-1.6,e.y))*T,b=Math.sin(t/250)*3;label(ZONES[e.to].n,x,y+24,"#ffe9a8",12);cx.fillStyle="#22121c";const d=e.x===0?[-1,0]:e.x===W-1?[1,0]:e.y===0?[0,-1]:[0,1];cx.save();cx.translate(x+d[0]*b,y+4+d[1]*b);cx.rotate(Math.atan2(d[1],d[0]));for(const[c,k]of[["#22121c",11],["#ffd24a",7]]){cx.fillStyle=c;cx.beginPath();cx.moveTo(k+1,0);cx.lineTo(-k+2,-k);cx.lineTo(-k+2,k);cx.fill()}cx.restore()}
@@ -101,7 +114,7 @@ function hud(){if(!on)return;const S=st(),q=MAIN[h.q],n=nat(),pt=h.p.heal||0;doc
  $("#wtop").innerHTML=`${spr("heroes",LOOKS[h.s][1],1.4)}<div class="grow"><div class="wn"><b>${esc(h.n)}</b><span>${h.l} 級</span><span class="gold">${h.g} 金</span></div><div class="hpb"><i id="whp"></i><em id="whpt"></em></div><div class="xpb"><i style="width:${h.x/Rpg.need(h.l)*100}%"></i></div></div><button data-w="home">離開</button>`;
  const k=q?Rpg.mainK(h,q):0,ok=q&&k>=q.c;$("#wquest").innerHTML=q?`<button data-w="quest" class="${ok?"gold":""}"><b>${q.n}</b><span>${ok?"完成，點此領賞":goalText(q)+(q.c>1?`　${k}/${q.c}`:"")}</span></button>`:"";
  const near=here()||h.z==="hub"?peers.filter(p=>!p.sameTab&&p.presence.z===h.z).length:0;
- $("#wbar").innerHTML=`<button data-w="bag">背包</button><button data-w="tasks">任務</button><button data-w="nation">${n?"國家":"建國"}</button><button data-w="talk" ${room?"":"disabled"}>說話</button><button data-w="drink" class="red" ${pt?"":"disabled"} aria-label="喝回復藥">${item(16,.8)}<span>${pt}</span></button>`;bars()}
+ $("#wbar").innerHTML=`<button data-w="bag">背包</button><button data-w="tasks">任務</button><button data-w="nation">${n?"國家":"建國"}</button><button data-w="talk" ${room?"":"disabled"}>說話</button><button data-p="drink" class="red" ${pt?"":"disabled"} aria-label="喝回復藥">${item(16,.8)}<span>${pt}</span></button>`;bars()}
 const goalText=q=>({kill:`在${ZONES[q.z]?.n}打倒怪物`,have:`採集${ITEMS[q.m]?.n}`,craft:`前往${SPECS[q.s]?.n}${SPECS[q.s]?.v}`,nation:"建立或加入一個國家",mob:`打倒${MOBS[q.m]?.n}`})[q.t];
 const back='<button data-m="0">返回</button>',head=(t,s="")=>`<h2>${t}</h2>${s?`<p class="dim">${s}</p>`:""}`;
 const mats=()=>`<div class="mats">${Object.entries(ITEMS).map(([k,v])=>`<div>${item(v.i,1)}<b>${h.b[k]}</b><small>${v.n}</small></div>`).join("")}</div>`;
@@ -163,7 +176,7 @@ const DO={gate,board,market,work,hall,nboard,throne:()=>ask(`${head("天冠墟")
 const ACT={bag,tasks,quest,nation:nationBtn,talk,drink:()=>use("heal"),home:()=>{leave();TGJ.home()}};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(b&&!b.disabled&&on&&!open)ACT[b.dataset.w]()});
 document.addEventListener("input",e=>{const v=e.target.value;if(e.target.id==="nn")found.n=v;if(e.target.id==="nm2")found.m=v;if(e.target.id==="wsay")talk.t=v});
-addEventListener("keydown",e=>{if(on&&!open&&!/INPUT/.test(e.target.tagName)){keys[e.key.length===1?e.key.toLowerCase():e.key]=1;if(e.key.startsWith("Arrow"))e.preventDefault()}});addEventListener("keyup",e=>{delete keys[e.key.length===1?e.key.toLowerCase():e.key]});addEventListener("blur",()=>keys={});
+addEventListener("keydown",e=>{if(on&&!open&&!/INPUT/.test(e.target.tagName)){keys[e.key.length===1?e.key.toLowerCase():e.key]=1;if(e.key.startsWith("Arrow"))e.preventDefault()}});addEventListener("keyup",e=>{delete keys[e.key.length===1?e.key.toLowerCase():e.key]});addEventListener("blur",()=>{keys={};stickOff()});
 // ---------- 進出
 async function create(){let s=0,n=(TGJ.name()||"");while(true){const r=await modal(`<h2>走進曦原</h2><p class="dim">天冠碎裂後，帝墟成了三方旅人共用的廣場。你是誰？</p><label for="hn">名字</label><input id="hn" maxlength="12" value="${esc(n)}" placeholder="最多十二個字"><div class="looks">${LOOKS.map((l,i)=>`<button data-m="l${i}" aria-pressed="${i===s}" aria-label="外觀 ${i+1}">${spr(l[0],l[1],1.8)}</button>`).join("")}</div><button class="go big" data-m="ok">出發</button><button data-m="0">返回</button>`);n=($hn??n).trim();if(!r)return null;if(r==="ok")return Rpg.fresh(n||"旅人",s);s=+r[1]}}
 let $hn=null;document.addEventListener("input",e=>{if(e.target.id==="hn")$hn=e.target.value});
@@ -174,9 +187,15 @@ async function start(){TGJ.show("world");$("#wload").hidden=false;let a=null;try
  if(h.hp<=0)h.hp=st().hp*.5;last=performance.now();raf=requestAnimationFrame(tick);if(h.q===0&&!h.qc&&h.l===1)quest();
  if(!room&&online&&Net.room)Net.room().then(r=>{if(!r||!on)return;room=r;r.onPeers(c=>{peers=c.peers;c.left.forEach(p=>delete see[p.peer])},()=>{room=null;peers=[];hud()});shout.j="";hud()}).catch(()=>{})}
 let feedReady=false;
-function leave(){if(!on)return;on=false;cancelAnimationFrame(raf);save(1);clearTimeout(oweT);flush();unsub?.();unsub=null;room?.presence({z:"",say:null}).catch(()=>{});keys={}}
+function leave(){if(!on)return;on=false;stickOff();cancelAnimationFrame(raf);save(1);clearTimeout(oweT);flush();unsub?.();unsub=null;room?.presence({z:"",say:null}).catch(()=>{});keys={}}
 new ResizeObserver(()=>on&&size()).observe($("#wstage"));
-$("#wcv").addEventListener("click",e=>{if(!on)return;const b=e.currentTarget.getBoundingClientRect();tap((e.clientX-b.left)/Z+cam[0],(e.clientY-b.top)/Z+cam[1])});
+{const c=$("#wcv"),end=e=>{if(stick&&e.pointerId===stick.id)stickOff()};
+c.addEventListener("pointerdown",e=>{if(!on||stick||open||e.button)return;dragged=false;stick={id:e.pointerId,x:e.clientX,y:e.clientY,vx:0,vy:0,on:false};try{c.setPointerCapture(e.pointerId)}catch(_){}});
+c.addEventListener("pointermove",e=>{if(stick&&e.pointerId===stick.id)stickTo(e)});for(const k of["pointerup","pointercancel","lostpointercapture"])c.addEventListener(k,end);
+// 走路時另一指也要能按，所以用 pointerdown 而不是 click
+$("#world").addEventListener("pointerdown",e=>{const b=e.target.closest("[data-p]");if(!b||b.disabled||!on||open)return;e.preventDefault();b.dataset.p==="act"?act():use("heal")});
+$("#world").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b&&!e.detail&&!b.disabled&&on&&!open)b.dataset.p==="act"?act():use("heal")});c.addEventListener("contextmenu",e=>e.preventDefault())}
+$("#wcv").addEventListener("click",e=>{if(!on||dragged){dragged=false;return}const b=e.currentTarget.getBoundingClientRect();tap((e.clientX-b.left)/Z+cam[0],(e.clientY-b.top)/Z+cam[1])});
 document.addEventListener("visibilitychange",()=>{if(on&&document.hidden)save(1)});
 return{start,leave,get on(){return on},get dbg(){return{h,P,mobs,nodes,nations,go,enter,save,spots,get foe(){return foe}}}}})();
 if(window.TGJ.pending)World.start();
