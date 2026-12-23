@@ -51,10 +51,17 @@ function loot(h,m,S){const r=[],k=1+S.luck,add=(i,n)=>{h.b[i]+=n;r.push([i,n])},
 // 配方：工坊等級 lv 決定能做到第幾階；fee 為稅率
 const fee=(g,tax)=>Math.ceil(g*tax/100);
 const gearCost=(k,t)=>({c:t<4?(k==="w"?{ore:3*t,hide:t}:{hide:3*t,ore:t}):(k==="w"?{ore:3*t,hide:t,star:t-3}:{hide:3*t,ore:t,star:t-3}),g:15*t*t});
+// 成品可以交易，所以要付從頭打造的全部材料；own 是替自己升級一階
+const wareCost=(k,t)=>{const c={};let g=0;for(let i=1;i<=t;i++){const x=gearCost(k,i);g+=x.g;for(const m in x.c)c[m]=(c[m]||0)+x.c[m]}return{c,g}};
+const wearLv=t=>2*t-1;
 const enchCost=l=>({c:l<4?{crystal:2*l}:{crystal:2*l,star:l-3},g:20*l});
 const price=(i,lv)=>Math.ceil(ITEMS[i].p*(3-.25*lv));
 const can=(h,c,g)=>h.g>=g&&Object.entries(c).every(([k,n])=>h.b[k]>=n);
 function pay(h,c,g){if(!can(h,c,g))return false;h.g-=g;for(const k in c)h.b[k]-=c[k];return true}
+const ware=i=>{if(i.c==="mat")return{i:ITEMS[i.k].i,n:ITEMS[i.k].n+" ×"+i.n,cat:"mat"};if(i.c==="use"){const p=POTIONS[i.k]||DISHES[i.k];return{i:p.i,n:p.n+" ×"+i.n,cat:"use",d:p.d}}return{i:(i.k==="w"?5:10)+i.t,n:(i.k==="w"?WEAPON:ARMOR)[i.t-1]+(i.e?`・${ENCH[i.e].n} ${i.el}`:""),cat:"gear",d:(i.k==="w"?`攻擊 +${5*i.t}`:`防禦 +${3*i.t}、生命 +${12*i.t}`)+`・${wearLv(i.t)} 級可裝備`}};
+const worth=i=>{const v=(c,g)=>g+Object.entries(c).reduce((a,[k,n])=>a+ITEMS[k].p*1.8*n,0);if(i.c==="mat")return Math.max(1,Math.round(ITEMS[i.k].p*1.8*i.n));if(i.c==="use"){const p=POTIONS[i.k]||DISHES[i.k];return Math.round(v(p.c,p.g)*1.3*i.n)}const w=wareCost(i.k,i.t);let x=v(w.c,w.g);for(let l=1;l<=(i.el||0);l++){const e=enchCost(l);x+=v(e.c,e.g)}return Math.round(x*1.2)};
+function take(h,i){if(i.c==="mat")h.b[i.k]+=i.n;else if(i.c==="use")h.p[i.k]=(h.p[i.k]||0)+i.n;else h.gear.push(i.e?{k:i.k,t:i.t,e:i.e,el:i.el}:{k:i.k,t:i.t})}
+function drop(h,i,x){if(i.c==="mat"){if(h.b[i.k]<i.n)return false;h.b[i.k]-=i.n}else if(i.c==="use"){if(!(h.p[i.k]>=i.n))return false;h.p[i.k]-=i.n}else{const o=h.gear[x];if(!o||o.k!==i.k||o.t!==i.t||o.e!==i.e||o.el!==i.el)return false;h.gear.splice(x,1)}return true}
 const costText=(c,g)=>[...Object.entries(c).map(([k,n])=>ITEMS[k].n+" "+n),g+" 金"].join("、");
 function boardNew(h){const zs=["forest","mine","desert","swamp"].filter((z,i)=>h.l>=[1,4,7,11][i]),z=zs[R()*zs.length|0],Z=ZONES[z],tier=["forest","mine","desert","swamp"].indexOf(z)+1;
  if(R()<.55){const m=MOBS[Z.mobs[R()*3|0]],c=4+(R()*3|0);return{t:"mob",m:m.i,c,k:0,g:Math.round(m.g*c*.9+10),xp:Math.round(m.xp*c*.6),z}}
@@ -65,5 +72,5 @@ const mainK=(h,q)=>q.t==="have"?Math.min(q.c,h.b[q.m]):q.t==="nation"?+!!h.nat:M
 function onKill(h,m,z){const q=MAIN[h.q];if(q&&(q.t==="kill"&&q.z===z||q.t==="mob"&&q.m===m.i))h.qc++;h.board.forEach(b=>{if(b.t==="mob"&&b.m===m.i&&b.k<b.c)b.k++})}
 function onCraft(h,s){const q=MAIN[h.q];if(q?.t==="craft"&&q.s===s)h.qc++}
 const clean=(id,d)=>{if(!d||typeof d.n!=="string"||!SPECS[d.spec])return null;return{id,n:d.n.slice(0,10),spec:d.spec,pts:cl(+d.pts||0,0,1e6),cul:cl(d.cul|0,0,2),color:/^#[0-9a-f]{6}$/i.test(d.color)?d.color:"#888888",motto:String(d.motto||"").slice(0,30),king:{id:d.king?.id,n:String(d.king?.n||"").slice(0,12)},m:Array.isArray(d.m)?d.m.slice(0,200):[],tax:cl(+d.tax||0,0,30),gold:cl(+d.gold||0,0,1e7),at:+d.at||0}};
-return{fresh,need,nlv,stats,hit,gain,loot,fee,gearCost,enchCost,price,can,pay,costText,boardNew,boardText,boardOk,mainK,onKill,onCraft,clean}})();
+return{wareCost,wearLv,ware,worth,take,drop,fresh,need,nlv,stats,hit,gain,loot,fee,gearCost,enchCost,price,can,pay,costText,boardNew,boardText,boardOk,mainK,onKill,onCraft,clean}})();
 if(typeof module!=="undefined")module.exports={Rpg,MOBS,ZONES,MAIN,ZONEBLOCK,SPECS};

@@ -2,7 +2,7 @@
 <html lang="zh-Hant"><head><meta charset="utf-8"><title>天冠紀</title>
 <meta name="claude:search" content="天冠紀是一款像素風回合制國戰策略遊戲。玩家選擇西方中古王國、東方帝國或神權教國，在二十八塊領地上徵兵、攻城、施展謀略、建國稱王，爭奪中央的天冠墟。另有公共冒險世界：在共用地圖打怪、接任務、走傳送陣造訪各國、建立裝備或藥劑或魔法等專長的國家。國戰可單人對電腦、同一台裝置輪流玩，或用房號線上對戰。類似三國志、Risk、征服世界類桌遊。">
 <link rel="icon" href="art/icon.png"><link rel="apple-touch-icon" href="art/icon.png"><meta name="theme-color" content="#2b1823"><meta property="og:title" content="天冠紀"><meta property="og:description" content="一頂碎成三片的冠冕。冒險、鍛造、建立你自己的國家。"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="font.css?v=12240103">
+<link rel="stylesheet" href="font.css?v=12240123">
 <style>
 :root{color-scheme:dark;--sea:#26768c;--deep:#1d5d72;--panel:#2b1823;--p2:#3d2432;--p3:#573445;--ink:#f8ecd4;--dim:#cdb6a6;--gold:#f2c14e;--red:#e0523f;--fc:#3f73c8;--px:"Cubic 11","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -85,7 +85,8 @@ input{font:16px var(--px);min-height:46px;width:100%;padding:8px 12px;background
 .mats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--p2);padding:8px 2px;text-align:center;font:17px/1.2 var(--px)}.mats .spr{margin:auto}.mats b{font-weight:400}.mats small{display:block;font-size:13px;color:var(--dim)}
 .it,.nat{display:flex;gap:12px;align-items:center;text-align:left;width:100%;font:17px/1.35 var(--px)}div.it{background:var(--p2);padding:8px 14px}.it b{display:block;font-weight:400;color:var(--gold)}.it small,.nat small{display:block;font:14px/1.45 "PingFang TC","Noto Sans TC",sans-serif;color:var(--dim)}.it .cost{color:var(--gold)}
 .nat{box-shadow:inset 8px 0 var(--fc),0 0 0 2px #150b11;padding-left:20px}.nat b{font-weight:400;font-size:19px}[aria-pressed=true].nat,[aria-pressed=true].pick,.looks [aria-pressed=true]{outline:3px solid var(--gold);background:var(--p3)}.nat{background:var(--p2)}
-.pick{display:grid;justify-items:center;font-size:15px;padding:6px 2px}.looks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.looks button{display:grid;place-items:center;background:var(--p2)}
+.pick{display:grid;justify-items:center;align-content:center;font-size:15px;padding:6px 2px}.looks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.looks button{display:grid;place-items:center;background:var(--p2)}
+.price{margin-left:auto;color:var(--gold);white-space:nowrap}.it>span{min-width:0}.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.cats button{padding:4px 2px;font-size:15px}
 .cols{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}.cols button{padding:0;min-height:44px}.cols [aria-pressed=true]{outline:4px solid #fff}
 @media(min-width:900px){#wbar{grid-template-columns:repeat(4,140px) 100px;justify-content:center}#wtop{padding:8px 24px}}
 </style>
@@ -93,5 +94,5 @@ input{font:16px var(--px);min-height:46px;width:100%;padding:8px 12px;background
 <div id="menu"></div>
 <div id="modal" hidden></div>
 <audio id="bgm" src="art/theme.mp3" loop preload="none"></audio>
-<script src="data.js?v=12240103"></script><script src="regionmap.js?v=12240103"></script><script src="engine.js?v=12240103"></script><script src="vendor/supabase.js"></script><script src="net-supabase.js?v=12240103"></script><script src="rpg.js?v=12240103"></script><script src="ui.js?v=12240103"></script><script src="world.js?v=12240103"></script>
+<script src="data.js?v=12240123"></script><script src="regionmap.js?v=12240123"></script><script src="engine.js?v=12240123"></script><script src="vendor/supabase.js"></script><script src="net-supabase.js?v=12240123"></script><script src="rpg.js?v=12240123"></script><script src="ui.js?v=12240123"></script><script src="world.js?v=12240123"></script>
 </body></html>
