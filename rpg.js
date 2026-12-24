@@ -8,14 +8,17 @@ const ZONES={
  desert:{n:"赤砂古墟",lv:"等級 7–10・首領 25 級",mobs:[8,9,10,11],node:"crystal"},
  swamp:{n:"霧沼",lv:"等級 11–15・首領 35 級",mobs:[12,13,14,15],node:"herb"},
  cave:{n:"龍洞",lv:"等級 15–20・龍神派洛克 55 級",mobs:[16,17,18],node:"crystal"},
+ hell:{n:"灰燼地獄",lv:"等級 22–27・首領巴爾巴斯 40 級",mobs:[20,21,22],node:"crystal"},
  acad:{n:"白塔醫科學院",lv:"鏡中的臺北"},
  home:{n:"我的小屋",lv:"私人住所"}
 };
 // 每區最後一隻是首領
-const MOBS=[["灰狼",1,"hide"],["野豬",2,"hide"],["毒蜂",3,"herb"],["林中巨熊",8,"hide",1],["哥布林",4,"ore"],["紅背蛛",5,"hide"],["洞窟蝠",6,"ore"],["守墟鐵魔像",16,"ore",1],["沙蠍",7,"hide"],["枯骨戰士",8,"crystal"],["流焰",10,"crystal"],["獅蠍王",25,"crystal",1],["沼蛙",11,"herb"],["泥沼屍",13,"hide"],["魔蝰",15,"crystal"],["五首沼龍",35,"crystal",1],["幼龍",15,"hide"],["熔岩獸",16,"ore"],["龍裔戰士",18,"crystal"],["龍神派洛克",22,"star",1]]
+const MOBS=[["灰狼",1,"hide"],["野豬",2,"hide"],["毒蜂",3,"herb"],["林中巨熊",8,"hide",1],["哥布林",4,"ore"],["紅背蛛",5,"hide"],["洞窟蝠",6,"ore"],["守墟鐵魔像",16,"ore",1],["沙蠍",7,"hide"],["枯骨戰士",8,"crystal"],["流焰",10,"crystal"],["獅蠍王",25,"crystal",1],["沼蛙",11,"herb"],["泥沼屍",13,"hide"],["魔蝰",15,"crystal"],["五首沼龍",35,"crystal",1],["幼龍",15,"hide"],["熔岩獸",16,"ore"],["龍裔戰士",18,"crystal"],["龍神派洛克",22,"star",1],["地獄小鬼",22,"hide"],["獄火犬",24,"hide"],["鎖鏈亡魂",27,"crystal"],["守門者巴爾巴斯",40,"star",1]]
  .map(([n,l,drop,boss],i)=>({n,l,drop,boss:!!boss,i,hp:Math.round((18+10*l)*(boss?3.2:1)),atk:Math.round((4+2.3*l)*(boss?1.4:1)),xp:Math.round((8+5*l)*(boss?4:1)),g:Math.round((2+2*l)*(boss?4:1))}));
 // 龍洞之主：血量由在場玩家共同削減。team 是破除結界需要的人數，share 是每人最多能計入的傷害比例
 Object.assign(MOBS[19],{raid:1,reach:3.4,l:55,hp:48000,atk:420,fire:700,xp:6000,g:3000,team:2,share:.75});
+// 地獄之主：住在熔獄王座，會放火圈，一個人也能挑戰
+Object.assign(MOBS[23],{king:1,reach:2.2,hp:7500,atk:270,fire:460,xp:2400,g:800});
 const ENCH={flame:{n:"烈焰",s:"攻擊 +",p:8},drain:{n:"吸血",s:"傷害轉為生命 ",p:4},ward:{n:"守護",s:"受到傷害 −",p:5}};
 // 五種立國方向；buff 為國民每級享有的加成
 const SPECS={

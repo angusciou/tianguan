@@ -16,7 +16,7 @@ async def main():
                 im=dec(await S('npc',i,184,170,112,142,3));save(im,f'v{i}')
         if part=='mob':
             for i in (range(16) if len(sys.argv)<4 else map(int,sys.argv[3].split(','))):
-                B=i in(3,7,11,15);
+                B=i in(3,7,11,15,23);
                 if i==19: save(dec(await S('mob',i,600,470,300,322,5.4)),'m19',82);print('mob 19',flush=True);continue
                 save(dec(await S('mob',i,*( (290,240,175,180,4) if B else (184,150,108,118,3)))),f'm{i}');print('mob',i,flush=True)
         if part=='prop':
