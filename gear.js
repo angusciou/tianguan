@@ -31,14 +31,20 @@ m:[
 const APT={knight:[0,1],archer:[2,3],mage:[4],priest:[4,5]};
 const STN={atk:"攻擊",def:"防禦",hp:"生命",crit:"爆擊",mp:"魔力",spd:"移動速度"};
 {let o=0;for(const k in GEAR)GEAR[k].forEach((T,y)=>{T.i=y===0&&k==="w"?6:y===0&&k==="a"?11:24+5*o++})}
+const QMIN=80,QMAX=130,VMIN=70,VMAX=140;
 const G1={
  of:o=>GEAR[o.k]?.[o.y|0]||GEAR.w[0],
  name:o=>G1.of(o).names[o.t-1][0],lore:o=>G1.of(o).names[o.t-1][1],icon:o=>G1.of(o).i+o.t-1,
- stat:o=>Object.entries(G1.of(o).st).map(([k,v])=>{const n=k==="crit"||k==="spd"?+(v*o.t*100).toFixed(1)+"%":Math.round(v*o.t*10)/10;return STN[k]+(v<0?" −":" +")+String(n).replace("-","")}).join("、"),
+ // q 是品質（百分比，沒有就是 100）；只放大加成，不放大斧頭的防禦懲罰
+ val:(o,v)=>v*o.t*(v>0?(o.q||100)/100:1),num:(k,x)=>{const p=k==="crit"||k==="spd";return Math.round(Math.abs(x)*(p?1000:10))/10+(p?"%":"")},
+ stat:o=>Object.entries(G1.of(o).st).map(([k,v])=>`${STN[k]} ${v<0?"−":"+"}${G1.num(k,G1.val(o,v))}`).join("、"),
+ // 打造前只知道範圍；lo 是升級時的保底品質
+ range:(o,lo=QMIN)=>Object.entries(G1.of(o).st).map(([k,v])=>{const f=q=>G1.num(k,G1.val({...o,q},v));return`${STN[k]} ${v<0?"−"+f(100):`+${f(lo)}～${f(QMAX)}`}`}).join("、"),
+ grade:q=>q>=122?["完美","#ffb03a"]:q>=112?["精良","#7ab8ff"]:q>=95?["普通","#e8dfc8"]:["粗糙","#b0a490"],
  // 身上的裝備：武器與護甲沿用舊存檔的 h.w、h.a，其他部位在 h.eq
  on:(h,k)=>k==="w"||k==="a"?h[k]:h.eq?.[k]||{t:0},
  set(h,k,o){if(k==="w"||k==="a")h[k]=o;else{h.eq=h.eq||{};if(o.t)h.eq[k]=o;else delete h.eq[k]}},
- sum(h,s){let n=0;for(const k in GEAR){const o=G1.on(h,k);if(o.t)n+=(G1.of({k,...o}).st[s]||0)*o.t}return n}};
+ sum(h,s){let n=0;for(const k in GEAR){const o=G1.on(h,k);if(o.t)n+=G1.val(o,G1.of({k,...o}).st[s]||0)}return n}};
 // 材料與消耗品的說明：[說明, 取得方式, 用途]
 const LORE={
  ore:["帶著鐵鏽味的礦石，敲開能看見細小的銀線。","龍脊礦山的礦脈、洞窟裡的怪物、商人與商貿之國","打造武器、護甲、盾牌與戒指"],

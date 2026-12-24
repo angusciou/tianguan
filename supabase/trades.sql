@@ -18,7 +18,8 @@ create function game.good(i jsonb) returns boolean language sql immutable set se
     when 'use' then i->>'k' in('heal','power','iron','luck','dew','bread','roast','feast') and i->>'n'~'^[1-9][0-9]?$' and i - array['c','k','n']='{}'
     when 'gear' then i->>'k' in('w','a','c','o','g','f','r','m') and i->>'t'~'^[1-5]$'
       and (not i?'y' or i->>'y'~'^[1-5]$' and (i->>'y')::int<=case i->>'k' when 'w' then 5 when 'a' then 2 when 'r' then 2 when 'c' then 1 when 'o' then 1 when 'm' then 1 else 0 end)
-      and (not i?'e' or i->>'k' in('w','a') and i->>'e' in('flame','drain','ward') and i->>'el'~'^[1-5]$') and i - array['c','k','t','y','e','el']='{}'
+      and (not i?'e' or i->>'k' in('w','a') and i->>'e' in('flame','drain','ward') and i->>'el'~'^[1-5]$') and (not i?'q' or i->>'q'~'^[1-9][0-9]{1,2}$' and (i->>'q')::int between 80 and 130)
+      and (not i?'v' or i?'e' and i->>'v'~'^[1-9][0-9]{1,2}$' and (i->>'v')::int between 70 and 140) and i - array['c','k','t','y','q','e','el','v']='{}'
     else false end,false) $$;
 
 create function public.tgj_trade_sell(k text, tid uuid, item jsonb, price int) returns void language plpgsql security definer set search_path='' as $$
