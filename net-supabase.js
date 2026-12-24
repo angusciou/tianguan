@@ -6,7 +6,8 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 let key=ls.get("tgj-key"),me=null,job=null,ok=false,first=null;
 const rpc=async(f,a)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(URL_+"/rest/v1/rpc/"+f,{method:"POST",signal:c.signal,headers:{apikey:PUB,"content-type":"application/json"},body:JSON.stringify(a||{})}),x=await r.text();if(!r.ok){let m=x;try{m=JSON.parse(x).message}catch(e){}throw Error(m)}return x?JSON.parse(x):null}finally{clearTimeout(t)}};
 const newKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
-function login(){return job||(job=(async()=>{if(!key){key=newKey();ls.set("tgj-key",key)}for(let i=0;i<2;i++)try{first=await rpc("tgj_login",{k:key});me=first.id;ok=true;return true}catch(e){await new Promise(r=>setTimeout(r,700))}job=null;return false})())}
+// mk=false 只查有沒有帳號；沒建角色就離開的人不會留下資料。回傳是否連得上
+function login(mk){return job||(job=(async()=>{if(me||!key&&!mk)return true;if(!key){key=newKey();ls.set("tgj-key",key)}for(let i=0;i<2;i++)try{first=await rpc("tgj_login",{k:key,mk});if(first){me=first.id;ok=true}return true}catch(e){await new Promise(r=>setTimeout(r,700))}return false})().finally(()=>{job=null}))}
 // ---- 即時通道
 let sb=null;const chan=(n,on)=>{try{sb=sb||supabase.createClient(URL_,PUB,{auth:{persistSession:false,autoRefreshToken:false}});return sb.channel(n,{config:{broadcast:{self:false}}}).on("broadcast",{event:"m"},p=>on(p.payload))}catch(e){return null}},send=(c,p)=>{try{c?.send({type:"broadcast",event:"m",payload:p})}catch(e){}},drop=c=>{try{c&&sb.removeChannel(c)}catch(e){}};
 const later=(f,ms)=>{let t=0;return()=>{if(!t)t=setTimeout(()=>{t=0;f()},ms)}};
@@ -27,5 +28,5 @@ const war=async(nid,act,a={})=>{const r=await rpc("tgj_war",{k:key,nid,act,a});p
 const bank={get:()=>rpc("tgj_bank",{k:key}),who:a=>rpc("tgj_bank_who",{k:key,a}),op:o=>rpc("tgj_bank_op",{k:key,op:o.id,act:o.act,amt:o.amt,dest:o.to,note:o.note})};
 // 回傳 false 代表沒存成，呼叫端會再試
 const savePriv=async(slot,o)=>{if(!ok)return true;try{await rpc("tgj_save",{k:key,slot,data:o});return true}catch(e){return false}},loadPriv=async s=>first?.[s]||null;
-return{refresh:()=>watchAll.now?.(),get ready(){return login()},key:()=>key,useKey(k){try{localStorage.removeItem("tgj-hero")}catch(e){}ls.set("tgj-key",k);location.reload()},
+return{refresh:()=>watchAll.now?.(),login,key:()=>key,useKey(k){try{localStorage.removeItem("tgj-hero")}catch(e){}ls.set("tgj-key",k);location.reload()},
  trade,build,war,bank,questDone,questLog,room,nation,watchAll,savePriv,loadPriv,get myNation(){return first?.nation??null},get uid(){return me}}})();

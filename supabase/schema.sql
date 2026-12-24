@@ -29,11 +29,13 @@ declare r uuid; begin
   update game.players set seen_at=now() where secret=extensions.digest(k,'sha256') returning id into r;
   if r is null then raise exception 'no_player'; end if; return r; end $$;
 
-create function public.tgj_login(k text) returns json language plpgsql security definer set search_path='' as $$
+-- mk=false 只查詢；角色建好後才以 mk=true 建立帳號
+create function public.tgj_login(k text, mk boolean default true) returns json language plpgsql security definer set search_path='' as $$
 declare p game.players; begin
   if k is null or length(k) not between 24 and 80 then raise exception 'bad_key'; end if;
   select * into p from game.players where secret=extensions.digest(k,'sha256');
   if p.id is null then
+    if mk is not true then return null; end if;
     if (select count(*) from game.players)>=4000 then raise exception 'full'; end if;
     insert into game.players(secret) values(extensions.digest(k,'sha256')) on conflict(secret) do update set seen_at=now() returning * into p;
   end if;
