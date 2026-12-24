@@ -16,7 +16,9 @@ create function game.good(i jsonb) returns boolean language sql immutable set se
   select coalesce(case i->>'c'
     when 'mat' then i->>'k' in('ore','herb','hide','crystal','star') and i->>'n'~'^[1-9][0-9]?$' and i - array['c','k','n']='{}'
     when 'use' then i->>'k' in('heal','power','iron','luck','dew','bread','roast','feast') and i->>'n'~'^[1-9][0-9]?$' and i - array['c','k','n']='{}'
-    when 'gear' then i->>'k' in('w','a') and i->>'t'~'^[1-5]$' and (not i?'e' or i->>'e' in('flame','drain','ward') and i->>'el'~'^[1-5]$') and i - array['c','k','t','e','el']='{}'
+    when 'gear' then i->>'k' in('w','a','c','o','g','f','r','m') and i->>'t'~'^[1-5]$'
+      and (not i?'y' or i->>'y'~'^[1-5]$' and (i->>'y')::int<=case i->>'k' when 'w' then 5 when 'a' then 2 when 'r' then 2 when 'c' then 1 when 'o' then 1 when 'm' then 1 else 0 end)
+      and (not i?'e' or i->>'k' in('w','a') and i->>'e' in('flame','drain','ward') and i->>'el'~'^[1-5]$') and i - array['c','k','t','y','e','el']='{}'
     else false end,false) $$;
 
 create function public.tgj_trade_sell(k text, tid uuid, item jsonb, price int) returns void language plpgsql security definer set search_path='' as $$
