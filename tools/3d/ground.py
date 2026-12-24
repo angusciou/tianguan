@@ -52,7 +52,13 @@ def compose(name,base,road,plz):
     OW,OH=(TW+TH+8)*48,(TW+TH+8)*24;A=np.float32([[1,-1,(TH+4)*48],[.5,.5,0]]);f=np.dstack([cv2.GaussianBlur(e,(0,0),.55),al*255]);o=cv2.warpAffine(f,A,(OW,OH),flags=cv2.INTER_LINEAR,borderValue=(0,0,0,0))
     Image.fromarray(o.astype(np.uint8),'RGBA').save(f'/home/claude/game/art/g_{name}.webp',quality=68,method=6);return o[...,:3]
 dirt=lambda:rough((104,80,54),(128,100,68),.1,40)
+def lava():
+    b=rough((44,38,40),(68,56,54),.1,70);f=fbm(95,6);z=np.clip(fbm(210,3)*1.3+.1,0,1);c=np.clip(1-np.abs(f)/.05,0,1)*z;h=np.clip(1-np.abs(f)/.3,0,1)*z
+    return b*(1-.45*h[...,None])+np.array([90,26,4],np.float32)*h[...,None]*.9+np.array([255,128,28],np.float32)*c[...,None]
 R={}
+import sys
+if 'cave' in sys.argv:
+    MASK['wcave']=(np.zeros_like(MASK['forest'][0]),np.zeros_like(MASK['forest'][1]),0);o=compose('wcave',lava,dirt,None);Image.fromarray(o.astype(np.uint8)).resize((1024,512)).save('gc.png');sys.exit()
 R['hub']=compose('hub',G1,lambda:cobble((128,116,98)),lambda:paving((150,142,128),24,2))
 R['forest']=compose('forest',lambda:grass((30,52,20),(46,66,28)),dirt,None)
 R['mine']=compose('mine',lambda:rough((74,68,62),(98,88,76),.075),dirt,None)
