@@ -34,7 +34,12 @@ const trade={sell:(id,item,price)=>rpc("tgj_trade_sell",{k:key,tid:id,item,price
 const build={get:nid=>rpc("tgj_build_get",{nid}),put:(nid,d)=>rpc("tgj_build_put",{k:key,nid,d})},questDone=(nid,a,qid)=>rpc("tgj_quest_done",{k:key,nid,a,qid}),questLog=()=>rpc("tgj_quest_log",{k:key});
 const war=async(nid,act,a={})=>{const r=await rpc("tgj_war",{k:key,nid,act,a});ping();watchAll.now?.();return r};
 const bank={get:()=>rpc("tgj_bank",{k:key}),who:a=>rpc("tgj_bank_who",{k:key,a}),op:o=>rpc("tgj_bank_op",{k:key,op:o.id,act:o.act,amt:o.amt,dest:o.to,note:o.note})};
+// 好友與交易。poke 只告訴對方「有新消息」，不帶任何內容
+let uch=null;const social={get:()=>rpc("tgj_social",{k:key}),find:q=>rpc("tgj_find",{k:key,q}),friend:(act,who)=>rpc("tgj_friend",{k:key,act,who}),msg:(mid,who,kind,body,title="")=>rpc("tgj_msg",{k:key,mid,who,kind,body,title}),chat:who=>rpc("tgj_chat",{k:key,who}),mail:(act="list",mid=null)=>rpc("tgj_mail",{k:key,act,mid}),
+ deal:(act,did,{who=null,offer=null,rv=null}={})=>rpc("tgj_deal",{k:key,act,did,who,offer,rv}),
+ poke:who=>{fetch(URL_+"/realtime/v1/api/broadcast",{method:"POST",headers:{apikey:PUB,"content-type":"application/json"},body:JSON.stringify({messages:[{topic:"tgj:u:"+who,event:"m",payload:{}}]})}).catch(()=>{})},
+ listen(cb){drop(uch);const go=later(cb,350);uch=chan("tgj:u:"+me,go);uch?.subscribe()}};
 // 回傳 false 代表沒存成，呼叫端會再試
 const savePriv=async(slot,o)=>{if(!ok)return true;try{await rpc("tgj_save",{k:key,slot,data:o});return true}catch(e){return false}},loadPriv=async s=>first?.[s]||null;
 return{refresh:()=>watchAll.now?.(),login,forget,account,get acc(){return first?.acc},get signed(){return!!key},
- trade,build,war,bank,questDone,questLog,room,nation,watchAll,savePriv,loadPriv,get myNation(){return first?.nation??null},get uid(){return me}}})();
+ trade,build,war,bank,social,questDone,questLog,room,nation,watchAll,savePriv,loadPriv,get myNation(){return first?.nation??null},get uid(){return me}}})();
