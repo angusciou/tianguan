@@ -4,10 +4,18 @@ const Net=(()=>{
 const URL_="https://ihjvmuagdzjewspuydsu.supabase.co",PUB="sb_publishable_C_NUZLfd14gwE-mSsxBUqA_WrbY3s4Y";
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let key=ls.get("tgj-key"),me=null,job=null,ok=false,first=null;
-const rpc=async(f,a)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(URL_+"/rest/v1/rpc/"+f,{method:"POST",signal:c.signal,headers:{apikey:PUB,"content-type":"application/json"},body:JSON.stringify(a||{})}),x=await r.text();if(!r.ok){let m=x;try{m=JSON.parse(x).message}catch(e){}throw Error(m)}return x?JSON.parse(x):null}finally{clearTimeout(t)}};
+const rpc=async(f,a)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(URL_+"/rest/v1/rpc/"+f,{method:"POST",signal:c.signal,headers:{apikey:PUB,"content-type":"application/json"},body:JSON.stringify(a||{})}),x=await r.text();if(!r.ok){let m=x;try{m=JSON.parse(x).message}catch(e){}if(m==="no_player"&&a?.k===key)kicked();throw Error(m)}return x?JSON.parse(x):null}finally{clearTimeout(t)}};
 const newKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
-// mk=false 只查有沒有帳號；沒建角色就離開的人不會留下資料。回傳是否連得上
-function login(mk){return job||(job=(async()=>{if(me||!key&&!mk)return true;if(!key){key=newKey();ls.set("tgj-key",key)}for(let i=0;i<2;i++)try{first=await rpc("tgj_login",{k:key,mk});if(first){me=first.id;ok=true}return true}catch(e){await new Promise(r=>setTimeout(r,700))}return false})().finally(()=>{job=null}))}
+// 憑證 key 存在這台裝置。登入或註冊會換新的，舊裝置隨即失效
+const forget=()=>{key=null;me=null;ok=false;first=null;try{localStorage.removeItem("tgj-key");localStorage.removeItem("tgj-hero")}catch(e){}};
+const adopt=(k,r)=>{if(r?.err)return r.err;if(k!==key){try{localStorage.removeItem("tgj-hero")}catch(e){}key=k;ls.set("tgj-key",k)}first=r;me=r.id;ok=true;return""};
+// 續玩："ok"、"none"（沒登入或已在別處登入）、"off"（連不上）
+function login(){return job||(job=(async()=>{if(ok)return"ok";if(!key)return"none";for(let i=0;i<2;i++)try{const r=await rpc("tgj_login",{k:key});if(!r){forget();return"none"}adopt(key,r);return"ok"}catch(e){await new Promise(r=>setTimeout(r,700))}return"off"})().finally(()=>{job=null}))}
+const account={free:acc=>rpc("tgj_acc_free",{acc}),async bind(acc,pw){return adopt(key,await rpc("tgj_register",{k:key,acc,pw}))},
+ async create(acc,pw,data){const k=newKey();return adopt(k,await rpc("tgj_register",{k,acc,pw,data}))},async signin(acc,pw){const k=newKey();return adopt(k,await rpc("tgj_signin",{k,acc,pw}))},
+ async password(old,pw){return(await rpc("tgj_password",{k:key,old,pw}))?.err||""},async signout(){await rpc("tgj_signout",{k:key});forget();location.reload()}};
+// 遊戲中發現憑證失效，表示帳號在另一台裝置登入了
+function kicked(){if(!ok)return;forget();try{sessionStorage.setItem("tgj-note","這個帳號剛在另一台裝置登入，所以這裡已經登出。")}catch(e){}location.reload()}
 // ---- 即時通道
 let sb=null;const chan=(n,on)=>{try{sb=sb||supabase.createClient(URL_,PUB,{auth:{persistSession:false,autoRefreshToken:false}});return sb.channel(n,{config:{broadcast:{self:false}}}).on("broadcast",{event:"m"},p=>on(p.payload))}catch(e){return null}},send=(c,p)=>{try{c?.send({type:"broadcast",event:"m",payload:p})}catch(e){}},drop=c=>{try{c&&sb.removeChannel(c)}catch(e){}};
 const later=(f,ms)=>{let t=0;return()=>{if(!t)t=setTimeout(()=>{t=0;f()},ms)}};
@@ -28,5 +36,5 @@ const war=async(nid,act,a={})=>{const r=await rpc("tgj_war",{k:key,nid,act,a});p
 const bank={get:()=>rpc("tgj_bank",{k:key}),who:a=>rpc("tgj_bank_who",{k:key,a}),op:o=>rpc("tgj_bank_op",{k:key,op:o.id,act:o.act,amt:o.amt,dest:o.to,note:o.note})};
 // 回傳 false 代表沒存成，呼叫端會再試
 const savePriv=async(slot,o)=>{if(!ok)return true;try{await rpc("tgj_save",{k:key,slot,data:o});return true}catch(e){return false}},loadPriv=async s=>first?.[s]||null;
-return{refresh:()=>watchAll.now?.(),login,key:()=>key,useKey(k){try{localStorage.removeItem("tgj-hero")}catch(e){}ls.set("tgj-key",k);location.reload()},
+return{refresh:()=>watchAll.now?.(),login,forget,account,get acc(){return first?.acc},get signed(){return!!key},
  trade,build,war,bank,questDone,questLog,room,nation,watchAll,savePriv,loadPriv,get myNation(){return first?.nation??null},get uid(){return me}}})();
