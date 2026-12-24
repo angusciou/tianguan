@@ -84,7 +84,6 @@ declare me uuid:=game.who(k); n game.nations; mine text; p int; g int; nx uuid; 
     if n.king<>me then raise exception 'not_king'; end if;
     if act='tax' then update game.nations set tax=least(greatest((a->>'t')::int,0),30) where id=nid;
     elsif act='invest' then if n.gold<50 then raise exception 'no_gold'; end if; update game.nations set gold=gold-50, pts=pts+15 where id=nid;
-    elsif act='turn' then if coalesce(a->>'spec','') not in('forge','potion','magic','farm','trade') or a->>'spec'=n.spec then raise exception 'bad_nation'; end if; update game.nations set spec=a->>'spec', pts=pts/2 where id=nid;
     else raise exception 'bad_act'; end if;
   end if; return nid; end $$;
 

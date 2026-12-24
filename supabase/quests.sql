@@ -55,8 +55,6 @@ declare me uuid:=game.who(k); n game.nations; mine text; p int; g int; nx uuid; 
     if n.king<>me then raise exception 'not_king'; end if;
     if act='tax' then update game.nations set tax=least(greatest((a->>'t')::int,0),30) where id=nid;
     elsif act='invest' then if n.gold<50 then raise exception 'no_gold'; end if; update game.nations set gold=gold-50, pts=pts+15 where id=nid;
-    elsif act='turn' then -- 任務之國永久中立，不能轉出也不能轉入
-      if n.spec='quest' or coalesce(a->>'spec','') not in('forge','potion','magic','farm','trade') or a->>'spec'=n.spec then raise exception 'bad_nation'; end if; update game.nations set spec=a->>'spec', pts=pts/2 where id=nid;
     elsif act='open' then update game.nations set open_build=(a->>'v')::boolean where id=nid;
     elsif act='scenes' then
       if jsonb_typeof(a->'s')<>'array' or jsonb_array_length(a->'s')>(game.cap(n.spec,n.pts))[2] or length((a->'s')::text)>3000 then raise exception 'cap'; end if;
@@ -96,3 +94,7 @@ declare me uuid:=game.who(k); begin return (select coalesce(json_agg(nation||'/'
 revoke all on function game.cap(text,int) from public, anon, authenticated;
 do $$ declare r record; begin for r in select p.oid::regprocedure f from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and (p.proname like 'tgj\_build%' or p.proname like 'tgj\_quest%') loop
   execute format('revoke all on function %s from public, authenticated',r.f); execute format('grant execute on function %s to anon, authenticated',r.f); end loop; end $$;
+
+-- 國家種類一旦選定就不能再變動，不論從哪條路徑更新
+create function game.lock_spec() returns trigger language plpgsql set search_path='' as $$ begin raise exception 'spec_locked'; end $$;
+create trigger lock_spec before update on game.nations for each row when (new.spec is distinct from old.spec) execute function game.lock_spec();
