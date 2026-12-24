@@ -37,10 +37,10 @@ const bank={get:()=>rpc("tgj_bank",{k:key}),who:a=>rpc("tgj_bank_who",{k:key,a})
 // 好友與交易。poke 只告訴對方「有新消息」，不帶任何內容
 let uch=null;const social={get:()=>rpc("tgj_social",{k:key}),find:q=>rpc("tgj_find",{k:key,q}),friend:(act,who)=>rpc("tgj_friend",{k:key,act,who}),msg:(mid,who,kind,body,title="")=>rpc("tgj_msg",{k:key,mid,who,kind,body,title}),chat:who=>rpc("tgj_chat",{k:key,who}),mail:(act="list",mid=null)=>rpc("tgj_mail",{k:key,act,mid}),
  deal:(act,did,{who=null,offer=null,rv=null}={})=>rpc("tgj_deal",{k:key,act,did,who,offer,rv}),
- poke:(who,g)=>{const l=[].concat(who).filter(w=>w&&w!==me);if(l.length)fetch(URL_+"/realtime/v1/api/broadcast",{method:"POST",headers:{apikey:PUB,"content-type":"application/json"},body:JSON.stringify({messages:l.map(w=>({topic:"tgj:u:"+w,event:"m",payload:g?{g:1}:{}}))})}).catch(()=>{})},
- listen(cb,gcb){drop(uch);const go=later(cb,350),gg=later(gcb,350);uch=chan("tgj:u:"+me,p=>p?.g?gg():go());uch?.subscribe()}};
-const guild=(act,a={})=>rpc("tgj_guild",{k:key,act,a}),pk=(act,who=null)=>rpc("tgj_pk",{k:key,act,who});
+ poke:(who,g)=>{const l=[].concat(who).filter(w=>w&&w!==me);if(l.length)fetch(URL_+"/realtime/v1/api/broadcast",{method:"POST",headers:{apikey:PUB,"content-type":"application/json"},body:JSON.stringify({messages:l.map(w=>({topic:"tgj:u:"+w,event:"m",payload:g==="p"?{p:1}:g?{g:1}:{}}))})}).catch(()=>{})},
+ listen(cb,gcb,pcb){drop(uch);const go=later(cb,350),gg=later(gcb,350),gp=later(pcb,350);uch=chan("tgj:u:"+me,p=>p?.p?gp():p?.g?gg():go());uch?.subscribe()}};
+const guild=(act,a={})=>rpc("tgj_guild",{k:key,act,a}),party=(act,who=null)=>rpc("tgj_party",{k:key,act,who}),realm=(nid,act,a={})=>rpc("tgj_realm",{k:key,nid,act,a}),pk=(act,who=null)=>rpc("tgj_pk",{k:key,act,who});
 // 回傳 false 代表沒存成，呼叫端會再試
 const savePriv=async(slot,o)=>{if(!ok)return true;try{await rpc("tgj_save",{k:key,slot,data:o});return true}catch(e){return false}},loadPriv=async s=>first?.[s]||null;
 return{refresh:()=>watchAll.now?.(),login,forget,account,get acc(){return first?.acc},get signed(){return!!key},
- trade,build,war,bank,social,guild,pk,questDone,questLog,room,nation,watchAll,savePriv,loadPriv,get myNation(){return first?.nation??null},get uid(){return me}}})();
+ trade,build,war,bank,social,guild,pk,party,realm,questDone,questLog,room,nation,watchAll,savePriv,loadPriv,get myNation(){return first?.nation??null},get uid(){return me}}})();
