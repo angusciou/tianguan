@@ -2,7 +2,7 @@
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt()+";");
 let muted=true,closeM=null;
-function modal(html,c){closeM?.(0);const m=$("#modal");m.innerHTML=`<div class="card" role="dialog" aria-modal="true" style="--c:${c||"var(--gold)"}">${html}</div>`;m.hidden=false;m.scrollTop=0;m.querySelector("button")?.focus({preventScroll:true});return new Promise(r=>{closeM=v=>{modal.v=Object.fromEntries([...m.querySelectorAll("input")].map(i=>[i.id,i.value]));closeM=null;m.hidden=true;m.innerHTML="";r(v)}})}
+function modal(html,c){closeM?.(0);const m=$("#modal");m.innerHTML=`<div class="card" role="dialog" aria-modal="true" style="--c:${c||"var(--gold)"}">${html}</div>`;m.hidden=false;m.scrollTop=0;modal.lock=0;m.querySelector("button")?.focus({preventScroll:true});return new Promise(r=>{closeM=v=>{modal.v=Object.fromEntries([...m.querySelectorAll("input")].map(i=>[i.id,i.value]));modal.y=m.scrollTop;closeM=null;m.hidden=true;m.innerHTML="";r(v)}})}
 const note=t=>modal(`<p style="font-size:17px">${esc(t)}</p><button class="go" data-m="0">知道了</button>`);
 const HOW=`<div class="story"><p><b class="px">移動</b>　在地圖上拖曳就是搖桿，輕點人物或怪物會自己走過去。點小地圖可以看這一區的地圖。</p><p><b class="px">戰鬥</b>　靠近怪物按右下角的攻擊。打怪得到經驗、金幣和材料。野外區越往外圍怪物越強。</p><p><b class="px">龍洞</b>　龍神派洛克守在北邊的寶座，同在洞裡的玩家會一起削減牠的血量。看到地上的紅圈要快點離開。</p><p><b class="px">職業</b>　騎士、弓箭手、魔法師、牧師各有四個技能，隨等級解鎖。技能按鈕在攻擊鍵旁邊，電腦按 1 到 4。</p><p><b class="px">裝備</b>　有八個部位：武器、護甲、頭部、副手、手套、靴子、戒指、項鍊。到裝備之國打造，打怪也會掉。在背包點部位就能更換，點任何物品都有說明。</p><p><b class="px">小屋與銀行</b>　都在天冠墟廣場。小屋可以存放裝備，銀行可以存錢和轉帳給朋友。</p><p><b class="px">任務</b>　畫面右上角是目前的主線。廣場的告示可以接委託，頭上有驚嘆號的人物有故事可以聽，有搞笑、感人，也有恐怖的。進度在「任務」的故事集。</p><p><b class="px">建國</b>　3 級並存到 150 金就能建國，所有人都能從傳送陣拜訪。各國專長不同：鍛造、製藥、附魔、料理、貿易、任務。</p><p><b class="px">附魔</b>　到魔法之國，把裝備放進水母魔力爐，按住「注魔」抓著觸手把魔力注滿。朋友可以抓住另一條觸手一起注，人越多成功率越高。</p><p><b class="px">傳送陣</b>　每個系統區和國家都是獨立的地方，只能走傳送陣往來。</p><p><b class="px">國戰</b>　2 級以上的國家可以互相宣戰，戰時 NPC 會變成守軍。任務之國永久中立。</p></div>`;
 const how=()=>modal(`<h2>怎麼玩</h2>${HOW}<button class="go" data-m="0">知道了</button>`);
@@ -29,7 +29,7 @@ const show=id=>{$("#world").hidden=id!=="world";$("#menu").hidden=id!=="menu"};
 function paint(){$("#menu").innerHTML=`<div class="title"><h1>天冠紀</h1><p>王國、帝朝、神庭。一頂碎成三片的冠冕。</p><button class="go big" data-a="world">進入世界</button><div class="links"><button class="txt" data-a="how">怎麼玩</button><button class="txt" data-a="sound">${muted?"開啟音樂":"關閉音樂"}</button><button class="txt" data-a="account">${Net.signed?"帳號":"登入"}</button><button class="txt" data-a="credits">素材來源</button></div></div>`}
 function home(){if(typeof World!=="undefined")World.leave();closeM?.(0);show("menu");paint()}
 const ACT={world:()=>World.start(),how,sound,account,credits};
-document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.m!=null){const v=b.dataset.m;closeM?.(v===""||isNaN(v)?v:+v)}else if(b.dataset.a)ACT[b.dataset.a]()});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.m!=null){if(Date.now()<modal.lock)return;const v=b.dataset.m;closeM?.(v===""||isNaN(v)?v:+v)}else if(b.dataset.a)ACT[b.dataset.a]()});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches?.("#modal input")&&$("#modal [data-m=ok]")){e.preventDefault();$("#modal [data-m=ok]").click()}});
 window.TGJ={modal,esc,home,show,signIn,bind,note,off};home();
 try{const t=sessionStorage.getItem("tgj-note");if(t){sessionStorage.removeItem("tgj-note");note(t)}}catch(e){}
