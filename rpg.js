@@ -7,7 +7,8 @@ const ZONES={
  mine:{n:"龍脊礦山",lv:"等級 4–6",mobs:[4,5,6,7],node:"ore"},
  desert:{n:"赤砂古墟",lv:"等級 7–10",mobs:[8,9,10,11],node:"crystal"},
  swamp:{n:"霧沼",lv:"等級 11–15",mobs:[12,13,14,15],node:"herb"},
- cave:{n:"龍洞",lv:"等級 15–22・龍神派洛克",mobs:[16,17,18],node:"crystal"}
+ cave:{n:"龍洞",lv:"等級 15–22・龍神派洛克",mobs:[16,17,18],node:"crystal"},
+ home:{n:"我的小屋",lv:"私人住所"}
 };
 // 每區最後一隻是首領
 const MOBS=[["灰狼",1,"hide"],["野豬",2,"hide"],["毒蜂",3,"herb"],["林中巨熊",4,"hide",1],["哥布林",4,"ore"],["紅背蛛",5,"hide"],["洞窟蝠",6,"ore"],["守墟鐵魔像",7,"ore",1],["沙蠍",7,"hide"],["枯骨戰士",8,"crystal"],["流焰",10,"crystal"],["獅蠍王",11,"crystal",1],["沼蛙",11,"herb"],["泥沼屍",13,"hide"],["魔蝰",15,"crystal"],["五首沼龍",17,"crystal",1],["幼龍",15,"hide"],["熔岩獸",16,"ore"],["龍裔戰士",18,"crystal"],["龍神派洛克",22,"star",1]]
@@ -83,7 +84,7 @@ return{wareCost,wearLv,ware,worth,take,drop,fresh,need,nlv,stats,hit,gain,loot,f
 const buildCap=n=>{const v=Rpg.nlv(n);return n.spec==="quest"?[100+50*v,4+v,40+10*v,3*(4+2*v)]:[8+4*v,0,2,4+2*v]};
 const THEMES={n0:"草原城鎮",n1:"秋色庭園",n2:"雪原聖地",forest:"幽暗森林",mine:"礦山荒地",desert:"沙漠古墟",swamp:"迷霧沼澤"};
 const LOOKN=["獅心女王","王國元帥","邊境遊俠","攝政公主","龍驤將軍","尚書令","審判官","聖女","村民","村婦","老者","衛兵","商人","黑袍人"];
-const PROPN={oak:"橡樹",pine:"松樹",autumn:"楓樹",snowpine:"雪松",bamboo:"竹叢",dead:"枯樹",bush:"灌木",flowers:"花圃",cactus:"仙人掌",rock:"岩石",crag:"尖峰",crystal:"魔晶簇",statue:"雕像",column:"石柱",wall:"城牆",fence:"木柵",lamp:"路燈",fire:"營火",well:"水井",tent:"帳篷",crate:"貨箱",grave:"墓碑",house0:"木屋",house1:"東方小屋",house2:"圓頂屋"};
+const PROPN={oak:"橡樹",pine:"松樹",autumn:"楓樹",snowpine:"雪松",bamboo:"竹叢",dead:"枯樹",bush:"灌木",flowers:"花圃",cactus:"仙人掌",rock:"岩石",crag:"尖峰",crystal:"魔晶簇",statue:"雕像",column:"石柱",wall:"城牆",fence:"木柵",lamp:"路燈",fire:"營火",well:"水井",tent:"帳篷",crate:"貨箱",grave:"墓碑",house0:"木屋",house1:"東方小屋",house2:"圓頂屋",obelisk:"方尖碑",statue2:"戰士像",scarecrow:"稻草人",table:"長桌",desk:"書桌",hearth:"壁爐",shelf:"書櫃",bed:"床",rack:"武器架",plant:"盆栽",palm:"棕櫚"};
 const STEPN={talk:"與人對話",find:"尋找地點或物品",kill:"打倒怪物",give:"交付材料",ask:"回答謎題",go:"前往場景"};
 // 內建的任務之國，也是玩家創作時的示範
 const TALES={scenes:[{i:"dock",n:"霧中渡口",t:"swamp"},{i:"lib",n:"遺忘書庫",t:"n2"}],open:false,cap:[200,6,60,24],done:{},docs:[{a:"npc00000",n:"驛長",o:[

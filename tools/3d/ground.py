@@ -57,6 +57,14 @@ def lava():
     return b*(1-.45*h[...,None])+np.array([90,26,4],np.float32)*h[...,None]*.9+np.array([255,128,28],np.float32)*c[...,None]
 R={}
 import sys
+if 'city' in sys.argv:
+    for k in '012': MASK['c'+k]=MASK['n'+k]
+    compose('c0',lambda:paving((112,78,92),12,2,k=.6),lambda:cobble((146,138,124)),lambda:paving((130,92,92),16,2))
+    compose('c1',lambda:paving((122,72,58),16,2),lambda:cobble((140,128,108)),lambda:paving((150,112,66),24,1))
+    compose('c2',lambda:paving((172,166,170),24,1),lambda:cobble((132,136,150)),lambda:paving((196,186,160),32,1))
+    g=paving((112,74,46),8,9);import types
+    MASK['home']=MASK['c0'];z=np.zeros_like(MASK['c0'][0]);MASK['home']=(z,np.zeros_like(MASK['c0'][1]),0);compose('home',lambda:g,dirt,None)
+    im=Image.open('/home/claude/game/art/g_home.webp');a=np.array(im);H2,W2=a.shape[:2];Y,X=np.mgrid[0:H2,0:W2];u=(X-192-1440)/48.;v=(Y-96)/24.;tx=(u+v)/2;ty=(v-u)/2;ok=(tx>=8)&(tx<18)&(ty>=9)&(ty<19);a[...,3]=np.where(ok,255,0);Image.fromarray(a).save('/home/claude/game/art/g_home.webp',quality=72,method=6);sys.exit()
 if 'cave' in sys.argv:
     MASK['wcave']=(np.zeros_like(MASK['forest'][0]),np.zeros_like(MASK['forest'][1]),0);o=compose('wcave',lava,dirt,None);Image.fromarray(o.astype(np.uint8)).resize((1024,512)).save('gc.png');sys.exit()
 R['hub']=compose('hub',G1,lambda:cobble((128,116,98)),lambda:paving((150,142,128),24,2))

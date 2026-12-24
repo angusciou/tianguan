@@ -8,11 +8,12 @@
 |---|---|
 | `rpg.js` | 冒險世界的數值、任務、配方、國家方向 |
 | `world.js` | 冒險世界的畫面與操作 |
+| `skills.js` | 職業、技能與小屋價格 |
 | `stories.js` | 系統故事：NPC、物件與故事線（新增故事只要改這個檔案） |
 | `atlas.js` | 預算圖在 `art/props.webp` 裡的位置 |
 | `ui.js` | 標題畫面與對話框 |
 | `net-supabase.js` | 連線層，要換後端只改這個檔案 |
-| `supabase/*.sql` | 資料庫結構，依序是主結構、交易所、任務之國、守軍與國家戰爭 |
+| `supabase/*.sql` | 資料庫結構，依序是主結構、交易所、任務之國、守軍與國家戰爭、銀行 |
 | `tools/` | 產生地圖與角色圖的程式，僅供參考 |
 
 ## 後端
@@ -35,7 +36,7 @@ do $$ declare r record; begin
 ## 素材授權
 
 - 冒險世界的人物、怪物、建築與地面：自製 3D 模型預先算圖（`tools/3d`）
-- 道具圖示：Dungeon Crawl Stone Soup tiles（CC0）
+- 道具與技能圖示：Dungeon Crawl Stone Soup tiles（CC0）
 - 音樂：Ninja Adventure，pixel-boy 與 AAA（CC0）
 - 字型：Cubic 11 俐方體（SIL OFL 1.1）
 - `vendor/supabase.js`：supabase-js（MIT）
