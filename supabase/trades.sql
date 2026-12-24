@@ -12,6 +12,14 @@ create index on game.trades(buyer);
 alter table game.trades enable row level security;
 revoke all on game.trades from public, anon, authenticated;
 
+-- 額外附魔 x：[[種類, 等級, 強度], ...]，種類不重複、等級不高於第一種；第一種 3 級可再加一種，5 級再加兩種
+create function game.good_x(i jsonb) returns boolean language plpgsql immutable set search_path='' as $$
+declare q jsonb; s text[]:=array[i->>'e']; m int:=(i->>'el')::int; begin
+  if jsonb_typeof(i->'x')<>'array' or jsonb_array_length(i->'x')<1 or jsonb_array_length(i->'x')>(case when m>=5 then 2 when m>=3 then 1 else 0 end) then return false; end if;
+  for q in select * from jsonb_array_elements(i->'x') loop
+    if jsonb_typeof(q)<>'array' or jsonb_array_length(q)<>3 or coalesce(q->>0,'') not in('flame','drain','ward') or q->>0=any(s) or coalesce(q->>1,'')!~'^[1-5]$' or coalesce(q->>2,'')!~'^[1-9][0-9]{1,2}$' then return false; end if;
+    if (q->>1)::int>m or (q->>2)::int not between 70 and 140 then return false; end if; s:=s||(q->>0);
+  end loop; return true; end $$;
 create function game.good(i jsonb) returns boolean language sql immutable set search_path='' as $$
   select coalesce(case i->>'c'
     when 'mat' then i->>'k' in('ore','herb','hide','crystal','star') and i->>'n'~'^[1-9][0-9]?$' and i - array['c','k','n']='{}'
@@ -19,7 +27,7 @@ create function game.good(i jsonb) returns boolean language sql immutable set se
     when 'gear' then i->>'k' in('w','a','c','o','g','f','r','m') and i->>'t'~'^[1-5]$'
       and (not i?'y' or i->>'y'~'^[1-5]$' and (i->>'y')::int<=case i->>'k' when 'w' then 5 when 'a' then 2 when 'r' then 2 when 'c' then 1 when 'o' then 1 when 'm' then 1 else 0 end)
       and (not i?'e' or i->>'k' in('w','a') and i->>'e' in('flame','drain','ward') and i->>'el'~'^[1-5]$') and (not i?'q' or i->>'q'~'^[1-9][0-9]{1,2}$' and (i->>'q')::int between 80 and 130)
-      and (not i?'v' or i?'e' and i->>'v'~'^[1-9][0-9]{1,2}$' and (i->>'v')::int between 70 and 140) and i - array['c','k','t','y','q','e','el','v']='{}'
+      and (not i?'v' or i?'e' and i->>'v'~'^[1-9][0-9]{1,2}$' and (i->>'v')::int between 70 and 140) and (not i?'x' or i?'e' and game.good_x(i)) and i - array['c','k','t','y','q','e','el','v','x']='{}'
     else false end,false) $$;
 
 create function public.tgj_trade_sell(k text, tid uuid, item jsonb, price int) returns void language plpgsql security definer set search_path='' as $$
@@ -57,6 +65,6 @@ declare me uuid:=game.who(k); begin
   update game.trades set paid=true where id=any(ids) and seller=me and status<>'open';
   update game.trades set got=true where id=any(ids) and buyer=me and status='sold'; end $$;
 
-revoke all on function game.good(jsonb) from public, anon, authenticated;
+revoke all on function game.good(jsonb), game.good_x(jsonb) from public, anon, authenticated;
 do $$ declare r record; begin for r in select p.oid::regprocedure f from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname like 'tgj\_trade%' loop
   execute format('revoke all on function %s from public, authenticated',r.f); execute format('grant execute on function %s to anon, authenticated',r.f); end loop; end $$;
