@@ -18,11 +18,12 @@ const nat=()=>h.nat?nations.get(h.nat):null,here=(z=h.z)=>z.startsWith("n:")?nat
 const uid=()=>Net.uid||lid,lid=(()=>{try{return localStorage.tgjid||(localStorage.tgjid="L"+Math.random().toString(36).slice(2,10))}catch(e){return"L0"}})();
 const item=(i,z=1)=>`<i class="spr" style="width:${32*z}px;height:${32*z}px;background:url(art/items.png${PV}) ${-32*z*i}px 0/${32*z*118}px ${32*z}px"></i>`,shop=(i,z=1)=>thing(SHOP[i],Math.round(58*z));
 const lines=[];const log=(t,c)=>{lines.push([String(t),c||"#e8dfc8",Date.now()]);if(lines.length>60)lines.shift();paintLog()};
-// 視窗會蓋住左上角的訊息，所以剛按過視窗按鈕時，同時在最上層跳出提示
+// 視窗會蓋住畫面下方的訊息，所以剛按過視窗按鈕時，同時在最上層跳出提示
 let tapAt=0;document.addEventListener("click",e=>{if(e.target.closest("#modal button"))tapAt=Date.now()},true);
 const toast=(t,c)=>{const b=$("#toast"),d=document.createElement("div");d.textContent=t;d.style.setProperty("--c",c||"#e8dfc8");b.append(d);while(b.children.length>3)b.firstChild.remove();setTimeout(()=>d.remove(),2800)};
 const say=(t,c)=>{log(t,c);if(Date.now()-tapAt<4000)toast(String(t),c)};
-const paintLog=()=>{const b=$("#wlog");if(!b)return;b.replaceChildren(...lines.slice(-(innerHeight<720?7:10)).map(([t,c])=>{const p=document.createElement("p");p.textContent=t;p.style.color=c;return p}))};
+const paintLog=()=>{const b=$("#wlog");if(!b)return;b.replaceChildren(...lines.slice(-4).map(([t,c])=>{const p=document.createElement("p");p.textContent=t;p.style.color=c;return p}))};
+const logs=()=>ask(`${head("訊息紀錄","最新的在最上面，保留最近 60 則。")}<div class="logs">${lines.slice().reverse().map(([t,c,d])=>`<p style="--c:${c}">${esc(t)}<small class="dim">　${new Date(d).toTimeString().slice(0,5)}</small></p>`).join("")}</div>${back}`);
 let asks=0;const seen={};
 // keep：重新打開同一個清單時，回到剛才捲到的位置
 const ask=async(html,c,keep)=>{const n=++asks;open=true;const p=modal(html,c);if(keep)$("#modal").scrollTop=seen[keep]||0;const r=await p;if(keep)seen[keep]=modal.y;if(n===asks)open=false;return r};
@@ -843,7 +844,7 @@ async function adminBuilds(N){while(on){const l=C.docs.filter(d=>d.a!==uid()&&(d
 async function mroad(){if(!h.mn){if(!await ask(`<div class="say nar"><p>路標上的字被月光照得發亮：「往月神谷。過了這裡，天就不會亮了。」</p></div><button class="go" data-m="1">走進夜裡</button>${back}`,"#3a3a60"))return;h.mn=1;save();setTimeout(()=>say("月神谷的傳送陣醒了過來，以後可以直接傳送到這裡。","#c8d8ff"),1500)}enter("moon",5,15)}
 async function mwell(){if(!await ask(`${head("情人井","井水很深，月亮在底下輕輕搖晃。")}<button class="go" data-m="1" ${h.g?"":"disabled"}>丟一枚硬幣（1 金）</button>${back}`,"#3a3a60")||h.g<1)return;h.g--;save();hud();await play("*:"+["水面晃了一下。你看見一張很熟悉的臉，在笑。","什麼都沒有出現。也許，你最想見的人就在身邊。","井底傳來一聲很輕的「謝謝」。","你看見小時候的自己，正在往上面看。","水面上浮起一枚硬幣。好像是找你的零錢。"][Math.random()*5|0],{},"離開")}
 const DO={bank,estate,store:storeUI,rest,out:()=>enter("w:hub,1,0",6,11),mir:()=>enter("w:hub,1,0",15,23),lab:()=>{},mroad,mback:()=>enter("w:hub,1,0",20,15),mwell,mshop:()=>{const o=OB.find(o=>o.i==="bean");if(o)touch(o)},guild:()=>guildUI(),gst:guildStore,gbl:guildBless,pkb:pkBoard,back:()=>enter("n:"+here().id,13,20),gate,board,market,work,hall,nboard,throne:()=>ask(`${head("天冠墟")}<div class="story"><p>王座空著。三道裂痕從椅背一路延伸到地面，各自指向一個國家。</p><p>石階上刻著後人補的一行字：「誰都可以坐，但沒有人能獨自坐穩。」</p></div>${back}`)};
-const ACT={cls:classInfo,party:partyUI,book:bookBtn,map:worldMap,war:warInfo,bag,tasks,quest,nation:nationBtn,talk,friends,drink:()=>quick(),home:()=>{leave();TGJ.home()},bpick,bquest:myQuests,bscene:editScenes,bdone:()=>{BM=null;hud();say("離開建造模式")}};
+const ACT={log:logs,cls:classInfo,party:partyUI,book:bookBtn,map:worldMap,war:warInfo,bag,tasks,quest,nation:nationBtn,talk,friends,drink:()=>quick(),home:()=>{leave();TGJ.home()},bpick,bquest:myQuests,bscene:editScenes,bdone:()=>{BM=null;hud();say("離開建造模式")}};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(b&&!b.disabled&&on&&!open)ACT[b.dataset.w]()});
 document.addEventListener("input",e=>{const v=e.target.value;if(e.target.id==="nn")found.n=v;if(e.target.id==="nm2")found.m=v;if(e.target.id==="wsay")talk.t=v});
 addEventListener("keydown",e=>{if(on&&!open&&/^[1-6]$/.test(e.key)&&!e.repeat)skill(e.key-1);if(on&&!open&&!/INPUT/.test(e.target.tagName)){keys[e.key.length===1?e.key.toLowerCase():e.key]=1;if(e.key.startsWith("Arrow"))e.preventDefault()}});addEventListener("keyup",e=>{delete keys[e.key.length===1?e.key.toLowerCase():e.key]});addEventListener("blur",()=>{keys={};stickOff()});
