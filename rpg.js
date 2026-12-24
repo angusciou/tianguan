@@ -3,15 +3,15 @@ const ZONEBLOCK={"hub": ["###...####################", "###.....####...##.......
 const ITEMS={ore:{n:"礦石",i:0,p:3},herb:{n:"藥草",i:1,p:3},hide:{n:"獸皮",i:2,p:4},crystal:{n:"魔晶",i:3,p:6},star:{n:"天冠碎星",i:4,p:25}};
 const ZONES={
  hub:{n:"天冠墟廣場",lv:"公共城鎮"},
- forest:{n:"銀溪林",lv:"等級 1–3",mobs:[0,1,2,3],node:"herb"},
- mine:{n:"龍脊礦山",lv:"等級 4–6",mobs:[4,5,6,7],node:"ore"},
- desert:{n:"赤砂古墟",lv:"等級 7–10",mobs:[8,9,10,11],node:"crystal"},
- swamp:{n:"霧沼",lv:"等級 11–15",mobs:[12,13,14,15],node:"herb"},
+ forest:{n:"銀溪林",lv:"等級 1–3・首領 8 級",mobs:[0,1,2,3],node:"herb"},
+ mine:{n:"龍脊礦山",lv:"等級 4–6・首領 16 級",mobs:[4,5,6,7],node:"ore"},
+ desert:{n:"赤砂古墟",lv:"等級 7–10・首領 25 級",mobs:[8,9,10,11],node:"crystal"},
+ swamp:{n:"霧沼",lv:"等級 11–15・首領 35 級",mobs:[12,13,14,15],node:"herb"},
  cave:{n:"龍洞",lv:"等級 15–20・龍神派洛克 55 級",mobs:[16,17,18],node:"crystal"},
  home:{n:"我的小屋",lv:"私人住所"}
 };
 // 每區最後一隻是首領
-const MOBS=[["灰狼",1,"hide"],["野豬",2,"hide"],["毒蜂",3,"herb"],["林中巨熊",4,"hide",1],["哥布林",4,"ore"],["紅背蛛",5,"hide"],["洞窟蝠",6,"ore"],["守墟鐵魔像",7,"ore",1],["沙蠍",7,"hide"],["枯骨戰士",8,"crystal"],["流焰",10,"crystal"],["獅蠍王",11,"crystal",1],["沼蛙",11,"herb"],["泥沼屍",13,"hide"],["魔蝰",15,"crystal"],["五首沼龍",17,"crystal",1],["幼龍",15,"hide"],["熔岩獸",16,"ore"],["龍裔戰士",18,"crystal"],["龍神派洛克",22,"star",1]]
+const MOBS=[["灰狼",1,"hide"],["野豬",2,"hide"],["毒蜂",3,"herb"],["林中巨熊",8,"hide",1],["哥布林",4,"ore"],["紅背蛛",5,"hide"],["洞窟蝠",6,"ore"],["守墟鐵魔像",16,"ore",1],["沙蠍",7,"hide"],["枯骨戰士",8,"crystal"],["流焰",10,"crystal"],["獅蠍王",25,"crystal",1],["沼蛙",11,"herb"],["泥沼屍",13,"hide"],["魔蝰",15,"crystal"],["五首沼龍",35,"crystal",1],["幼龍",15,"hide"],["熔岩獸",16,"ore"],["龍裔戰士",18,"crystal"],["龍神派洛克",22,"star",1]]
  .map(([n,l,drop,boss],i)=>({n,l,drop,boss:!!boss,i,hp:Math.round((18+10*l)*(boss?3.2:1)),atk:Math.round((4+2.3*l)*(boss?1.4:1)),xp:Math.round((8+5*l)*(boss?4:1)),g:Math.round((2+2*l)*(boss?4:1))}));
 // 龍洞之主：血量由在場玩家共同削減。team 是破除結界需要的人數，share 是每人最多能計入的傷害比例
 Object.assign(MOBS[19],{raid:1,reach:3.4,l:55,hp:48000,atk:420,fire:700,xp:6000,g:3000,team:2,share:.75});
@@ -25,15 +25,28 @@ const SPECS={
  quest:{n:"任務之國",w:"編年館",v:"撰寫",d:"永久中立，設置大量放置物、場景與故事線",i:5,mat:"hide",buff:["xp",.04,"國民經驗"]},
  trade:{n:"商貿之國",w:"大市集",v:"交易",d:"低價供應各種材料",i:4,mat:"ore",buff:["gold",.05,"國民金幣收穫"]}
 };
-const POTIONS={heal:{n:"回復藥",i:16,lv:1,d:"回復一半生命",c:{herb:3},g:5},power:{n:"力量藥",i:17,lv:2,d:"攻擊 +30%，三分鐘",c:{herb:4,hide:1},g:12},iron:{n:"鐵膚藥",i:18,lv:3,d:"防禦 +40%，三分鐘",c:{herb:4,ore:2},g:18},luck:{n:"幸運藥",i:19,lv:4,d:"掉落加倍，五分鐘",c:{herb:6,crystal:2},g:30},dew:{n:"天露",i:20,lv:5,d:"生命全滿，攻防 +30%，五分鐘",c:{herb:10,crystal:4,star:1},g:60}};
+// 藥劑：工坊等級越高，做出來的效果越好。fx 依「比起始等級高幾級」取值；鍵名是種類加等級，起始等級不加
+const PBASE={
+ heal:{n:"回復藥",i:16,lv:1,c:{herb:3},g:5,fx:s=>{const v=[.5,.6,.7,.85,1][s];return{heal:v,d:`回復 ${v*100|0}% 生命`}}},
+ mana:{n:"魔力藥",i:117,lv:1,c:{herb:2,crystal:1},g:8,fx:s=>{const v=[.4,.55,.7,.85,1][s];return{mana:v,d:`回復 ${Math.round(v*100)}% 魔力`}}},
+ power:{n:"力量藥",i:17,lv:2,c:{herb:4,hide:1},g:12,fx:s=>buffFx("atk",[.3,.36,.43,.5][s],3+s,"攻擊")},
+ iron:{n:"鐵膚藥",i:18,lv:3,c:{herb:4,ore:2},g:18,fx:s=>buffFx("def",[.4,.5,.6][s],3+s,"防禦")},
+ luck:{n:"幸運藥",i:19,lv:4,c:{herb:6,crystal:2},g:30,fx:s=>({buff:{luck:[1,1.5][s],m:5+2*s},d:`掉落變成 ${2+s*.5} 倍，${5+2*s} 分鐘`})},
+ dew:{n:"天露",i:20,lv:5,c:{herb:10,crystal:4,star:1},g:60,fx:()=>({buff:{atk:.3,def:.3,m:5},d:"生命與魔力全滿，攻防 +30%，5 分鐘"})}};
+const buffFx=(k,v,m,t)=>({buff:{[k]:v,m},d:`${t} +${Math.round(v*100)}%，${m} 分鐘`}),POTIONS={};
+// 職業彈藥：遠距職業的攻擊技能會消耗，一次製作 20 份
+const AMMO={arrow:{n:"破魔箭",i:114,cls:"archer",d:"弓箭手施放攻擊技能時消耗",c:{ore:1,hide:1},g:5},rune:{n:"元素符石",i:115,cls:"mage",d:"魔法師施放攻擊技能時消耗",c:{crystal:1,ore:1},g:5},holy:{n:"聖水",i:116,cls:"priest",d:"牧師施放攻擊技能時消耗",c:{herb:1,crystal:1},g:5}},ABATCH=20;
 const DISHES={bread:{n:"旅人麵包",i:21,lv:1,d:"生命上限 +20%，十分鐘",c:{herb:2,hide:1},g:6},roast:{n:"炭烤獸排",i:22,lv:3,d:"生命上限 +30%、攻擊 +10%，十分鐘",c:{hide:5,herb:2},g:16},feast:{n:"豐收盛宴",i:23,lv:5,d:"生命上限 +40%、攻防 +15%，十五分鐘",c:{hide:8,herb:6,star:1},g:45}};
-const BUFF={power:{atk:.3,m:3},iron:{def:.4,m:3},luck:{luck:1,m:5},dew:{atk:.3,def:.3,m:5},bread:{hp:.2,m:10},roast:{hp:.3,atk:.1,m:10},feast:{hp:.4,atk:.15,def:.15,m:15}};
+const BUFF={bread:{hp:.2,m:10},roast:{hp:.3,atk:.1,m:10},feast:{hp:.4,atk:.15,def:.15,m:15}};
+for(const k in PBASE){const b=PBASE[k];for(let l=b.lv;l<6;l++){const z=l-b.lv,f=b.fx(z),key=k+(z?l:"");POTIONS[key]={n:b.n+(z?`・${l}級`:""),base:k,lv:l,i:b.i,c:Object.fromEntries(Object.entries(b.c).map(([m,n])=>[m,Math.ceil(n*(1+.5*z))])),g:Math.round(b.g*(1+z)),...f};if(f.buff)BUFF[key]=f.buff}}
+const USE={...POTIONS,...DISHES,...AMMO};
 const NPCN=[
- {id:"npc0",npc:1,n:"奧德蘭王國",spec:"forge",pts:60,cul:0,color:"#3f73c8",motto:"法出於劍，劍繫於誓。",king:{n:"艾蓮諾女王"},m:[],tax:10,gold:0},
- {id:"npc1",npc:1,n:"曜朝",spec:"potion",pts:60,cul:1,color:"#c93a2b",motto:"天命無常，惟德是輔。",king:{n:"長公主曜寧"},m:[],tax:10,gold:0},
- {id:"npc2",npc:1,n:"日冕神庭",spec:"magic",pts:60,cul:2,color:"#e0a624",motto:"凡光所至，皆為神土。",king:{n:"聖座瑟拉菲"},m:[],tax:10,gold:0},
- {id:"npc3",npc:1,n:"無名驛",spec:"quest",pts:60,cul:0,color:"#4f8a94",motto:"不問來處，只問故事。",king:{n:"驛長"},m:[],tax:0,gold:0,qs:4}];
-const NLV=[0,60,200,450,900],FOUND={lv:3,gold:150};
+ {id:"npc0",npc:1,n:"奧德蘭王國",spec:"forge",pts:150,cul:0,color:"#3f73c8",motto:"法出於劍，劍繫於誓。",king:{n:"艾蓮諾女王"},m:[],tax:10,gold:0},
+ {id:"npc1",npc:1,n:"曜朝",spec:"potion",pts:150,cul:1,color:"#c93a2b",motto:"天命無常，惟德是輔。",king:{n:"長公主曜寧"},m:[],tax:10,gold:0},
+ {id:"npc2",npc:1,n:"日冕神庭",spec:"magic",pts:150,cul:2,color:"#e0a624",motto:"凡光所至，皆為神土。",king:{n:"聖座瑟拉菲"},m:[],tax:10,gold:0},
+ {id:"npc3",npc:1,n:"無名驛",spec:"quest",pts:150,cul:0,color:"#4f8a94",motto:"不問來處，只問故事。",king:{n:"驛長"},m:[],tax:0,gold:0,qs:4}];
+// 國家升級所需國力，越後面差距越大；資料庫的 game.cap 要一致
+const NLV=[0,150,600,2000,6000],FOUND={lv:3,gold:150};
 const MAIN=[
  {n:"初到帝墟",d:"葛溫把一張皺巴巴的告示塞給你：「想在這裡活下去，先從傳送陣去銀溪林練練手。」",t:"kill",z:"forest",c:3,g:20,xp:20},
  {n:"草木皆可用",d:"「受了傷別硬撐。銀溪林到處是藥草，採一些回來。」",t:"have",m:"herb",c:4,g:15,xp:20},
@@ -68,7 +81,7 @@ function stats(h,nat,now=Date.now()){const B=k=>Object.entries(h.buf).reduce((a,
  return{hp:Math.round((40+12*h.l+G1.sum(h,"hp"))*(1+B("hp")+N("hp"))),atk:Math.round((6+2*h.l+G1.sum(h,"atk"))*(1+(apt(h)?.08:0)+B("atk")+N("atk")+.08*(E(h.w,"flame")+E(h.a,"flame")))),def:Math.round(Math.max(0,2+h.l+G1.sum(h,"def"))*(1+B("def"))),crit:.05+N("crit")+G1.sum(h,"crit"),mp:Math.round(G1.sum(h,"mp")),spd:1+G1.sum(h,"spd"),drain:Math.min(.4,.04*(E(h.w,"drain")+E(h.a,"drain"))),ward:Math.min(.5,.05*(E(h.w,"ward")+E(h.a,"ward"))),luck:B("luck"),gold:1+N("gold"),heal:.5*(1+N("heal")),xp:1+N("xp")}}
 const hit=(a,d,w=0)=>Math.max(1,Math.round(a*(.85+R()*.3)*20/(20+d)*(1-w)));
 function gain(h,x){h.x+=x;let up=0;while(h.l<LMAX&&h.x>=need(h.l)){h.x-=need(h.l);h.l++;up++}if(h.l>=LMAX)h.x=Math.min(h.x,need(LMAX));return up}
-function loot(h,m,S){const r=[],k=1+S.luck,add=(i,n)=>{h.b[i]+=n;r.push([i,n])},g=Math.round(m.g*(.8+R()*.4)*S.gold);h.g+=g;
+function loot(h,m,S){const r=[],k=1+S.luck,add=(i,n)=>{n=Math.round(n);h.b[i]+=n;r.push([i,n])},g=Math.round(m.g*(.8+R()*.4)*S.gold);h.g+=g;
  if(m.boss){add(m.drop,3*k);if(R()<.6*k)add("star",1)}else if(R()<.75)add(m.drop,(1+(R()<.3?1:0))*k);return{g,r}}
 // 配方：工坊等級 lv 決定能做到第幾階；fee 為稅率
 const fee=(g,tax)=>Math.ceil(g*tax/100);
@@ -81,11 +94,11 @@ const enchCost=l=>({c:l<4?{crystal:2*l}:{crystal:2*l,star:l-3},g:20*l});
 const price=(i,lv)=>Math.ceil(ITEMS[i].p*(3-.25*lv));
 const can=(h,c,g)=>h.g>=g&&Object.entries(c).every(([k,n])=>h.b[k]>=n);
 function pay(h,c,g){if(!can(h,c,g))return false;h.g-=g;for(const k in c)h.b[k]-=c[k];return true}
-const ware=i=>{if(i.c==="mat")return{i:ITEMS[i.k].i,n:ITEMS[i.k].n+" ×"+i.n,cat:"mat"};if(i.c==="use"){const p=POTIONS[i.k]||DISHES[i.k];return{i:p.i,n:p.n+" ×"+i.n,cat:"use",d:p.d}}return{i:G1.icon(i),n:G1.name(i)+(i.e?"・"+enchName(i):""),cat:"gear",d:`${i.q?`品質 ${i.q}%・`:""}${G1.stat(i)}・${wearLv(i.t)} 級可裝備`}};
+const ware=i=>{if(i.c==="mat")return{i:ITEMS[i.k].i,n:ITEMS[i.k].n+" ×"+i.n,cat:"mat"};if(i.c==="use"){const p=USE[i.k];return{i:p.i,n:p.n+" ×"+i.n,cat:"use",d:p.d}}return{i:G1.icon(i),n:G1.name(i)+(i.e?"・"+enchName(i):""),cat:"gear",d:`${i.q?`品質 ${i.q}%・`:""}${G1.stat(i)}・${wearLv(i.t)} 級可裝備`}};
 // 分解能拿回四成主要材料；掉落的階級跟著怪物等級
 const scrap=i=>Object.fromEntries(Object.entries(wareCost(i.k,i.t,i.y).c).filter(([m])=>m!=="star").map(([m,n])=>[m,Math.max(1,Math.floor(n*.4))]));
 const gearDrop=(l,p,min=1,q=QMIN)=>{if(R()>=p)return null;const ks=Object.keys(GEAR),k=ks[R()*ks.length|0],y=R()*GEAR[k].length|0,t=cl(1+Math.floor(l/4.5),min,5);return pick({k,t,y,q:roll(q,QMAX)})};
-const worth=i=>{const v=(c,g)=>g+Object.entries(c).reduce((a,[k,n])=>a+ITEMS[k].p*1.8*n,0);if(i.c==="mat")return Math.max(1,Math.round(ITEMS[i.k].p*1.8*i.n));if(i.c==="use"){const p=POTIONS[i.k]||DISHES[i.k];return Math.round(v(p.c,p.g)*1.3*i.n)}const w=wareCost(i.k,i.t,i.y);let x=v(w.c,w.g);for(const[,L]of enchs(i))for(let l=1;l<=L;l++){const e=enchCost(l);x+=v(e.c,e.g)}return Math.round(x*1.2*(i.q||100)/100)};
+const worth=i=>{const v=(c,g)=>g+Object.entries(c).reduce((a,[k,n])=>a+ITEMS[k].p*1.8*n,0);if(i.c==="mat")return Math.max(1,Math.round(ITEMS[i.k].p*1.8*i.n));if(i.c==="use"){const p=USE[i.k];return Math.max(1,Math.round(v(p.c,p.g)*1.3*i.n/(AMMO[i.k]?ABATCH:1)))}const w=wareCost(i.k,i.t,i.y);let x=v(w.c,w.g);for(const[,L]of enchs(i))for(let l=1;l<=L;l++){const e=enchCost(l);x+=v(e.c,e.g)}return Math.round(x*1.2*(i.q||100)/100)};
 function take(h,i){if(i.c==="mat")h.b[i.k]+=i.n;else if(i.c==="use")h.p[i.k]=(h.p[i.k]||0)+i.n;else h.gear.push(pick(i))}
 function drop(h,i,x){if(i.c==="mat"){if(h.b[i.k]<i.n)return false;h.b[i.k]-=i.n}else if(i.c==="use"){if(!(h.p[i.k]>=i.n))return false;h.p[i.k]-=i.n}else{const o=h.gear[x];if(!o||["k","t",...F].some(f=>JSON.stringify(o[f]||0)!==JSON.stringify(i[f]||0)))return false;h.gear.splice(x,1)}return true}
 const costText=(c,g)=>[...Object.entries(c).map(([k,n])=>ITEMS[k].n+" "+n),g+" 金"].join("、");

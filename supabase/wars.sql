@@ -1,6 +1,6 @@
 -- NPC 獨立名額（任務之國為其他國家的 3 倍）與國家戰爭：戰時 NPC 轉為守軍
 create or replace function game.cap(spec text, pts int) returns int[] language sql immutable set search_path='' as $$
-  with l as (select 1+(pts>=60)::int+(pts>=200)::int+(pts>=450)::int+(pts>=900)::int as v)
+  with l as (select 1+(pts>=150)::int+(pts>=600)::int+(pts>=2000)::int+(pts>=6000)::int as v)
   select case when spec='quest' then array[100+50*v, 4+v, 40+10*v, 3*(4+2*v)] else array[8+4*v, 0, 2, 4+2*v] end from l $$;
 alter table game.builds add column npc int not null default 0;
 update game.builds b set npc=c.x, n=b.n-c.x from (select nation,author,(select count(*) from jsonb_array_elements(doc->'o') e where e->>'k'='npc')::int x from game.builds) c where c.nation=b.nation and c.author=b.author;

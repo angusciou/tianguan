@@ -8,3 +8,5 @@ const CLS={
 };
 // 小屋：[名稱, 價格, 裝備格數]
 const HOUSES=[null,["小木屋",500,20],["石砌小屋",1500,40],["莊園大宅",4000,60]];
+// 遠距職業的攻擊技能各要幾份彈藥；移動、護盾、治療與祝福不用
+Object.assign(CLS.archer,{ammo:"arrow",am:[1,0,2,3]});Object.assign(CLS.mage,{ammo:"rune",am:[1,1,0,3]});Object.assign(CLS.priest,{ammo:"holy",am:[0,1,0,2]});

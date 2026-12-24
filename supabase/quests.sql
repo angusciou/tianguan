@@ -14,7 +14,7 @@ revoke all on game.builds, game.quest_done from public, anon, authenticated;
 
 -- 容量：[放置物, 場景, 任務]。任務之國遠高於其他國家
 create function game.cap(spec text, pts int) returns int[] language sql immutable set search_path='' as $$
-  with l as (select 1+(pts>=60)::int+(pts>=200)::int+(pts>=450)::int+(pts>=900)::int as v)
+  with l as (select 1+(pts>=150)::int+(pts>=600)::int+(pts>=2000)::int+(pts>=6000)::int as v)
   select case when spec='quest' then array[100+50*v, 4+v, 40+10*v] else array[8+4*v, 0, 2] end from l $$;
 
 create or replace function public.tgj_nations() returns json language sql stable security definer set search_path='' as $$

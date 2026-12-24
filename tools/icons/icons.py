@@ -47,9 +47,21 @@ for k,v in T.items():
         fl='MISSING' if not p else 'UNKNOWN' if re.search(r'(?<![\w-])'+re.escape(b),bad) else ''
         if fl:print(k,n,fl)
         O.append(p+('#'+tint if tint else '') if p else p)
+# 補給品：破魔箭（自己畫）、元素符石、聖水、魔力藥
+def arrow():
+    im=Image.new('RGBA',(32,32));d=ImageDraw.Draw(im)
+    d.line((5,27,24,8),fill=(40,24,12),width=4);d.line((5,27,24,8),fill=(176,124,66),width=2)
+    d.polygon([(28,3),(19,6),(25,12)],fill=(20,60,90));d.polygon([(27,4),(21,7),(24,10)],fill=(120,230,255));d.point([(25,6),(26,5)],fill=(255,255,255))
+    for x,y in((4,22),(6,20),(8,18)):d.line((x,y,x+4,y+4),fill=(200,60,60),width=2)
+    for x,y in((9,28),(11,26),(13,24)):d.line((x,y,x-4,y-4),fill=(235,235,235),width=1)
+    return im
+EX=['misc/runes/rune_elven','misc/misc_phial','potion/brilliant_blue']
+for n in EX:
+    if re.search(r'(?<![\w-])'+re.escape(n.split('/')[-1])+r'\.png',bad):print(n,'UNKNOWN')
 if 'go' in sys.argv:
-    s=Image.new('RGBA',(32*(24+len(O)),32));s.paste(Image.open('/home/claude/game_v3/art/items.png').convert('RGBA'),(0,0))
+    s=Image.new('RGBA',(32*(24+len(O)+4),32));s.paste(Image.open('/home/claude/game_v3/art/items.png').convert('RGBA'),(0,0))
     for i,p in enumerate(O):s.paste(load(p),((24+i)*32,0))
+    for i,m in enumerate([arrow()]+[load(N+n+'.png') for n in EX]):s.paste(m,((24+len(O)+i)*32,0))
     s.save('/home/claude/game/art/items.png');print(s.size,os.path.getsize('/home/claude/game/art/items.png'))
 s=Image.new('RGB',(5*72+110,18*68),(50,45,40));d=ImageDraw.Draw(s)
 for i,p in enumerate(O):
