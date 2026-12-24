@@ -9,6 +9,7 @@ const ZONES={
  swamp:{n:"霧沼",lv:"等級 11–15・首領 35 級",mobs:[12,13,14,15],node:"herb"},
  cave:{n:"龍洞",lv:"等級 15–20・龍神派洛克 55 級",mobs:[16,17,18],node:"crystal"},
  hell:{n:"灰燼地獄",lv:"等級 22–27・首領巴爾巴斯 40 級",mobs:[20,21,22],node:"crystal"},
+ pk:{n:"斷劍島",lv:"玩家對戰區・10 級以上",mobs:[],node:"crystal"},
  acad:{n:"白塔醫科學院",lv:"鏡中的臺北"},
  home:{n:"我的小屋",lv:"私人住所"}
 };
@@ -42,6 +43,8 @@ const buffFx=(k,v,m,t)=>({buff:{[k]:v,m},d:`${t} +${Math.round(v*100)}%，${m} �
 const AMMO={arrow:{n:"破魔箭",i:114,cls:"archer",d:"弓箭手施放攻擊技能時消耗",c:{ore:1,hide:1},g:5},rune:{n:"元素符石",i:115,cls:"mage",d:"魔法師施放攻擊技能時消耗",c:{crystal:1,ore:1},g:5},holy:{n:"聖水",i:116,cls:"priest",d:"牧師施放攻擊技能時消耗",c:{herb:1,crystal:1},g:5}},ABATCH=20;
 const DISHES={bread:{n:"旅人麵包",i:21,lv:1,d:"生命上限 +20%，十分鐘",c:{herb:2,hide:1},g:6},roast:{n:"炭烤獸排",i:22,lv:3,d:"生命上限 +30%、攻擊 +10%，十分鐘",c:{hide:5,herb:2},g:16},feast:{n:"豐收盛宴",i:23,lv:5,d:"生命上限 +40%、攻防 +15%，十五分鐘",c:{hide:8,herb:6,star:1},g:45}};
 const BUFF={bread:{hp:.2,m:10},roast:{hp:.3,atk:.1,m:10},feast:{hp:.4,atk:.15,def:.15,m:15}};
+// 公會祝福：駐地等級越高越強，每天一次，持續 60 分鐘
+for(let i=1;i<6;i++)BUFF["guild"+i]={xp:.05*i,gold:.05*i,m:60};
 for(const k in PBASE){const b=PBASE[k];for(let l=b.lv;l<6;l++){const z=l-b.lv,f=b.fx(z),key=k+(z?l:"");POTIONS[key]={n:b.n+(z?`・${l}級`:""),base:k,lv:l,i:b.i,c:Object.fromEntries(Object.entries(b.c).map(([m,n])=>[m,Math.ceil(n*(1+.5*z))])),g:Math.round(b.g*(1+z)),...f};if(f.buff)BUFF[key]=f.buff}}
 const USE={...POTIONS,...DISHES,...AMMO};
 const NPCN=[
@@ -82,7 +85,7 @@ function enchant(o,e){const p=enchPlan(o,e),l=enchs(o),q=l[p.i]=[e,p.L,rollV(p.l
 const enchName=o=>enchs(o).map(([e,l])=>`${ENCH[e].n} ${l}`).join("・");
 const apt=h=>h.w.t>0&&!!APT[h.c]?.includes(h.w.y|0);
 function stats(h,nat,now=Date.now()){const B=k=>Object.entries(h.buf).reduce((a,[b,u])=>a+(u>now?BUFF[b]?.[k]||0:0),0),N=k=>nat&&SPECS[nat.spec].buff[0]===k?SPECS[nat.spec].buff[1]*nlv(nat):0,E=(o,k)=>enchs(o).reduce((a,[e,l,v])=>a+(e===k?l*v/100:0),0);
- return{hp:Math.round((40+12*h.l+G1.sum(h,"hp"))*(1+B("hp")+N("hp"))),atk:Math.round((6+2*h.l+G1.sum(h,"atk"))*(1+(apt(h)?.08:0)+B("atk")+N("atk")+.08*(E(h.w,"flame")+E(h.a,"flame")))),def:Math.round(Math.max(0,2+h.l+G1.sum(h,"def"))*(1+B("def"))),crit:.05+N("crit")+G1.sum(h,"crit"),mp:Math.round(G1.sum(h,"mp")),spd:1+G1.sum(h,"spd"),drain:Math.min(.4,.04*(E(h.w,"drain")+E(h.a,"drain"))),ward:Math.min(.5,.05*(E(h.w,"ward")+E(h.a,"ward"))),luck:B("luck"),gold:1+N("gold"),heal:.5*(1+N("heal")),xp:1+N("xp")}}
+ return{hp:Math.round((40+12*h.l+G1.sum(h,"hp"))*(1+B("hp")+N("hp"))),atk:Math.round((6+2*h.l+G1.sum(h,"atk"))*(1+(apt(h)?.08:0)+B("atk")+N("atk")+.08*(E(h.w,"flame")+E(h.a,"flame")))),def:Math.round(Math.max(0,2+h.l+G1.sum(h,"def"))*(1+B("def"))),crit:.05+N("crit")+G1.sum(h,"crit"),mp:Math.round(G1.sum(h,"mp")),spd:1+G1.sum(h,"spd"),drain:Math.min(.4,.04*(E(h.w,"drain")+E(h.a,"drain"))),ward:Math.min(.5,.05*(E(h.w,"ward")+E(h.a,"ward"))),luck:B("luck"),gold:1+N("gold")+B("gold"),heal:.5*(1+N("heal")),xp:1+N("xp")+B("xp")}}
 const hit=(a,d,w=0)=>Math.max(1,Math.round(a*(.85+R()*.3)*20/(20+d)*(1-w)));
 function gain(h,x){h.x+=x;let up=0;while(h.l<LMAX&&h.x>=need(h.l)){h.x-=need(h.l);h.l++;up++}if(h.l>=LMAX)h.x=Math.min(h.x,need(LMAX));return up}
 function loot(h,m,S){const r=[],k=1+S.luck,add=(i,n)=>{n=Math.round(n);h.b[i]+=n;r.push([i,n])},g=Math.round(m.g*(.8+R()*.4)*S.gold);h.g+=g;

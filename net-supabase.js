@@ -26,10 +26,10 @@ async function nation(id,act,a={}){const r=await rpc("tgj_nation",{k:key,nid:id,
 // ---- 同地圖的玩家：只在換目的地時送出，節省即時訊息額度
 let R=null;async function room(){if(R)return R;let st={},ch=null,z="",live=false,cb=null,ps=new Map(),say=0;const id=me.slice(0,8)+Math.random().toString(36).slice(2,6);
  const out=()=>cb&&cb({peers:[...ps.values()],left:[]}),tell=t=>live&&send(ch,{t,id,s:st}),answer=()=>setTimeout(()=>tell("st"),Math.random()*900);
- const hear=p=>{if(!p||typeof p.id!=="string"||p.id===id)return;if(p.t==="bye"){const o=ps.get(p.id);ps.delete(p.id);cb&&cb({peers:[...ps.values()],left:o?[o]:[]});return}if(!p.s||typeof p.s!=="object"||(!ps.has(p.id)&&ps.size>=60))return;ps.set(p.id,{peer:p.id,sameTab:false,presence:p.s,updatedAt:Date.now()});out();if(p.t==="hi")answer()};
+ const hear=p=>{if(!p||typeof p.id!=="string"||p.id===id)return;if(p.t==="bye"){const o=ps.get(p.id);ps.delete(p.id);cb&&cb({peers:[...ps.values()],left:o?[o]:[]});return}if(p.t==="ev"){if(ps.has(p.id))onEv?.(p,ps.get(p.id).presence);return}if(!p.s||typeof p.s!=="object"||(!ps.has(p.id)&&ps.size>=60))return;ps.set(p.id,{peer:p.id,sameTab:false,presence:p.s,updatedAt:Date.now()});out();if(p.t==="hi")answer()},cast=o=>live&&send(ch,{...o,id});let onEv=null;
  const move=n=>{tell("bye");drop(ch);ch=null;live=false;z=n;ps=new Map();out();if(!n)return;const c=ch=chan("tgj:zone:"+n,p=>c===ch&&hear(p));c?.subscribe(s=>{if(c!==ch)return;live=s==="SUBSCRIBED";if(live)tell("hi")})};
  setInterval(()=>{tell("st");const t=Date.now();let k=0;for(const[i,p]of ps)if(t-p.updatedAt>65000){ps.delete(i);k=1}if(k)out()},25000);addEventListener("pagehide",()=>tell("bye"));
- return R={gap:1200,async presence(p){st={...st,...p};for(const k in st)if(st[k]===null)delete st[k];if(p.say){clearTimeout(say);say=setTimeout(()=>{delete st.say},5000)}if(st.z!==z)move(st.z||"");else tell("st")},onPeers(f){cb=f;out()}}}
+ return R={gap:1200,id,cast:o=>cast({t:"ev",...o}),onEvent(f){onEv=f},async presence(p){st={...st,...p};for(const k in st)if(st[k]===null)delete st[k];if(p.say){clearTimeout(say);say=setTimeout(()=>{delete st.say},5000)}if(st.z!==z)move(st.z||"");else tell("st")},onPeers(f){cb=f;out()}}}
 const trade={sell:(id,item,price)=>rpc("tgj_trade_sell",{k:key,tid:id,item,price}),list:()=>rpc("tgj_trades",{k:key}),buy:(id,price)=>rpc("tgj_trade_buy",{k:key,tid:id,price}),cancel:id=>rpc("tgj_trade_cancel",{k:key,tid:id}),ack:ids=>rpc("tgj_trade_ack",{k:key,ids})};
 const build={get:nid=>rpc("tgj_build_get",{nid}),put:(nid,d)=>rpc("tgj_build_put",{k:key,nid,d})},questDone=(nid,a,qid)=>rpc("tgj_quest_done",{k:key,nid,a,qid}),questLog=()=>rpc("tgj_quest_log",{k:key});
 const war=async(nid,act,a={})=>{const r=await rpc("tgj_war",{k:key,nid,act,a});ping();watchAll.now?.();return r};
@@ -37,9 +37,10 @@ const bank={get:()=>rpc("tgj_bank",{k:key}),who:a=>rpc("tgj_bank_who",{k:key,a})
 // 好友與交易。poke 只告訴對方「有新消息」，不帶任何內容
 let uch=null;const social={get:()=>rpc("tgj_social",{k:key}),find:q=>rpc("tgj_find",{k:key,q}),friend:(act,who)=>rpc("tgj_friend",{k:key,act,who}),msg:(mid,who,kind,body,title="")=>rpc("tgj_msg",{k:key,mid,who,kind,body,title}),chat:who=>rpc("tgj_chat",{k:key,who}),mail:(act="list",mid=null)=>rpc("tgj_mail",{k:key,act,mid}),
  deal:(act,did,{who=null,offer=null,rv=null}={})=>rpc("tgj_deal",{k:key,act,did,who,offer,rv}),
- poke:who=>{fetch(URL_+"/realtime/v1/api/broadcast",{method:"POST",headers:{apikey:PUB,"content-type":"application/json"},body:JSON.stringify({messages:[{topic:"tgj:u:"+who,event:"m",payload:{}}]})}).catch(()=>{})},
- listen(cb){drop(uch);const go=later(cb,350);uch=chan("tgj:u:"+me,go);uch?.subscribe()}};
+ poke:(who,g)=>{const l=[].concat(who).filter(w=>w&&w!==me);if(l.length)fetch(URL_+"/realtime/v1/api/broadcast",{method:"POST",headers:{apikey:PUB,"content-type":"application/json"},body:JSON.stringify({messages:l.map(w=>({topic:"tgj:u:"+w,event:"m",payload:g?{g:1}:{}}))})}).catch(()=>{})},
+ listen(cb,gcb){drop(uch);const go=later(cb,350),gg=later(gcb,350);uch=chan("tgj:u:"+me,p=>p?.g?gg():go());uch?.subscribe()}};
+const guild=(act,a={})=>rpc("tgj_guild",{k:key,act,a}),pk=(act,who=null)=>rpc("tgj_pk",{k:key,act,who});
 // 回傳 false 代表沒存成，呼叫端會再試
 const savePriv=async(slot,o)=>{if(!ok)return true;try{await rpc("tgj_save",{k:key,slot,data:o});return true}catch(e){return false}},loadPriv=async s=>first?.[s]||null;
 return{refresh:()=>watchAll.now?.(),login,forget,account,get acc(){return first?.acc},get signed(){return!!key},
- trade,build,war,bank,social,questDone,questLog,room,nation,watchAll,savePriv,loadPriv,get myNation(){return first?.nation??null},get uid(){return me}}})();
+ trade,build,war,bank,social,guild,pk,questDone,questLog,room,nation,watchAll,savePriv,loadPriv,get myNation(){return first?.nation??null},get uid(){return me}}})();

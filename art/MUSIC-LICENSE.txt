@@ -1,0 +1,6 @@
+Music (plaza, town, field, deep, war, guild .mp3): from the 0 A.D. soundtrack by Wildfire Games
+http://www.wildfiregames.com  -  source: https://github.com/0ad/0ad
+Licensed under CC BY-SA 3.0: http://creativecommons.org/licenses/by-sa/3.0/
+Tracks: As Seasons Change (plaza), The Fledgling Kingdom (town), Highland Mist (field), Epitaph (deep), Tale of Warriors (war), Midwinter (guild)
+Changes: shortened, faded, treble softened, loudness lowered, re-encoded as MP3. These modified files are released under the same license.
+horror.mp3: original synthesized piece made for this game.

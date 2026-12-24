@@ -65,6 +65,11 @@ if 'city' in sys.argv:
     g=paving((112,74,46),8,9);import types
     MASK['home']=MASK['c0'];z=np.zeros_like(MASK['c0'][0]);MASK['home']=(z,np.zeros_like(MASK['c0'][1]),0);compose('home',lambda:g,dirt,None)
     im=Image.open('/home/claude/game/art/g_home.webp');a=np.array(im);H2,W2=a.shape[:2];Y,X=np.mgrid[0:H2,0:W2];u=(X-192-1440)/48.;v=(Y-96)/24.;tx=(u+v)/2;ty=(v-u)/2;ok=(tx>=8)&(tx<18)&(ty>=9)&(ty<19);a[...,3]=np.where(ok,255,0);Image.fromarray(a).save('/home/claude/game/art/g_home.webp',quality=72,method=6);sys.exit()
+if 'pk' in sys.argv:
+    def isle():
+        sand=rough((172,146,98),(198,172,120),.035,90);gr=grass((64,82,34),(92,104,48));f=np.clip(fbm(150,5)*1.1+.25,0,1)[...,None];f=f*f*(3-2*f)
+        yy,xx=np.mgrid[0:H,0:W];g=sand*(1-f)+gr*f;return g*(1-.22*(np.abs(f-.5)<.18))
+    MASK['wpk']=(np.zeros_like(MASK['forest'][0]),np.zeros_like(MASK['forest'][1]),0);o=compose('wpk',isle,dirt,None);Image.fromarray(o.astype(np.uint8)).resize((1024,512)).save('gp.png');sys.exit()
 if 'hell' in sys.argv:
     def hell():
         b=rough((58,34,32),(92,48,40),.1,70);f=fbm(80,6);z=np.clip(fbm(190,3)*1.4+.45,0,1);c=np.clip(1-np.abs(f)/.045,0,1)*z;h=np.clip(1-np.abs(f)/.34,0,1)*z
