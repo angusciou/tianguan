@@ -19,14 +19,9 @@ create table game.members(
   nation text not null references game.nations on delete cascade, at timestamptz not null default now());
 create index on game.members(nation);
 create index on game.nations(king);
-create table game.matches(
-  code text primary key, host uuid not null references game.players on delete cascade,
-  v int not null, doc jsonb not null, updated_at timestamptz not null default now());
-create index on game.matches(host);
 alter table game.players enable row level security;
 alter table game.nations enable row level security;
 alter table game.members enable row level security;
-alter table game.matches enable row level security;
 revoke all on all tables in schema game from public, anon, authenticated;
 
 create function game.who(k text) returns uuid language plpgsql security definer set search_path='' as $$
@@ -90,43 +85,6 @@ declare me uuid:=game.who(k); n game.nations; mine text; p int; g int; nx uuid; 
     elsif act='turn' then if coalesce(a->>'spec','') not in('forge','potion','magic','farm','trade') or a->>'spec'=n.spec then raise exception 'bad_nation'; end if; update game.nations set spec=a->>'spec', pts=pts/2 where id=nid;
     else raise exception 'bad_act'; end if;
   end if; return nid; end $$;
-
-create function public.tgj_match_new(k text, nick text) returns text language plpgsql security definer set search_path='' as $$
-declare me uuid:=game.who(k); c text; ab text:='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; begin
-  delete from game.matches where updated_at<now()-interval '30 days' or (doc->>'status'='lobby' and updated_at<now()-interval '1 day');
-  if (select count(*) from game.matches where host=me)>=8 or (select count(*) from game.matches)>=400 then raise exception 'full'; end if;
-  loop select string_agg(substr(ab,1+floor(random()*31)::int,1),'') into c from generate_series(1,5); exit when not exists(select 1 from game.matches where code=c); end loop;
-  insert into game.matches(code,host,v,doc) values(c,me,1,jsonb_build_object('v',1,'code',c,'status','lobby','host',me,'level',1,'seats',jsonb_build_array(jsonb_build_object('k','human','id',me,'name',left(coalesce(nick,''),12)),jsonb_build_object('k','open'),jsonb_build_object('k','open'))));
-  return c; end $$;
-
-create function public.tgj_match_get(c text) returns jsonb language sql stable security definer set search_path='' as $$ select doc from game.matches where code=c $$;
-
-create function public.tgj_match_list(k text) returns json language plpgsql security definer set search_path='' as $$
-declare me uuid:=game.who(k); begin return (select coalesce(json_agg(x),'[]') from (select jsonb_build_object('code',code,'status',doc->'status','round',doc->'round','turn',doc->'turn','seats',doc->'seats') x from game.matches
-  where doc->>'status'='lobby' and updated_at>now()-interval '1 day' or doc->>'status'='play' and doc->'seats' @> jsonb_build_array(jsonb_build_object('id',me)) order by updated_at desc limit 12) t); end $$;
-
-create function public.tgj_match_sit(k text, c text, f int, nick text) returns jsonb language plpgsql security definer set search_path='' as $$
-declare me uuid:=game.who(k); m game.matches; s jsonb; i int; begin
-  select * into m from game.matches where code=c for update;
-  if m.code is null or m.doc->>'status'<>'lobby' or f not between 0 and 2 or m.doc->'seats'->f->>'k'='human' then return null; end if;
-  s:=m.doc->'seats'; for i in 0..2 loop if s->i->>'id'=me::text then s:=jsonb_set(s,array[i::text],'{"k":"open"}'); end if; end loop;
-  s:=jsonb_set(s,array[f::text],jsonb_build_object('k','human','id',me,'name',left(coalesce(nick,''),12)));
-  update game.matches set v=v+1, updated_at=now(), doc=m.doc||jsonb_build_object('seats',s,'v',m.v+1) where code=c returning doc into s; return s; end $$;
-
--- 寫入棋局：版本要更新、要坐在桌上、要輪到自己（電腦的回合或對手離線逾時才可代打）
-create function public.tgj_match_put(k text, c text, d jsonb) returns boolean language plpgsql security definer set search_path='' as $$
-declare me uuid:=game.who(k); m game.matches; t jsonb; begin
-  if jsonb_typeof(d)<>'object' or length(d::text)>40000 or jsonb_array_length(d->'seats')<>3 or d->>'status' not in('play','over') then raise exception 'bad_match'; end if;
-  select * into m from game.matches where code=c for update; if m.code is null or (d->>'v')::int<=m.v then return false; end if;
-  if m.doc->>'status'='lobby' then
-    if m.host<>me then return false; end if;
-    if exists(select 1 from generate_series(0,2) i where m.doc->'seats'->i->>'k'='human' and d->'seats'->i->>'id' is distinct from m.doc->'seats'->i->>'id') then return false; end if;
-  elsif m.doc->>'status'='play' then
-    if not m.doc->'seats' @> jsonb_build_array(jsonb_build_object('id',me)) or m.doc->'seats'<>d->'seats' then return false; end if;
-    t:=m.doc->'seats'->((m.doc->>'turn')::int);
-    if t->>'k'='human' and t->>'id'<>me::text and m.updated_at>now()-interval '110 seconds' then return false; end if;
-  else return false; end if;
-  update game.matches set v=(d->>'v')::int, updated_at=now(), doc=d||jsonb_build_object('code',c,'host',m.host) where code=c; return true; end $$;
 
 revoke all on function game.who(text) from public, anon, authenticated;
 do $$ declare r record; begin for r in select p.oid::regprocedure f from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname like 'tgj\_%' loop
