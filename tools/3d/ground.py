@@ -45,9 +45,12 @@ def compose(name,base,road,plz):
         # 廣場外圈石緣
         dd=cv2.distanceTransform(cv2.resize(pz.astype(np.uint8),(W,H),interpolation=cv2.INTER_NEAREST),cv2.DIST_L2,5);rim=((dd>5)&(dd<17)).astype(np.float32);rim=cv2.GaussianBlur(rim,(0,0),1)[...,None];g=g*(1-rim)+g*.62*rim
     g*=(1+fbm(260,3)*.07)[...,None];g=np.clip(g,0,255)
-    # 俯視 → 45 度
-    OW,OH=(TW+TH)*48,(TW+TH)*24;s=48/K;A=np.float32([[s,-s,TH*48],[s*.5,s*.5,0]]);o=cv2.warpAffine(cv2.GaussianBlur(g.astype(np.float32),(0,0),.55),A,(OW,OH),flags=cv2.INTER_LINEAR,borderValue=(0,0,0))
-    Image.fromarray(o.astype(np.uint8)).save(f'/home/claude/game/art/g_{name}.webp',quality=68,method=6);return o
+    # 往外多畫兩格並淡出，讓相鄰地區自然融合；再由俯視轉 45 度
+    M=2*K;e=cv2.copyMakeBorder(g.astype(np.float32),M,M,M,M,cv2.BORDER_REFLECT_101);hh,ww=e.shape[:2];yy,xx=np.mgrid[0:hh,0:ww].astype(np.float32)
+    d=np.maximum(np.maximum(M-xx,xx-(ww-1-M)),np.maximum(M-yy,yy-(hh-1-M)));nz=cv2.copyMakeBorder(fbm(34,4),M,M,M,M,cv2.BORDER_REFLECT_101)
+    al=np.where(d<=0,1,np.clip(1.05-d/M*1.25+nz*.2*np.clip(d/12,0,1),0,1)*np.clip((M-d)/14,0,1)).astype(np.float32)
+    OW,OH=(TW+TH+8)*48,(TW+TH+8)*24;A=np.float32([[1,-1,(TH+4)*48],[.5,.5,0]]);f=np.dstack([cv2.GaussianBlur(e,(0,0),.55),al*255]);o=cv2.warpAffine(f,A,(OW,OH),flags=cv2.INTER_LINEAR,borderValue=(0,0,0,0))
+    Image.fromarray(o.astype(np.uint8),'RGBA').save(f'/home/claude/game/art/g_{name}.webp',quality=68,method=6);return o[...,:3]
 dirt=lambda:rough((104,80,54),(128,100,68),.1,40)
 R={}
 R['hub']=compose('hub',G1,lambda:cobble((128,116,98)),lambda:paving((150,142,128),24,2))
@@ -58,4 +61,12 @@ R['swamp']=compose('swamp',lambda:grass((38,42,24),(56,50,32)),lambda:rough((66,
 R['n0']=compose('n0',G1,lambda:cobble((124,112,94)),lambda:paving((138,120,104),24,2))
 R['n1']=compose('n1',lambda:grass((52,68,26),(88,84,36)),lambda:paving((128,116,104),16,2),lambda:paving((132,74,60),16,3))
 R['n2']=compose('n2',lambda:rough((186,196,212),(222,230,240),.022,80),lambda:cobble((136,140,152)),lambda:paving((186,184,190),32,1))
+for n in('wforest','wplain','wautumn','wrock','wdesert','wswamp','wsnow'): MASK[n]=(np.zeros_like(MASK['forest'][0]),np.zeros_like(MASK['forest'][1]),0)
+R['wforest']=compose('wforest',lambda:grass((30,52,20),(48,70,28)),dirt,None)
+R['wplain']=compose('wplain',lambda:grass((48,74,26),(78,92,40)),dirt,None)
+R['wautumn']=compose('wautumn',lambda:grass((62,66,26),(98,82,38)),dirt,None)
+R['wrock']=compose('wrock',lambda:rough((74,68,60),(100,92,78),.075),dirt,None)
+R['wdesert']=compose('wdesert',lambda:rough((160,124,76),(186,150,96),.03,110),dirt,None)
+R['wswamp']=compose('wswamp',lambda:grass((38,42,24),(58,52,34)),dirt,None)
+R['wsnow']=compose('wsnow',lambda:rough((184,194,210),(220,228,238),.022,80),dirt,None)
 v=np.vstack([np.hstack([cv2.resize(R[k],(896,448)) for k in r]) for r in(['hub','forest'],['mine','desert'],['swamp','n0'],['n1','n2'])]);Image.fromarray(v.astype(np.uint8)).save('g.png')

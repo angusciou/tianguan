@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><title>天冠紀</title>
-<meta name="claude:search" content="天冠紀是一款回合制國戰策略遊戲。玩家選擇西方中古王國、東方帝國或神權教國，在二十八塊領地上徵兵、攻城、施展謀略、建國稱王，爭奪中央的天冠墟。另有公共冒險世界：在共用地圖打怪、接任務、走傳送陣造訪各國、建立裝備、藥劑、魔法等專長的國家，或在永久中立的任務之國寫下自己的故事線。國戰可單人對電腦、同一台裝置輪流玩，或用房號線上對戰。類似三國志、Risk、征服世界類桌遊。">
-<link rel="icon" href="art/icon.png"><link rel="apple-touch-icon" href="art/icon.png"><meta name="theme-color" content="#2b1823"><meta property="og:title" content="天冠紀"><meta property="og:description" content="一頂碎成三片的冠冕。冒險、鍛造、建立你自己的國家。"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="font.css?v=12240805">
+<link rel="icon" href="art/icon.png"><link rel="apple-touch-icon" href="art/icon.png"><meta name="theme-color" content="#000000"><meta property="og:title" content="天冠紀"><meta property="og:description" content="一頂碎成三片的冠冕。冒險、鍛造、建立你自己的國家。"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="font.css?v=12240827">
 <style>
 :root{color-scheme:dark;--sea:#26768c;--deep:#1d5d72;--panel:#2b1823;--p2:#3d2432;--p3:#573445;--ink:#f8ecd4;--dim:#cdb6a6;--gold:#f2c14e;--red:#e0523f;--fc:#3f73c8;--px:"Cubic 11","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -19,35 +18,6 @@ input{font:16px var(--px);min-height:46px;width:100%;padding:8px 12px;background
 .spr{display:block;image-rendering:pixelated;background-repeat:no-repeat;flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<style>
-#app{height:100dvh;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
-#top{background:var(--panel);padding:8px 12px 9px;box-shadow:0 3px #150b11;z-index:3}
-#top .who{display:flex;align-items:center;gap:8px;font-family:var(--px);font-size:17px}
-#top .who b{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#top .who button{min-height:36px;padding:4px 10px;font-size:15px}
-#top .res{display:flex;gap:4px 16px;flex-wrap:wrap;font-family:var(--px);font-size:16px;margin-top:4px;line-height:1.4}.res i{font-style:normal;color:var(--gold)}.res u{text-decoration:none;color:#a7d48c;font-size:14px}.res u.neg{color:#ff9a85}
-.flag{width:12px;height:18px;background:var(--fc);box-shadow:0 0 0 2px #150b11;flex:none}
-#stage{position:relative;overflow:hidden;background:var(--sea)}
-#map{position:absolute;left:0;top:0;transition:transform .25s;cursor:pointer;touch-action:manipulation}
-#hint{position:absolute;left:10px;right:10px;bottom:10px;text-align:center;pointer-events:none}#hint span{display:inline-block;background:#1c0f17e8;padding:6px 14px;font:15px/1.45 var(--px)}
-#toast{position:absolute;left:10px;right:10px;top:10px;display:grid;gap:6px;justify-items:center;pointer-events:none;z-index:4}#toast div{background:#1c0f17ee;padding:6px 14px;font:15px/1.4 var(--px);border-left:6px solid var(--c)}
-#stage,#side{grid-area:2/1}#side{position:relative;pointer-events:none}#sheet{pointer-events:auto;position:absolute;left:0;right:0;bottom:0;max-height:66%;overflow:auto;background:var(--panel);padding:12px 14px 14px;box-shadow:0 -3px #150b11,0 -6px var(--c,var(--gold));z-index:5}#sheet:empty{display:none}
-#bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 1.5fr;gap:8px;padding:8px 10px;background:var(--panel);box-shadow:0 -3px #150b11;z-index:6}#bar button{padding:6px 4px;position:relative}
-@media(min-width:900px){#app{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 390px}#top{grid-column:1/3}#stage{grid-area:2/1/4/2}#side{grid-area:2/2;pointer-events:auto;overflow:auto;background:var(--panel);box-shadow:-3px 0 #150b11}#sheet{position:static;padding-bottom:14px;max-height:none;box-shadow:none}#bar{grid-column:2;grid-template-columns:repeat(3,1fr)}#bar .end{grid-column:1/4}}
-.sh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.sh h2{font-size:22px;line-height:1.2}.x{margin-left:auto;min-width:46px;padding:4px}
-.army{display:flex;gap:6px;align-items:flex-end;margin:6px 0 10px}.army>div{text-align:center;font:16px/1.2 var(--px);min-width:52px}.army .spr{margin:auto}
-.army small{display:block;font-size:13px;color:var(--dim)}
-.pip{letter-spacing:2px;color:var(--gold)}
-.unit{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:6px 0;border-top:2px solid var(--p2)}.unit b{font:16px var(--px)}
-.step{display:flex;align-items:center}.step button{min-width:44px;padding:4px}.step output{font:19px var(--px);min-width:44px;text-align:center}
-.foot{position:sticky;bottom:-14px;background:var(--panel);padding:6px 0 16px}.odds{height:12px;background:#a8322b;box-shadow:0 0 0 2px #150b11;margin:6px 0}.odds i{display:block;height:100%;background:#7db84a}
-.her{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.her button{display:flex;gap:6px;align-items:center;padding:4px 10px 4px 4px;font-size:15px;text-align:left}.her button[aria-pressed=true]{background:var(--fc)}
-</style>
-<div id="app" hidden>
- <header id="top"></header>
- <main id="stage"><canvas id="map" width="1152" height="1440" role="img" aria-label="曦原大陸地圖"></canvas><div id="toast" role="status"></div><div id="hint"></div></main>
- <aside id="side"><section id="sheet"></section></aside>
- <nav id="bar"></nav>
-</div>
 <style>
 #modal{position:fixed;inset:0;z-index:20;overflow:auto;background:#170c13d9;display:grid;place-items:center;padding:16px}#modal[hidden],#menu[hidden],#app[hidden]{display:none}
 .card{width:min(560px,100%);background:var(--panel);box-shadow:0 0 0 3px #150b11,0 0 0 6px var(--c,var(--gold));padding:20px;display:grid;gap:14px}.card h2{font-size:26px;line-height:1.2}
@@ -91,29 +61,32 @@ input{font:16px var(--px);min-height:46px;width:100%;padding:8px 12px;background
 @media(min-width:900px){#wbar{grid-template-columns:repeat(4,140px) 100px;justify-content:center}#wtop{padding:8px 24px}}
 </style>
 <style>
+#menu{background:#000 url(art/title.webp) center/cover}.title{min-height:100dvh;display:grid;align-content:end;justify-items:center;gap:14px;padding:24px 20px max(34px,env(safe-area-inset-bottom));background:linear-gradient(#0000 25%,#000b 62%,#000e);text-align:center}
+.title h1{font:900 clamp(64px,19vw,120px)/1.1 var(--px);color:#f4dfa6;text-shadow:0 2px #7a5a20,0 5px 0 #1a1008,0 8px 26px #000}.title p{font-size:17px;text-shadow:0 1px 3px #000}.title .big{width:min(360px,100%);min-height:62px;font-size:23px;font-weight:700;background:linear-gradient(#e6bd58,#94681a);box-shadow:inset 0 0 0 1px #2a1a06,inset 0 0 0 2px #ffe5a0,0 6px 20px #000a;color:#241204}.links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px}.links button{font-size:15px}
+.wmap{display:grid;gap:3px;background:#0a0806;padding:6px;box-shadow:inset 0 0 0 2px #665840}.wmap div{aspect-ratio:26/30;display:grid;place-items:center;overflow:hidden;font:600 12px/1.1 "PingFang TC","Noto Sans TC",sans-serif;text-shadow:0 0 3px #000,0 1px 2px #000}.wmap .nt{box-shadow:inset 0 0 0 2px #ffe5a0}.wmap .me{outline:3px solid #fff;z-index:1}#wmini{cursor:pointer}
 /* 冒險世界：石刻面板 */
-#world,#world:not([hidden])~#modal{--px:"Songti TC","Noto Serif TC","Noto Serif CJK TC","PMingLiU",serif;--panel:#1c1814;--p2:#12100d;--p3:#3a3129;--ink:#eadfc6;--dim:#b3a688;--gold:#e0b34a}
+#world,#world~#modal,#menu{--px:"Songti TC","Noto Serif TC","Noto Serif CJK TC","PMingLiU",serif;--panel:#1c1814;--p2:#12100d;--p3:#3a3129;--ink:#eadfc6;--dim:#b3a688;--gold:#e0b34a}
 #world{background:#000;grid-template-rows:minmax(0,1fr) auto}#wtop{display:none}
 #wlog{position:absolute;left:8px;top:8px;width:min(58%,470px);pointer-events:none;font:13px/1.5 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;text-shadow:0 0 2px #000,1px 1px 1px #000,-1px 0 1px #000}#wlog p{margin:0}
 #wquest{left:auto;right:8px;max-width:min(270px,38%);display:grid;gap:6px;justify-items:end}#wquest button{background:#0d0b09cc;box-shadow:inset 0 0 0 1px #8a7446;padding:6px 10px;text-align:right;min-height:44px}#wquest b{font-size:15px;color:var(--gold)}#wquest span{font:13px/1.35 "PingFang TC","Noto Sans TC",sans-serif}#wquest button.gold b{color:#331a10}
-#wquest button.war{background:#4c100acc;box-shadow:inset 0 0 0 1px #d8604a}#wquest button.war b{color:#ff9a7a}#wload{background:#000}#world button,#world:not([hidden])~#modal button{font-weight:600}
+#wquest button.war{background:#4c100acc;box-shadow:inset 0 0 0 1px #d8604a}#wquest button.war b{color:#ff9a7a}#wload{background:#000}#world button,#world~#modal button{font-weight:600}
 #wstick{background:#0006;box-shadow:inset 0 0 0 2px #b09a6466}#wstick i{background:radial-gradient(circle at 35% 30%,#a8987a,#4a4032 70%);box-shadow:0 2px 6px #000}
 #wact{background:radial-gradient(circle at 35% 28%,#6a5c48,#2a231b 72%);box-shadow:inset 0 0 0 3px #a58646,inset 0 0 0 5px #17120d,0 3px 10px #000}#wact.hot{background:radial-gradient(circle at 35% 28%,#c8483a,#5a130d 72%)}
 #wbar{display:block;padding:9px 10px 10px;background:#2c2620 url(art/stone.webp);box-shadow:inset 0 2px #7d715d,inset 0 4px #0008,0 -2px #000;color:var(--ink)}
 .wbars{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hpb{height:18px;margin:0;background:#080605;box-shadow:inset 0 0 0 1px #8a7446,0 1px #ffffff1c}.hpb i{background:linear-gradient(#ff7a62,#c01a10 45%,#6e0a06)}.hpb.xp i{background:linear-gradient(#7ab0ff,#1c50c0 45%,#0c2668)}.hpb em{font:600 12px/18px "PingFang TC","Noto Sans TC",sans-serif;text-shadow:0 0 2px #000,1px 1px #000}
 .wkeys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:8px 0}#wbar .wkeys button{display:grid;justify-items:center;gap:1px;padding:4px 0 3px;font-size:13px;min-height:50px}
-#wbar button,#world:not([hidden])~#modal button:not(.txt,.gold,.red,.go){background:linear-gradient(#4a4035,#2a231c);box-shadow:inset 0 0 0 1px #0c0907,inset 0 0 0 2px #7a6a4a,inset 0 3px 0 1px #ffffff14}
-#wbar button.gold,#world:not([hidden])~#modal button.gold{background:linear-gradient(#e6bd58,#94681a);box-shadow:inset 0 0 0 1px #2a1a06,inset 0 0 0 2px #ffe5a0;color:#241204}#world:not([hidden])~#modal button.go{background:linear-gradient(#5a7296,#26364f);box-shadow:inset 0 0 0 1px #0a0e16,inset 0 0 0 2px #a5b8d2}#world:not([hidden])~#modal button.red{background:linear-gradient(#a03a2c,#4c100a);box-shadow:inset 0 0 0 1px #180402,inset 0 0 0 2px #d88a70}
-#world:not([hidden])~#modal button[aria-pressed=true]{outline:2px solid var(--gold);background:linear-gradient(#6a5836,#3a2c16)}
-#world:not([hidden])~#modal .cols button{background:var(--k,inherit)}
+#wbar button,#world~#modal button:not(.txt,.gold,.red,.go){background:linear-gradient(#4a4035,#2a231c);box-shadow:inset 0 0 0 1px #0c0907,inset 0 0 0 2px #7a6a4a,inset 0 3px 0 1px #ffffff14}
+#wbar button.gold,#world~#modal button.gold{background:linear-gradient(#e6bd58,#94681a);box-shadow:inset 0 0 0 1px #2a1a06,inset 0 0 0 2px #ffe5a0;color:#241204}#world~#modal button.go{background:linear-gradient(#5a7296,#26364f);box-shadow:inset 0 0 0 1px #0a0e16,inset 0 0 0 2px #a5b8d2}#world~#modal button.red{background:linear-gradient(#a03a2c,#4c100a);box-shadow:inset 0 0 0 1px #180402,inset 0 0 0 2px #d88a70}
+#world~#modal button[aria-pressed=true]{outline:2px solid var(--gold);background:linear-gradient(#6a5836,#3a2c16)}
+#world~#modal .cols button{background:var(--k,inherit)}
 .winfo{display:grid;grid-template-columns:62px minmax(0,1.1fr) minmax(0,1fr) 88px;gap:8px;align-items:stretch}.winfo>*{background:#0b0907cc;box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px #665840}
 .wface{height:88px;overflow:hidden;display:grid;justify-items:center;align-items:start}.wid,.wst,.weq{padding:6px 9px;font:13px/1.42 "PingFang TC","Noto Sans TC",sans-serif}.wid b,.wid span,.weq span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wid b{font:600 16px/1.3 var(--px);color:#fff}.wst span{display:flex;justify-content:space-between}.wst b{color:var(--gold);font-weight:600}.weq{display:none}
 #wmini{width:88px;height:88px;display:block;padding:2px}
 .bmode{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:108px;align-content:center}.bmode b{font:600 17px var(--px);width:100%}.bmode button{flex:1}
 #zname{top:13%}#zname b,#zname span{color:#f4e3b4;font-weight:700}
-#world:not([hidden])~#modal{background:#000a}#world:not([hidden])~#modal .card{border:20px solid;border-image:url(art/frame.png) 20 fill/20px stretch;background:#1a1612 url(art/stone.webp);background-blend-mode:multiply;background-clip:padding-box;box-shadow:0 8px 40px #000;padding:14px 12px}
-#world:not([hidden])~#modal h2{color:#f2dca0;font-weight:700}#world:not([hidden])~#modal h3{font-weight:700;color:#e6cf98}#world:not([hidden])~#modal .cast{background:#0b0907;box-shadow:inset 0 0 0 2px #665840;padding-top:6px}
-#world:not([hidden])~#modal input{background:#0b0907;border-color:#4a3f2e}#world:not([hidden])~#modal .odds{background:#080605!important}textarea,select{font:16px/1.5 "PingFang TC","Noto Sans TC",sans-serif;width:100%;min-height:46px;padding:8px 12px;background:#0b0907;color:var(--ink);border:2px solid var(--p3);border-radius:0}textarea{resize:vertical}
+#world~#modal{background:#000a}#world~#modal .card{border:20px solid;border-image:url(art/frame.png) 20 fill/20px stretch;background:#1a1612 url(art/stone.webp);background-blend-mode:multiply;background-clip:padding-box;box-shadow:0 8px 40px #000;padding:14px 12px}
+#world~#modal h2{color:#f2dca0;font-weight:700}#world~#modal h3{font-weight:700;color:#e6cf98}#world~#modal .cast{background:#0b0907;box-shadow:inset 0 0 0 2px #665840;padding-top:6px}
+#world~#modal input{background:#0b0907;border-color:#4a3f2e}#world~#modal .odds{background:#080605!important}textarea,select{font:16px/1.5 "PingFang TC","Noto Sans TC",sans-serif;width:100%;min-height:46px;padding:8px 12px;background:#0b0907;color:var(--ink);border:2px solid var(--p3);border-radius:0}textarea{resize:vertical}
 .pre{display:block;background-repeat:no-repeat;flex:none}.who{display:flex;gap:12px;align-items:center}.who>.pre{background-color:#0b0907;box-shadow:0 0 0 2px #665840}
 .uq{background:var(--p2);padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;box-shadow:inset 0 0 0 1px #4a3f2e}.uq>span,.uq>small{width:100%}.uq button{min-height:44px;font-size:15px;padding:4px 14px}.tag{font:normal 13px "PingFang TC","Noto Sans TC",sans-serif;color:var(--gold)}
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.picks button{display:grid;justify-items:center;align-content:end;gap:4px;font-size:14px;padding:6px 2px}
@@ -123,5 +96,5 @@ input{font:16px var(--px);min-height:46px;width:100%;padding:8px 12px;background
 <div id="menu"></div>
 <div id="modal" hidden></div>
 <audio id="bgm" src="art/theme.mp3" loop preload="none"></audio>
-<script src="data.js?v=12240805"></script><script src="regionmap.js?v=12240805"></script><script src="engine.js?v=12240805"></script><script src="vendor/supabase.js"></script><script src="net-supabase.js?v=12240805"></script><script src="rpg.js?v=12240805"></script><script src="ui.js?v=12240805"></script><script src="atlas.js?v=12240805"></script><script src="world.js?v=12240805"></script>
+<script src="vendor/supabase.js"></script><script src="net-supabase.js?v=12240827"></script><script src="rpg.js?v=12240827"></script><script src="ui.js?v=12240827"></script><script src="atlas.js?v=12240827"></script><script src="world.js?v=12240827"></script>
 </body></html>
