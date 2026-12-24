@@ -2,7 +2,7 @@
 <html lang="zh-Hant"><head><meta charset="utf-8"><title>天冠紀</title>
 <meta name="claude:search" content="天冠紀是一款回合制國戰策略遊戲。玩家選擇西方中古王國、東方帝國或神權教國，在二十八塊領地上徵兵、攻城、施展謀略、建國稱王，爭奪中央的天冠墟。另有公共冒險世界：在共用地圖打怪、接任務、走傳送陣造訪各國、建立裝備、藥劑、魔法等專長的國家，或在永久中立的任務之國寫下自己的故事線。國戰可單人對電腦、同一台裝置輪流玩，或用房號線上對戰。類似三國志、Risk、征服世界類桌遊。">
 <link rel="icon" href="art/icon.png"><link rel="apple-touch-icon" href="art/icon.png"><meta name="theme-color" content="#2b1823"><meta property="og:title" content="天冠紀"><meta property="og:description" content="一頂碎成三片的冠冕。冒險、鍛造、建立你自己的國家。"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="font.css?v=12240151">
+<link rel="stylesheet" href="font.css?v=12240805">
 <style>
 :root{color-scheme:dark;--sea:#26768c;--deep:#1d5d72;--panel:#2b1823;--p2:#3d2432;--p3:#573445;--ink:#f8ecd4;--dim:#cdb6a6;--gold:#f2c14e;--red:#e0523f;--fc:#3f73c8;--px:"Cubic 11","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -96,7 +96,7 @@ input{font:16px var(--px);min-height:46px;width:100%;padding:8px 12px;background
 #world{background:#000;grid-template-rows:minmax(0,1fr) auto}#wtop{display:none}
 #wlog{position:absolute;left:8px;top:8px;width:min(58%,470px);pointer-events:none;font:13px/1.5 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;text-shadow:0 0 2px #000,1px 1px 1px #000,-1px 0 1px #000}#wlog p{margin:0}
 #wquest{left:auto;right:8px;max-width:min(270px,38%);display:grid;gap:6px;justify-items:end}#wquest button{background:#0d0b09cc;box-shadow:inset 0 0 0 1px #8a7446;padding:6px 10px;text-align:right;min-height:44px}#wquest b{font-size:15px;color:var(--gold)}#wquest span{font:13px/1.35 "PingFang TC","Noto Sans TC",sans-serif}#wquest button.gold b{color:#331a10}
-#wload{background:#000}#world button,#world:not([hidden])~#modal button{font-weight:600}
+#wquest button.war{background:#4c100acc;box-shadow:inset 0 0 0 1px #d8604a}#wquest button.war b{color:#ff9a7a}#wload{background:#000}#world button,#world:not([hidden])~#modal button{font-weight:600}
 #wstick{background:#0006;box-shadow:inset 0 0 0 2px #b09a6466}#wstick i{background:radial-gradient(circle at 35% 30%,#a8987a,#4a4032 70%);box-shadow:0 2px 6px #000}
 #wact{background:radial-gradient(circle at 35% 28%,#6a5c48,#2a231b 72%);box-shadow:inset 0 0 0 3px #a58646,inset 0 0 0 5px #17120d,0 3px 10px #000}#wact.hot{background:radial-gradient(circle at 35% 28%,#c8483a,#5a130d 72%)}
 #wbar{display:block;padding:9px 10px 10px;background:#2c2620 url(art/stone.webp);box-shadow:inset 0 2px #7d715d,inset 0 4px #0008,0 -2px #000;color:var(--ink)}
@@ -123,5 +123,5 @@ input{font:16px var(--px);min-height:46px;width:100%;padding:8px 12px;background
 <div id="menu"></div>
 <div id="modal" hidden></div>
 <audio id="bgm" src="art/theme.mp3" loop preload="none"></audio>
-<script src="data.js?v=12240151"></script><script src="regionmap.js?v=12240151"></script><script src="engine.js?v=12240151"></script><script src="vendor/supabase.js"></script><script src="net-supabase.js?v=12240151"></script><script src="rpg.js?v=12240151"></script><script src="ui.js?v=12240151"></script><script src="atlas.js?v=12240151"></script><script src="world.js?v=12240151"></script>
+<script src="data.js?v=12240805"></script><script src="regionmap.js?v=12240805"></script><script src="engine.js?v=12240805"></script><script src="vendor/supabase.js"></script><script src="net-supabase.js?v=12240805"></script><script src="rpg.js?v=12240805"></script><script src="ui.js?v=12240805"></script><script src="atlas.js?v=12240805"></script><script src="world.js?v=12240805"></script>
 </body></html>

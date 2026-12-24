@@ -73,16 +73,16 @@ const boardOk=(h,q)=>q.t==="mob"?q.k>=q.c:h.b[q.m]>=q.c;
 const mainK=(h,q)=>q.t==="have"?Math.min(q.c,h.b[q.m]):q.t==="nation"?+!!h.nat:Math.min(q.c,h.qc);
 function onKill(h,m,z){const q=MAIN[h.q];if(q&&(q.t==="kill"&&q.z===z||q.t==="mob"&&q.m===m.i))h.qc++;h.board.forEach(b=>{if(b.t==="mob"&&b.m===m.i&&b.k<b.c)b.k++})}
 function onCraft(h,s){const q=MAIN[h.q];if(q?.t==="craft"&&q.s===s)h.qc++}
-const clean=(id,d)=>{if(!d||typeof d.n!=="string"||!SPECS[d.spec])return null;return{id,n:d.n.slice(0,10),spec:d.spec,pts:cl(+d.pts||0,0,1e6),cul:cl(d.cul|0,0,2),color:/^#[0-9a-f]{6}$/i.test(d.color)?d.color:"#888888",motto:String(d.motto||"").slice(0,30),king:{id:d.king?.id,n:String(d.king?.n||"").slice(0,12)},m:Array.isArray(d.m)?d.m.slice(0,200):[],tax:cl(+d.tax||0,0,30),gold:cl(+d.gold||0,0,1e7),qs:+d.qs||0,open:!!d.open,at:+d.at||0}};
+const clean=(id,d)=>{if(!d||typeof d.n!=="string"||!SPECS[d.spec])return null;return{id,n:d.n.slice(0,10),spec:d.spec,pts:cl(+d.pts||0,0,1e6),cul:cl(d.cul|0,0,2),color:/^#[0-9a-f]{6}$/i.test(d.color)?d.color:"#888888",motto:String(d.motto||"").slice(0,30),king:{id:d.king?.id,n:String(d.king?.n||"").slice(0,12)},m:Array.isArray(d.m)?d.m.slice(0,200):[],tax:cl(+d.tax||0,0,30),gold:cl(+d.gold||0,0,1e7),qs:+d.qs||0,open:!!d.open,war:d.war?{id:d.war.id,foe:d.war.foe,st:Date.now()+d.war.st*1e3,en:Date.now()+d.war.en*1e3,down:Object.fromEntries(Object.entries(d.war.down||{}).map(([k,v])=>[k,Date.now()-v*1e3]))}:null,last:d.last||null,at:+d.at||0}};
 return{wareCost,wearLv,ware,worth,take,drop,fresh,need,nlv,stats,hit,gain,loot,fee,gearCost,enchCost,price,can,pay,costText,boardNew,boardText,boardOk,mainK,onKill,onCraft,clean}})();
-// 放置物上限 [物件, 場景, 任務]，需與資料庫 game.cap 一致
-const buildCap=n=>{const v=Rpg.nlv(n);return n.spec==="quest"?[100+50*v,4+v,40+10*v]:[8+4*v,0,2]};
+// 放置物上限 [物件, 場景, 任務, NPC]，需與資料庫 game.cap 一致
+const buildCap=n=>{const v=Rpg.nlv(n);return n.spec==="quest"?[100+50*v,4+v,40+10*v,3*(4+2*v)]:[8+4*v,0,2,4+2*v]};
 const THEMES={n0:"草原城鎮",n1:"秋色庭園",n2:"雪原聖地",forest:"幽暗森林",mine:"礦山荒地",desert:"沙漠古墟",swamp:"迷霧沼澤"};
 const LOOKN=["獅心女王","王國元帥","邊境遊俠","攝政公主","龍驤將軍","尚書令","審判官","聖女","村民","村婦","老者","衛兵","商人","黑袍人"];
 const PROPN={oak:"橡樹",pine:"松樹",autumn:"楓樹",snowpine:"雪松",bamboo:"竹叢",dead:"枯樹",bush:"灌木",flowers:"花圃",cactus:"仙人掌",rock:"岩石",crag:"尖峰",crystal:"魔晶簇",statue:"雕像",column:"石柱",wall:"城牆",fence:"木柵",lamp:"路燈",fire:"營火",well:"水井",tent:"帳篷",crate:"貨箱",grave:"墓碑",house0:"木屋",house1:"東方小屋",house2:"圓頂屋"};
 const STEPN={talk:"與人對話",find:"尋找地點或物品",kill:"打倒怪物",give:"交付材料",ask:"回答謎題",go:"前往場景"};
 // 內建的任務之國，也是玩家創作時的示範
-const TALES={scenes:[{i:"dock",n:"霧中渡口",t:"swamp"},{i:"lib",n:"遺忘書庫",t:"n2"}],open:false,cap:[150,5,50],done:{},docs:[{a:"npc00000",n:"驛長",o:[
+const TALES={scenes:[{i:"dock",n:"霧中渡口",t:"swamp"},{i:"lib",n:"遺忘書庫",t:"n2"}],open:false,cap:[200,6,60,24],done:{},docs:[{a:"npc00000",n:"驛長",o:[
  {i:"a",k:"npc",x:10,y:13,l:10,n:"驛長老莫",t:"歡迎來到無名驛。這裡不屬於任何一國，刀劍請收好，故事請留下。"},{i:"b",k:"npc",x:16,y:13,l:9,n:"織夢的阿蘿",t:"你聽見了嗎？霧裡有人在數船。"},{i:"c",k:"door",x:19,y:19,n:"往霧中渡口",to:"dock"},{i:"d",k:"door",x:7,y:19,n:"往遺忘書庫",to:"lib"},
  {i:"e",k:"prop",x:10,y:19,p:"lamp"},{i:"f",k:"prop",x:16,y:19,p:"lamp"},{i:"g",k:"prop",x:9,y:10,p:"flowers"},{i:"h",k:"prop",x:17,y:10,p:"flowers"},{i:"i",k:"prop",x:4,y:19,p:"tent"},{i:"j",k:"prop",x:5,y:21,p:"fire"},{i:"k",k:"prop",x:22,y:18,p:"well"},{i:"l",k:"sign",x:15,y:21,n:"驛站守則",t:"一、此地永久中立。二、任何人都可以留下故事。三、聽完別人的故事，記得道謝。"},{i:"m",k:"prop",x:21,y:22,p:"crate"},
  {i:"n",k:"npc",s:"dock",x:14,y:18,l:13,n:"擺渡人",t:"船還沒到齊，我不能走。"},{i:"o",k:"chest",s:"dock",x:20,y:12,n:"泡水的木箱",t:"箱子裡只有一卷濕透的名冊，每個名字後面都畫著一艘小船。"},{i:"p",k:"prop",s:"dock",x:11,y:19,p:"lamp"},{i:"q",k:"mob",s:"dock",x:7,y:11,m:9,c:3},{i:"r",k:"prop",s:"dock",x:17,y:20,p:"crate"},{i:"s",k:"prop",s:"dock",x:9,y:21,p:"grave"},{i:"t",k:"prop",s:"dock",x:8,y:22,p:"grave"},
