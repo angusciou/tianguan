@@ -199,16 +199,16 @@ Object.assign(B,{
  bones(){const g=G(),m=M('skin','#d8cdb0',1);for(let i=0;i<5;i++)for(const s of[-1,1])tube([[0,.34,-.5+i*.2],[s*.26,.36-i*.02,-.5+i*.2],[s*.32,.12,-.46+i*.2],[s*.2,.02,-.44+i*.2]],.035,.015,m,g,10);tube([[0,.33,-.75],[0,.38,0],[0,.24,.5]],.05,.04,m,g,14);add(g,sph(.15,14),m,.05,.14,.74).scale.set(.9,.9,1.25);add(g,sph(.04,8),glow('#160c08',0),-.02,.17,.9);add(g,sph(.04,8),glow('#160c08',0),.12,.17,.9);return g},
  egg(){const g=G(),m=M('scale','#8a4a30',2),n=M('wood','#4a3a2a',1);seed(12);for(let i=0;i<26;i++){const a=R()*6.28;add(g,cyl(.02,.02,.5,5),n,Math.cos(a)*.36,.06,Math.sin(a)*.36,1.5,a,rr(-.3,.3))}for(const[x,z,k]of[[0,.05,1],[-.24,-.08,.85],[.22,-.12,.9]])add(g,sph(.17*k,16),m,x,.22*k,z).scale.set(1,1.35,1);return g},
  hoard(){const g=G(),m=M('metal','#e0a83a');seed(17);add(g,sph(1.15,24),m,0,-.25,0).scale.set(1.35,.75,1);for(let i=0;i<260;i++){const a=R()*6.28,d=Math.sqrt(R())*1.75,h=Math.max(.02,.6*(1-d*d/2.6));add(g,cyl(.07,.07,.02,9),m,Math.cos(a)*d,h,Math.sin(a)*d*.78,rr(-.6,.6),0,rr(-.6,.6))}for(const[c,x,z]of[['#c02a3a',-.5,.5],['#3a7ac8',.6,.3],['#3aa85a',.1,.75],['#b05ad0',-.9,.1]])add(g,new T.OctahedronGeometry(.1),glow(c,.6),x,.5,z);const s=M('metal','#c8ccd4');add(g,box(.06,1.1,.02),s,-.3,.95,-.1,.2,0,.25);add(g,box(.3,.05,.05),M('metal','#8a6a2a'),-.2,.62,-.06,0,0,.25);add(g,cyl(.16,.2,.22,14),M('metal','#f0c04a'),.55,.66,-.15,.2,0,-.3);return g}});
-// 章魚魔力爐：頭是爐身，嘴是爐口，觸手捲著魔晶
-B.octo=()=>{const g=G(),m=M('skin','#5a3a86',2),d=M('scale','#3e2866',2),br=M('metal','#b8863a'),cr=glow('#7ae8ff',1.5);seed(41);add(g,cyl(1.32,1.45,.16,32),M('stone','#5c5866',1),0,.08,0);add(g,cyl(1.1,1.18,.12,32),br,0,.2,0);
- const b=add(g,sph(.78,30),m,0,1.5,-.08);b.scale.set(1,1.18,1);add(g,sph(.62,26),m,0,.82,0).scale.set(1.1,.8,1.1);add(g,new T.TorusGeometry(.7,.07,10,30),br,0,1.02,0,1.57,0,0);
- for(let i=0;i<12;i++){const a=i*2.4,y=1.7+R()*.5;add(g,sph(.05+R()*.05,8),M('skin','#8a64b8',1),Math.sin(a)*.6*(1-(y-1.7)*.7),y,-.08+Math.cos(a)*.6*(1-(y-1.7)*.7))}
- // 臉朝鏡頭方向
- const F=G();F.rotation.y=Math.PI/4;g.add(F);for(const s of[-1,1]){add(F,sph(.2,18),M('skin','#efe6c8',1),s*.34,1.42,.62);add(F,sph(.13,14),glow('#ffb52a',1.5),s*.35,1.42,.73);add(F,box(.05,.2,.05),new T.MeshBasicMaterial({color:'#120812'}),s*.355,1.42,.85);add(F,sph(.21,14),d,s*.34,1.53,.6).scale.set(1.05,.6,1.02)}
- add(F,new T.TorusGeometry(.27,.075,12,26),br,0,.84,.68);add(F,cyl(.25,.25,.05,24),new T.MeshBasicMaterial({color:'#ff5ad8'}),0,.84,.68,1.57,0,0);add(F,cyl(.15,.15,.06,20),new T.MeshBasicMaterial({color:'#ffe0ff'}),0,.84,.69,1.57,0,0);
- for(let i=0;i<8;i++){const a=Math.PI/4+Math.PI/8+i*Math.PI/4,u=i%2,sx=Math.sin(a),cz=Math.cos(a),P=(r,y,k=0)=>[sx*r+cz*k,y,cz*r-sx*k];const pts=u?[P(.45,.62),P(.95,.42,.05),P(1.35,.4,.12),P(1.55,.75,.05),P(1.45,1.15,-.08),P(1.22,1.2,-.05)]:[P(.45,.6),P(.95,.3,-.05),P(1.5,.22,-.15),P(1.85,.3,.05),P(1.8,.5,.25),P(1.6,.48,.22)];tube(pts,.2,.045,m,g,26);
-  for(let k=1;k<4;k++){const q=pts[k];add(g,sph(.055,8),M('skin','#d8a8d0',1),q[0]*1.02,q[1]-.1+(u&&k>2?.1:0),q[2]*1.02)}if(u)add(g,new T.OctahedronGeometry(.15),cr,...P(1.22,1.42,-.05)).scale.set(.75,1.5,.75)}
- for(let i=0;i<3;i++)add(g,cyl(.13-i*.02,.15-i*.02,.12,14),br,0,2.42+i*.11,-.08);add(g,cone(.12,.34,12),new T.MeshBasicMaterial({color:'#d07aff',transparent:true,opacity:.85}),0,2.92,-.08);return g};
+// 水母魔力爐：傘蓋浮在半空，八條長觸手垂到地面，末端的光球可以抓握
+B.jelly=()=>{const g=G(),std=(c,e,o)=>new T.MeshStandardMaterial({color:c,emissive:e,emissiveIntensity:.55,roughness:.25,transparent:o<1,opacity:o,side:2}),cap=std('#a04ee0','#6a1fb0',.78),inn=std('#d88aff','#b040ff',.6),ten=std('#8a3fd0','#5a1a9a',.95),frl=std('#e0a0ff','#a040e0',.7);seed(77);
+ add(g,cyl(1.05,1.15,.07,36),M('stone','#5a5468',1),0,.035,0);add(g,new T.TorusGeometry(.82,.035,8,40),glow('#c070ff',1.6),0,.08,0,1.57,0,0);
+ const pf=[];for(let i=0;i<=18;i++){const a=i/18*1.72;pf.push(new T.Vector2(Math.max(.001,Math.sin(a)*1.12),Math.cos(a)*.98))}const bell=add(g,new T.LatheGeometry(pf,44),cap,0,2.55,0);add(g,sph(.72,24),inn,0,2.72,0).scale.set(1,.78,1);add(g,sph(.36,18),glow('#ffd8ff',1.5),0,2.74,0);
+ for(let i=0;i<12;i++){const a=i/12*6.283;tube([[Math.sin(a)*.12,3.52,Math.cos(a)*.12],[Math.sin(a)*.8,3.24,Math.cos(a)*.8],[Math.sin(a)*1.13,2.58,Math.cos(a)*1.13]],.022,.03,frl,g,14)}
+ for(let i=0;i<24;i++){const a=i/24*6.283;add(g,sph(.1,10),frl,Math.sin(a)*1.1,2.36+(i%2)*.05,Math.cos(a)*1.1).scale.set(1,1.3,1)}
+ for(let i=0;i<14;i++){const a=i*2.4,r=rr(.25,.85);add(g,sph(rr(.03,.06),8),glow('#f0c0ff',1.1),Math.sin(a)*r*1.05,2.6+Math.sqrt(1-r*r*.82)*.95,Math.cos(a)*r*1.05)}
+ for(let i=0;i<5;i++){const a=i/5*6.283,p=[];for(let k=0;k<7;k++){const f=k/6;p.push([Math.sin(a+f*1.6)*(.3-.12*f)+Math.sin(f*9+i)*.07,2.4-f*1.75,Math.cos(a+f*1.6)*(.3-.12*f)+Math.cos(f*8+i)*.07])}tube(p,.13,.03,inn,g,26)}
+ for(let i=0;i<8;i++){const a=i/8*6.283+.39,S=Math.sin(a),C=Math.cos(a),w=i%2?.13:-.13,P=(r,y,k)=>[S*r+C*k,y,C*r-S*k];tube([P(1,2.4,0),P(1.2,1.85,w),P(1.12,1.25,-w),P(1.38,.75,w),P(1.62,.62,0),P(1.72,.86,-w*.6)],.075,.035,ten,g,34);add(g,sph(.11,14),glow('#f0a8ff',1.5),...P(1.72,.9,-w*.6))}
+ return g};
 // 國家擺設與室內家具
 const wd=(c='#6a4426')=>M('wood',c,1);
 Object.assign(B,{
@@ -227,4 +227,5 @@ Object.assign(B,{
  iwx(){const g=G();wall(g,1,1.9,.12,M('cloth','#b8a484',2));add(g,box(1,.34,.15),wd('#4c301c'),0,.17,0);add(g,box(1,.1,.16),wd('#4c301c'),0,1.88,0);add(g,box(.08,1.9,.15),wd('#4c301c'),-.46,.95,0);return g},
  iwy(){const g=G();wall(g,.12,1.9,1,M('cloth','#b8a484',2));add(g,box(.15,.34,1),wd('#4c301c'),0,.17,0);add(g,box(.16,.1,1),wd('#4c301c'),0,1.88,0);add(g,box(.15,1.9,.08),wd('#4c301c'),0,.95,-.46);return g},
  rug(){const g=G();add(g,box(2.6,.015,1.8),M('cloth','#6a2230',4),0,.01,0);add(g,box(2.3,.018,1.5),M('cloth','#a8803a',4),0,.012,0);add(g,box(2.1,.021,1.3),M('cloth','#5a1c2c',4),0,.014,0);add(g,new T.CylinderGeometry(.45,.45,.024,4),M('cloth','#b89048',3),0,.016,0);return g}});
+delete B.mage;
 export const PROPS=B;

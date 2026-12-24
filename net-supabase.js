@@ -12,15 +12,8 @@ let sb=null;const chan=(n,on)=>{try{sb=sb||supabase.createClient(URL_,PUB,{auth:
 const later=(f,ms)=>{let t=0;return()=>{if(!t)t=setTimeout(()=>{t=0;f()},ms)}};
 // ---- 國家
 let nch=null;const ping=later(()=>send(nch,{}),900);
-function watchAll(_,cb,bad){let stop=false,miss=0;const load=async()=>{try{const o=await rpc("tgj_nations");miss=0;if(!stop)cb(o)}catch(e){if(++miss===2&&!stop)bad()}},soon=later(load,500);nch=chan("tgj:nations",soon);nch?.subscribe();load();const t=setInterval(()=>document.hidden||load(),30000);watchAll.now=load;return()=>{stop=true;clearInterval(t);drop(nch);nch=null}}
+function watchAll(cb,bad){let stop=false,miss=0;const load=async()=>{try{const o=await rpc("tgj_nations");miss=0;if(!stop)cb(o)}catch(e){if(++miss===2&&!stop)bad()}},soon=later(load,500);nch=chan("tgj:nations",soon);nch?.subscribe();load();const t=setInterval(()=>document.hidden||load(),30000);watchAll.now=load;return()=>{stop=true;clearInterval(t);drop(nch);nch=null}}
 async function nation(id,act,a={}){const r=await rpc("tgj_nation",{k:key,nid:id,act,a});if(act==="found"||act==="join")first.nation=r;if(act==="leave")first.nation=null;ping();watchAll.now?.();return r}
-// ---- 國戰棋局
-let mch=null,mc=null;const mping=later(()=>send(mch,{}),500),get=c=>rpc("tgj_match_get",{c});
-function watch(c,cb,bad){let stop=false,miss=0;const load=async()=>{try{const d=await get(c);miss=0;if(!stop&&d)cb(d)}catch(e){if(++miss===4&&!stop)bad()}},soon=later(load,150);mch=chan("tgj:match:"+c,soon);mch?.subscribe();mc=c;load();const t=setInterval(()=>document.hidden||load(),9000),v=()=>document.hidden||load();document.addEventListener("visibilitychange",v);return()=>{stop=true;clearInterval(t);document.removeEventListener("visibilitychange",v);drop(mch);mch=mc=null}}
-let q=null,busy=false,fail=null;
-function commit(c,s,bad){q={c,s:JSON.parse(JSON.stringify(s))};fail=bad;if(!busy)flush()}
-async function flush(){busy=true;while(q){const x=q;q=null;let r=null;for(let i=0;i<4&&r===null;i++)try{r=await rpc("tgj_match_put",{k:key,c:x.c,d:x.s})}catch(e){if(q)break;await new Promise(z=>setTimeout(z,600+i*1200))}if(r)mping();else if(!q)fail?.(r===false?"stale":"net");else if(r===false){q=null;fail?.("stale")}}busy=false}
-const create=async d=>rpc("tgj_match_new",{k:key,nick:d.seats[0].name}),sit=async(c,f,n)=>{const r=await rpc("tgj_match_sit",{k:key,c,f,nick:n});mping();return r},list=()=>rpc("tgj_match_list",{k:key});
 // ---- 同地圖的玩家：只在換目的地時送出，節省即時訊息額度
 let R=null;async function room(){if(R)return R;let st={},ch=null,z="",live=false,cb=null,ps=new Map(),say=0;const id=me.slice(0,8)+Math.random().toString(36).slice(2,6);
  const out=()=>cb&&cb({peers:[...ps.values()],left:[]}),tell=t=>live&&send(ch,{t,id,s:st}),answer=()=>setTimeout(()=>tell("st"),Math.random()*900);
@@ -32,6 +25,7 @@ const trade={sell:(id,item,price)=>rpc("tgj_trade_sell",{k:key,tid:id,item,price
 const build={get:nid=>rpc("tgj_build_get",{nid}),put:(nid,d)=>rpc("tgj_build_put",{k:key,nid,d})},questDone=(nid,a,qid)=>rpc("tgj_quest_done",{k:key,nid,a,qid}),questLog=()=>rpc("tgj_quest_log",{k:key});
 const war=async(nid,act,a={})=>{const r=await rpc("tgj_war",{k:key,nid,act,a});ping();watchAll.now?.();return r};
 const bank={get:()=>rpc("tgj_bank",{k:key}),who:a=>rpc("tgj_bank_who",{k:key,a}),op:o=>rpc("tgj_bank_op",{k:key,op:o.id,act:o.act,amt:o.amt,dest:o.to,note:o.note})};
-const savePriv=async(slot,o)=>{if(ok)try{await rpc("tgj_save",{k:key,slot,data:o})}catch(e){}},loadPriv=async s=>first?.[s]||null;
-return{refresh:()=>watchAll.now?.(),get ready(){return login()},idle:()=>!key,hint:"目前連不上伺服器，請確認網路後重新整理。單人與同機模式仍然可以玩。",key:()=>key,useKey(k){for(const x of["tgj-hero","tgj-solo"])try{localStorage.removeItem(x)}catch(e){}ls.set("tgj-key",k);location.reload()},link:c=>location.origin+location.pathname+"#"+c,
- trade,build,war,bank,questDone,questLog,room,nation,watchAll,savePriv,loadPriv,saveSolo:o=>savePriv("solo",o),loadSolo:()=>loadPriv("solo"),create,get,sit,watch,commit,list,drive:async()=>true,get myNation(){return first?.nation??null},get uid(){return me},get ok(){return ok},readonly:false}})();
+// 回傳 false 代表沒存成，呼叫端會再試
+const savePriv=async(slot,o)=>{if(!ok)return true;try{await rpc("tgj_save",{k:key,slot,data:o});return true}catch(e){return false}},loadPriv=async s=>first?.[s]||null;
+return{refresh:()=>watchAll.now?.(),get ready(){return login()},key:()=>key,useKey(k){try{localStorage.removeItem("tgj-hero")}catch(e){}ls.set("tgj-key",k);location.reload()},
+ trade,build,war,bank,questDone,questLog,room,nation,watchAll,savePriv,loadPriv,get myNation(){return first?.nation??null},get uid(){return me}}})();
