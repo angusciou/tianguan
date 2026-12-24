@@ -22,6 +22,7 @@ const later=(f,ms)=>{let t=0;return()=>{if(!t)t=setTimeout(()=>{t=0;f()},ms)}};
 // ---- 國家
 let nch=null;const ping=later(()=>send(nch,{}),900);
 function watchAll(cb,bad){let stop=false,miss=0;const load=async()=>{try{const o=await rpc("tgj_nations");miss=0;if(!stop)cb(o)}catch(e){if(++miss===2&&!stop)bad()}},soon=later(load,500);nch=chan("tgj:nations",soon);nch?.subscribe();load();const t=setInterval(()=>document.hidden||load(),30000);watchAll.now=load;return()=>{stop=true;clearInterval(t);drop(nch);nch=null}}
+const give=async(nid,p,g=0)=>{const r=await rpc("tgj_give",{k:key,nid,p,g});if(p||g)ping();return r};
 async function nation(id,act,a={}){const r=await rpc("tgj_nation",{k:key,nid:id,act,a});if(act==="found"||act==="join")first.nation=r;if(act==="leave")first.nation=null;ping();watchAll.now?.();return r}
 // ---- 同地圖的玩家：只在換目的地時送出，節省即時訊息額度
 let R=null;async function room(){if(R)return R;let st={},ch=null,z="",live=false,cb=null,ps=new Map(),say=0;const id=me.slice(0,8)+Math.random().toString(36).slice(2,6);
@@ -43,4 +44,4 @@ const guild=(act,a={})=>rpc("tgj_guild",{k:key,act,a}),party=(act,who=null)=>rpc
 // 回傳 false 代表沒存成，呼叫端會再試
 const savePriv=async(slot,o)=>{if(!ok)return true;try{await rpc("tgj_save",{k:key,slot,data:o});return true}catch(e){return false}},loadPriv=async s=>first?.[s]||null;
 return{refresh:()=>watchAll.now?.(),login,forget,account,get acc(){return first?.acc},get signed(){return!!key},
- trade,build,war,bank,social,guild,pk,party,realm,questDone,questLog,room,nation,watchAll,savePriv,loadPriv,get myNation(){return first?.nation??null},get uid(){return me}}})();
+ trade,build,give,war,bank,social,guild,pk,party,realm,questDone,questLog,room,nation,watchAll,savePriv,loadPriv,get myNation(){return first?.nation??null},get uid(){return me}}})();
