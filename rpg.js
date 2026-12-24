@@ -8,6 +8,7 @@ const ZONES={
  desert:{n:"赤砂古墟",lv:"等級 7–10・首領 25 級",mobs:[8,9,10,11],node:"crystal"},
  swamp:{n:"霧沼",lv:"等級 11–15・首領 35 級",mobs:[12,13,14,15],node:"herb"},
  cave:{n:"龍洞",lv:"等級 15–20・龍神派洛克 55 級",mobs:[16,17,18],node:"crystal"},
+ acad:{n:"白塔醫科學院",lv:"鏡中的臺北"},
  home:{n:"我的小屋",lv:"私人住所"}
 };
 // 每區最後一隻是首領

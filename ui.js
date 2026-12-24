@@ -6,8 +6,13 @@ function modal(html,c){closeM?.(0);const m=$("#modal");m.innerHTML=`<div class="
 const note=t=>modal(`<p style="font-size:17px">${esc(t)}</p><button class="go" data-m="0">知道了</button>`);
 const HOW=`<div class="story"><p><b class="px">移動</b>　在地圖上拖曳就是搖桿，輕點人物或怪物會自己走過去。點小地圖可以看這一區的地圖。</p><p><b class="px">戰鬥</b>　靠近怪物按右下角的攻擊。打怪得到經驗、金幣和材料。野外區越往外圍怪物越強。等級上限 50，20 級以後外圍的怪物會跟著你變強。</p><p><b class="px">龍洞</b>　55 級的龍神派洛克守在北邊的寶座。牠有龍鱗結界，至少兩個人同時攻擊才打得傷，每人最多打掉 75% 的血量，請找同伴一起去。看到地上的紅圈要快點離開。</p><p><b class="px">職業</b>　騎士、弓箭手、魔法師、牧師各有四個技能，隨等級解鎖。技能按鈕在攻擊鍵旁邊，電腦按 1 到 4。弓箭手、魔法師和牧師的攻擊技能會消耗破魔箭、元素符石、聖水，普通攻擊不用。打怪會掉，也能向旅行商人購買或到裝備之國製作。</p><p><b class="px">裝備</b>　有八個部位：武器、護甲、頭部、副手、手套、靴子、戒指、項鍊。到裝備之國打造，打怪也會掉。每件的品質隨機，從 80% 到 130%，附魔的強度也會隨機。在背包點部位就能更換，點任何物品都有說明。</p><p><b class="px">小屋與銀行</b>　都在天冠墟廣場。小屋可以存放裝備，銀行可以存錢和轉帳給朋友。</p><p><b class="px">任務</b>　畫面右上角是目前的主線。廣場的告示可以接委託，頭上有驚嘆號的人物有故事可以聽，有搞笑、感人，也有恐怖的。進度在「任務」的故事集。</p><p><b class="px">建國</b>　3 級並存到 150 金就能建國，所有人都能從傳送陣拜訪。各國專長不同：鍛造、製藥、附魔、料理、貿易、任務。</p><p><b class="px">附魔</b>　到魔法之國，把裝備放進水母魔力爐，按住「注魔」抓著觸手把魔力注滿。朋友可以抓住另一條觸手一起注，人越多成功率越高。附魔越高級，同一件裝備能有的附魔種類越多：3 級兩種，5 級三種。</p><p><b class="px">傳送陣</b>　每個系統區和國家都是獨立的地方，只能走傳送陣往來。</p><p><b class="px">國戰</b>　2 級以上的國家可以互相宣戰，戰時 NPC 會變成守軍。任務之國永久中立。</p></div>`;
 const how=()=>modal(`<h2>怎麼玩</h2>${HOW}<button class="go" data-m="0">知道了</button>`);
-const credits=()=>modal(`<h2>素材來源</h2><div class="story sm"><p>人物、怪物、建築與地面：本作自製 3D 模型預先算圖。</p><p>道具與技能圖示：Dungeon Crawl Stone Soup 圖磚（CC0），由 Crawl 開發者與美術創作。</p><p>音樂：pixel-boy 與 AAA「Ninja Adventure」（CC0）。</p><p>世界觀靈感來自早期華文國戰線上遊戲，故事、國名與人物皆為原創。</p></div><button class="go" data-m="0">返回</button>`);
-function sound(){muted=!muted;const b=$("#bgm");b.volume=.35;muted?b.pause():b.play().catch(()=>{});paint()}
+const credits=()=>modal(`<h2>素材來源</h2><div class="story sm"><p>人物、怪物、建築與地面：本作自製 3D 模型預先算圖。</p><p>道具與技能圖示：Dungeon Crawl Stone Soup 圖磚（CC0），由 Crawl 開發者與美術創作。</p><p>音樂：pixel-boy 與 AAA「Ninja Adventure」（CC0）。</p><p>恐怖故事的配樂由程式合成，為本遊戲原創。</p><p>世界觀靈感來自早期華文國戰線上遊戲，故事、國名與人物皆為原創。</p></div><button class="go" data-m="0">返回</button>`);
+// 配樂：平常與恐怖兩首，切換時淡出淡入
+let mooded=false,fadeT=0;const TRACK={false:"art/theme.mp3",true:"art/horror.mp3"},VOL=.35;
+const playNow=()=>{const b=$("#bgm"),u=TRACK[mooded];if(b.getAttribute("src")!==u)b.src=u;clearInterval(fadeT);b.volume=0;b.play().catch(()=>{});fadeT=setInterval(()=>{b.volume=Math.min(VOL,b.volume+.025);if(b.volume>=VOL)clearInterval(fadeT)},60)};
+function music(on){muted=!on;clearInterval(fadeT);on?playNow():$("#bgm").pause()}
+function mood(d){if(d===mooded)return;mooded=d;if(muted)return;const b=$("#bgm");clearInterval(fadeT);fadeT=setInterval(()=>{b.volume=Math.max(0,b.volume-.03);if(b.volume<=0)playNow()},50)}
+function sound(){music(muted);paint()}
 // ---------- 帳號
 const ERR={bad:"帳號或密碼不對。",taken:"這個帳號已經有人用了，換一個吧。",lock:"密碼錯太多次，請等 5 分鐘再試。"},off="連不上伺服器，請確認網路後再試一次。";
 const box=(id,l,t,ac,v="",hint="")=>`<label for="${id}">${l}</label><input id="${id}" type="${t}" autocomplete="${ac}" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="${t==="password"?64:16}" value="${esc(v)}" placeholder="${hint}">`;
@@ -31,6 +36,6 @@ function home(){if(typeof World!=="undefined")World.leave();closeM?.(0);show("me
 const ACT={world:()=>World.start(),how,sound,account,credits};
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.m!=null){if(Date.now()<modal.lock)return;const v=b.dataset.m;closeM?.(v===""||isNaN(v)?v:+v)}else if(b.dataset.a)ACT[b.dataset.a]()});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches?.("#modal input")&&$("#modal [data-m=ok]")){e.preventDefault();$("#modal [data-m=ok]").click()}});
-window.TGJ={modal,esc,home,show,signIn,bind,note,off};home();
+window.TGJ={get muted(){return muted},music,mood,modal,esc,home,show,signIn,bind,note,off};home();
 try{const t=sessionStorage.getItem("tgj-note");if(t){sessionStorage.removeItem("tgj-note");note(t)}}catch(e){}
 }
