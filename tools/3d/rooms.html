@@ -1,0 +1,15 @@
+<!DOCTYPE html><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script><script type="module">
+import * as T from 'three';import * as A from './rooms3d.js';
+const P=67.882,SS=2;const rd=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});rd.shadowMap.enabled=true;rd.shadowMap.type=T.PCFSoftShadowMap;rd.toneMapping=T.ACESFilmicToneMapping;rd.toneMappingExposure=1.12;
+const sc=new T.Scene();sc.add(new T.HemisphereLight('#aebbd8','#4a3a2a',1.25));const L=new T.DirectionalLight('#fff0d4',3.6);L.position.set(5,6.2,-1.5);L.castShadow=true;L.shadow.mapSize.set(1024,1024);L.shadow.bias=-.0012;L.shadow.normalBias=.02;sc.add(L,L.target);const f=new T.DirectionalLight('#8aa0d8',.5);f.position.set(-3,2,4);sc.add(f);
+const gm=new T.ShadowMaterial({opacity:.5});const gr=new T.Mesh(new T.PlaneGeometry(30,30),gm);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;sc.add(gr);
+const cam=new T.OrthographicCamera();const holder=new T.Group();sc.add(holder);
+// 固定腳底在 (ax,ay) 像素
+window.shot=(o,w,h,ax,ay,ext=4)=>{rd.setSize(w*SS,h*SS,false);cam.left=-ax/P;cam.right=(w-ax)/P;cam.top=ay/P;cam.bottom=-(h-ay)/P;cam.near=-40;cam.far=60;const e=Math.PI/6;cam.position.set(Math.cos(e)*.7071,Math.sin(e),Math.cos(e)*.7071).multiplyScalar(10);cam.lookAt(0,0,0);cam.updateProjectionMatrix();const s=L.shadow.camera;s.left=s.bottom=-ext;s.right=s.top=ext;s.near=.1;s.far=30;s.updateProjectionMatrix();holder.clear();holder.add(o);rd.render(sc,cam);return rd.domElement};
+window.sheet=(kind,i,w,h,ax,ay,ext)=>{const o=(kind==='look'?A.LOOKS():kind==='npc'?A.NPCS():A.MOBS())[i],fr=kind==='look'?[['idle',0],...[0,1,2,3,4,5].map(k=>['walk',k/6]),...[0,1,2,3].map(k=>['attack',k/4]),['dead',0]]:kind==='npc'?[['idle',0]]:[...[0,1,2,3].map(k=>['walk',k/4]),['attack',0],['attack',.5],['dead',0]];
+ const c=document.createElement('canvas');c.width=w*fr.length;c.height=h*8;const x=c.getContext('2d');x.imageSmoothingQuality='high';const g=new T.Group();g.add(o);
+ for(let d=0;d<8;d++){g.rotation.y=Math.PI/4-d*Math.PI/4;fr.forEach(([a,t],k)=>{o.userData.pose(a,t);x.drawImage(shot(g,w,h,ax,ay,ext),0,0,w*SS,h*SS,k*w,d*h,w,h)})}return c.toDataURL('image/png')};
+window.prop=(n,w,h,ax,ay,ry=0)=>{const g=A.PROPS[n]();g.rotation.y=ry;const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(shot(g,w,h,ax,ay,6),0,0,w,h);return c.toDataURL('image/png')};
+window.propS=(n,w,h,ax,ay,s)=>{const g=A.PROPS[n](),q=new T.Group();g.scale.setScalar(s);q.add(g);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(shot(q,w,h,ax,ay,7),0,0,w,h);return c.toDataURL('image/png')};
+window.names=Object.keys(A.PROPS);window.ok=1;
+</script>
