@@ -21,9 +21,11 @@ let sb=null;const chan=(n,on)=>{try{sb=sb||supabase.createClient(URL_,PUB,{auth:
 const later=(f,ms)=>{let t=0;return()=>{if(!t)t=setTimeout(()=>{t=0;f()},ms)}};
 // ---- 國家
 let nch=null;const ping=later(()=>send(nch,{}),900);
-function watchAll(cb,bad){let stop=false,miss=0;const load=async()=>{try{const o=await rpc("tgj_nations");miss=0;if(!stop)cb(o)}catch(e){if(++miss===2&&!stop)bad()}},soon=later(load,500);nch=chan("tgj:nations",p=>p?.f?watchAll.flag?.():soon());nch?.subscribe();load();const t=setInterval(()=>document.hidden||load(),30000);watchAll.now=load;return()=>{stop=true;clearInterval(t);drop(nch);nch=null}}
+function watchAll(cb,bad){let stop=false,miss=0;const load=async()=>{try{const o=await rpc("tgj_nations");miss=0;if(!stop)cb(o)}catch(e){if(++miss===2&&!stop)bad()}},soon=later(load,500);nch=chan("tgj:nations",p=>p?.f?watchAll.flag?.():p?.w?watchAll.talk?.():soon());nch?.subscribe();load();const t=setInterval(()=>document.hidden||load(),30000);watchAll.now=load;return()=>{stop=true;clearInterval(t);drop(nch);nch=null}}
 // 旗幟：只下載改過的；有人換旗時廣播通知大家來拿
 const flags={list:v0=>rpc("tgj_flags",{v0}),set:async(fid,d)=>{const v=await rpc("tgj_flag",{k:key,fid,d});send(nch,{f:1});return v},on(f){watchAll.flag=later(f,600)}};
+// 世界頻道：廣播只通知有新訊息，內容一律向伺服器拿，別人無法冒名
+const world=async(act,a={})=>{const r=await rpc("tgj_world",{k:key,act,a});if(act==="say")send(nch,{w:1});return r};world.on=f=>{watchAll.talk=later(f,500)};
 const give=async(nid,p,g=0)=>{const r=await rpc("tgj_give",{k:key,nid,p,g});if(p||g)ping();return r};
 async function nation(id,act,a={}){const r=await rpc("tgj_nation",{k:key,nid:id,act,a});if(act==="found"||act==="join")first.nation=r;if(act==="leave")first.nation=null;ping();watchAll.now?.();return r}
 // ---- 同地圖的玩家：只在換目的地時送出，節省即時訊息額度
@@ -47,4 +49,4 @@ const guild=(act,a={})=>rpc("tgj_guild",{k:key,act,a}),party=(act,who=null)=>rpc
 const put1=async(slot,o)=>{if(!ok)return true;try{await rpc("tgj_save",{k:key,slot,data:o});return true}catch(e){return false}};let sv=null,sw=null;
 const savePriv=(slot,o)=>{if(!sv)return sv=put1(slot,o).finally(()=>{sv=null});return sw||(sw=sv.then(()=>{sw=null;return savePriv(slot,o)}))},loadPriv=async s=>first?.[s]||null;
 return{refresh:()=>watchAll.now?.(),login,forget,account,get acc(){return first?.acc},get signed(){return!!key},
- trade,build,give,flags,war,bank,social,guild,pk,party,realm,questDone,questLog,room,nation,watchAll,savePriv,loadPriv,get myNation(){return first?.nation??null},get uid(){return me}}})();
+ trade,build,give,flags,world,war,bank,social,guild,pk,party,realm,questDone,questLog,room,nation,watchAll,savePriv,loadPriv,get myNation(){return first?.nation??null},get uid(){return me}}})();
