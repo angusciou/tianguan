@@ -77,7 +77,10 @@ const roll=(a,b,min=a)=>Math.max(min,Math.round(a+(b-a)*(R()+R())/2)),rollQ=min=
 // 升一階後至少不比原本弱
 const keepQ=o=>o.t?Math.max(QMIN,Math.ceil((o.q||100)*o.t/(o.t+1))):QMIN;
 const enchText=(e,el,v=100)=>`${ENCH[e].s}${Math.round(ENCH[e].p*el*v/10)/10}%`,enchRange=(e,el,lo)=>`${ENCH[e].s}${Math.round(ENCH[e].p*el*lo/10)/10}～${Math.round(ENCH[e].p*el*VMAX/10)/10}%`;
-const F=["y","q","e","el","v","x"],pick=i=>Object.fromEntries(["k","t",...F].filter(f=>i[f]).map(f=>[f,i[f]]));
+const F=["y","q","e","el","v","x","nm","lk","p"],pick=i=>Object.fromEntries(["k","t",...F].filter(f=>i[f]).map(f=>[f,i[f]]));
+// 打造武器時隨機的能力：階級越高越多種；已經有的會留著
+const PLO=t=>t<5?1:2,PHI=t=>t<3?1:t<5?2:3;
+function rollP(t,old=[]){const l=old.map(q=>[...q]),n=Math.max(l.length,PLO(t)+(PLO(t)<PHI(t)&&R()<.5?1:0)),left=Object.keys(AFX).filter(k=>!l.some(q=>q[0]===k));while(l.length<n&&left.length)l.push([left.splice(R()*left.length|0,1)[0],60+(R()*81|0)]);return l}
 const nlv=n=>n?NLV.filter(x=>n.pts>=x).length:0;
 // 一件裝備的所有附魔 [種類, 等級, 強度]：第一種在 e、el、v，其餘在 x
 const enchs=o=>o.e?[[o.e,o.el,o.v||100],...(o.x||[])]:[];
@@ -89,7 +92,8 @@ function enchant(o,e){const p=enchPlan(o,e),l=enchs(o),q=l[p.i]=[e,p.L,rollV(p.l
 const enchName=o=>enchs(o).map(([e,l])=>`${ENCH[e].n} ${l}`).join("・");
 const apt=h=>h.w.t>0&&!!APT[h.c]?.includes(h.w.y|0);
 function stats(h,nat,now=Date.now()){const B=k=>Object.entries(h.buf).reduce((a,[b,u])=>a+(u>now?BUFF[b]?.[k]||0:0),0),N=k=>nat&&SPECS[nat.spec].buff[0]===k?SPECS[nat.spec].buff[1]*nlv(nat):0,E=(o,k)=>enchs(o).reduce((a,[e,l,v])=>a+(e===k?l*v/100:0),0);
- return{hp:Math.round((40+12*h.l+G1.sum(h,"hp"))*(1+B("hp")+N("hp"))),atk:Math.round((6+2*h.l+G1.sum(h,"atk"))*(1+(apt(h)?.08:0)+B("atk")+N("atk")+.08*(E(h.w,"flame")+E(h.a,"flame")))),def:Math.round(Math.max(0,2+h.l+G1.sum(h,"def"))*(1+B("def"))),crit:.05+N("crit")+G1.sum(h,"crit"),mp:Math.round(G1.sum(h,"mp")),spd:1+G1.sum(h,"spd"),drain:Math.min(.4,.04*(E(h.w,"drain")+E(h.a,"drain"))),ward:Math.min(.5,.05*(E(h.w,"ward")+E(h.a,"ward"))),luck:B("luck"),gold:1+N("gold")+B("gold"),heal:.5*(1+N("heal")),xp:1+N("xp")+B("xp")}}
+ const X={};for(const[k,r]of h.w?.t?G1.afx(h.w):[])X[k]=G1.av(k,r,h.w.t)/100;const A=k=>X[k]||0;
+ return{hp:Math.round((40+12*h.l+G1.sum(h,"hp"))*(1+B("hp")+N("hp")+A("stout"))),atk:Math.round((6+2*h.l+G1.sum(h,"atk"))*(1+(apt(h)?.08:0)+B("atk")+N("atk")+A("sharp")+.08*(E(h.w,"flame")+E(h.a,"flame")))),def:Math.round(Math.max(0,2+h.l+G1.sum(h,"def"))*(1+B("def"))),crit:.05+N("crit")+G1.sum(h,"crit")+A("keen"),mp:Math.round(G1.sum(h,"mp")),spd:1+G1.sum(h,"spd")+A("swift"),drain:Math.min(.4,.04*(E(h.w,"drain")+E(h.a,"drain"))+A("leech")),boss:A("slayer"),cdr:A("haste"),ward:Math.min(.5,.05*(E(h.w,"ward")+E(h.a,"ward"))),luck:B("luck"),gold:1+N("gold")+B("gold")+A("greed"),heal:.5*(1+N("heal")),xp:1+N("xp")+B("xp")+A("wise")}}
 const hit=(a,d,w=0)=>Math.max(1,Math.round(a*(.85+R()*.3)*20/(20+d)*(1-w)));
 function gain(h,x){h.x+=x;let up=0;while(h.l<LMAX&&h.x>=need(h.l)){h.x-=need(h.l);h.l++;up++}if(h.l>=LMAX)h.x=Math.min(h.x,need(LMAX));return up}
 function loot(h,m,S){const r=[],k=1+S.luck,add=(i,n)=>{n=Math.round(n);h.b[i]+=n;r.push([i,n])},g=Math.round(m.g*(.8+R()*.4)*S.gold);h.g+=g;
@@ -105,11 +109,11 @@ const enchCost=l=>({c:l<4?{crystal:2*l}:{crystal:2*l,star:l-3},g:50*l});
 const price=(i,lv)=>Math.ceil(ITEMS[i].p*(4.5-.35*lv));
 const can=(h,c,g)=>h.g>=g&&Object.entries(c).every(([k,n])=>h.b[k]>=n);
 function pay(h,c,g){if(!can(h,c,g))return false;h.g-=g;for(const k in c)h.b[k]-=c[k];return true}
-const ware=i=>{if(i.c==="mat")return{i:ITEMS[i.k].i,n:ITEMS[i.k].n+" ×"+i.n,cat:"mat"};if(i.c==="use"){const p=USE[i.k];return{i:p.i,n:p.n+" ×"+i.n,cat:"use",d:p.d}}return{i:G1.icon(i),n:G1.name(i)+(i.e?"・"+enchName(i):""),cat:"gear",d:`${i.q?`品質 ${i.q}%・`:""}${G1.stat(i)}・${wearLv(i.t)} 級可裝備`}};
+const ware=i=>{if(i.c==="mat")return{i:ITEMS[i.k].i,n:ITEMS[i.k].n+" ×"+i.n,cat:"mat"};if(i.c==="use"){const p=USE[i.k];return{i:p.i,n:p.n+" ×"+i.n,cat:"use",d:p.d}}return{i:G1.pic(i),n:G1.name(i)+(i.e?"・"+enchName(i):""),cat:"gear",d:`${i.nm?G1.base(i)+"・":""}${i.q?`品質 ${i.q}%・`:""}${G1.stat(i)}${G1.afx(i).map(([k,r])=>"・"+G1.atext(k,r,i.t).replace("　"," ")).join("")}・${wearLv(i.t)} 級可裝備`}};
 // 分解能拿回四成主要材料；掉落的階級跟著怪物等級
 const scrap=i=>Object.fromEntries(Object.entries(wareCost(i.k,i.t,i.y).c).filter(([m])=>m!=="star").map(([m,n])=>[m,Math.max(1,Math.floor(n*.4))]));
 const gearDrop=(l,p,min=1,q=QMIN)=>{if(R()>=p)return null;const ks=Object.keys(GEAR),k=ks[R()*ks.length|0],y=R()*GEAR[k].length|0,t=cl(1+Math.floor(l/4.5),min,5);return pick({k,t,y,q:roll(q,QMAX)})};
-const worth=i=>{const v=(c,g)=>g+Object.entries(c).reduce((a,[k,n])=>a+ITEMS[k].p*1.8*n,0);if(i.c==="mat")return Math.max(1,Math.round(ITEMS[i.k].p*1.8*i.n));if(i.c==="use"){const p=USE[i.k];return Math.max(1,Math.round(v(p.c,p.g)*1.3*i.n/(AMMO[i.k]?ABATCH:1)))}const w=wareCost(i.k,i.t,i.y);let x=v(w.c,w.g);for(const[,L]of enchs(i))for(let l=1;l<=L;l++){const e=enchCost(l);x+=v(e.c,e.g)}return Math.round(x*1.2*(i.q||100)/100)};
+const worth=i=>{const v=(c,g)=>g+Object.entries(c).reduce((a,[k,n])=>a+ITEMS[k].p*1.8*n,0);if(i.c==="mat")return Math.max(1,Math.round(ITEMS[i.k].p*1.8*i.n));if(i.c==="use"){const p=USE[i.k];return Math.max(1,Math.round(v(p.c,p.g)*1.3*i.n/(AMMO[i.k]?ABATCH:1)))}const w=wareCost(i.k,i.t,i.y);let x=v(w.c,w.g);for(const[,L]of enchs(i))for(let l=1;l<=L;l++){const e=enchCost(l);x+=v(e.c,e.g)}return Math.round(x*1.2*(i.q||100)/100*(1+.08*G1.afx(i).length))};
 function take(h,i){if(i.c==="mat")h.b[i.k]+=i.n;else if(i.c==="use")h.p[i.k]=(h.p[i.k]||0)+i.n;else h.gear.push(pick(i))}
 function drop(h,i,x){if(i.c==="mat"){if(h.b[i.k]<i.n)return false;h.b[i.k]-=i.n}else if(i.c==="use"){if(!(h.p[i.k]>=i.n))return false;h.p[i.k]-=i.n}else{const o=h.gear[x];if(!o||["k","t",...F].some(f=>JSON.stringify(o[f]||0)!==JSON.stringify(i[f]||0)))return false;h.gear.splice(x,1)}return true}
 const costText=(c,g)=>[...Object.entries(c).map(([k,n])=>ITEMS[k].n+" "+n),g+" 金"].join("、");
@@ -122,7 +126,7 @@ const mainK=(h,q)=>q.t==="have"?Math.min(q.c,h.b[q.m]):q.t==="nation"?+!!h.nat:M
 function onKill(h,m,z){const q=MAIN[h.q];if(q&&(q.t==="kill"&&q.z===z||q.t==="mob"&&q.m===m.i))h.qc++;h.board.forEach(b=>{if(b.t==="mob"&&b.m===m.i&&b.k<b.c)b.k++})}
 function onCraft(h,s){const q=MAIN[h.q];if(q?.t==="craft"&&q.s===s)h.qc++}
 const clean=(id,d)=>{if(!d||typeof d.n!=="string"||!SPECS[d.spec])return null;return{id,n:d.n.slice(0,10),spec:d.spec,pts:cl(+d.pts||0,0,1e6),cul:cl(d.cul|0,0,2),color:/^#[0-9a-f]{6}$/i.test(d.color)?d.color:"#888888",motto:String(d.motto||"").slice(0,30),king:{id:d.king?.id,n:String(d.king?.n||"").slice(0,12)},m:Array.isArray(d.m)?d.m.slice(0,200):[],tax:cl(+d.tax||0,0,30),gold:cl(+d.gold||0,0,1e8),land:Array.isArray(d.land)?d.land.filter(x=>Number.isInteger(x)&&x>=0&&x<9&&x!==4):[],npcx:cl(d.npcx|0,0,10),qs:+d.qs||0,open:!!d.open,war:d.war?{id:d.war.id,foe:d.war.foe,st:Date.now()+d.war.st*1e3,en:Date.now()+d.war.en*1e3,down:Object.fromEntries(Object.entries(d.war.down||{}).map(([k,v])=>[k,Date.now()-v*1e3]))}:null,last:d.last||null,at:+d.at||0}};
-return{LMAX,rollQ,keepQ,enchs,slots,enchPlan,enchant,enchText,enchRange,pick,apt,scrap,gearDrop,wareCost,wearLv,ware,worth,take,drop,fresh,need,nlv,stats,hit,gain,loot,fee,gearCost,enchCost,price,can,pay,costText,boardNew,boardText,boardOk,mainK,onKill,onCraft,clean,capOf:n=>buildCap(n)}})();
+return{LMAX,rollP,rollQ,keepQ,enchs,slots,enchPlan,enchant,enchText,enchRange,pick,apt,scrap,gearDrop,wareCost,wearLv,ware,worth,take,drop,fresh,need,nlv,stats,hit,gain,loot,fee,gearCost,enchCost,price,can,pay,costText,boardNew,boardText,boardOk,mainK,onKill,onCraft,clean,capOf:n=>buildCap(n)}})();
 // 放置物上限 [物件, 場景, 任務, NPC]，需與資料庫 game.cap 一致
 const buildCap=n=>{const v=Rpg.nlv(n),e=8*(n.land?.length||0),x=n.npcx||0;return n.spec==="quest"?[100+50*v+e,4+v,40+10*v,3*(4+2*v)+6*x]:[8+4*v+e,0,2,4+2*v+2*x]};
 const THEMES={n0:"草原城鎮",n1:"秋色庭園",n2:"雪原聖地",forest:"幽暗森林",mine:"礦山荒地",desert:"沙漠古墟",swamp:"迷霧沼澤"};

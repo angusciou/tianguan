@@ -42,7 +42,7 @@ Object.assign(CAST,{
  jin:["w:swamp,0,1",13,14,5,"黑袍祭司伊諾","把燈拿開一點。不是怕光，是光怕我。",J("fallen")],
  jbo:["w:swamp,0,1",17,17,"grave","很小的一座墳","碑上寫著日期，但沒有寫「卒」。",J("fallen")]
 });
-const T=(job,n,q,mem,i,s)=>({id:"j_"+job,job,n,q,g:"試煉",len:"長",lv:25,v:s[0].o,d:q,mem,i,s});
+const T=(job,n,q,mem,i,s)=>({id:"j_"+job,job,n,q,g:"試煉",len:"長",lv:50,v:s[0].o,d:q,mem,i,s});
 STORY.push(
 // ========== 騎士 ==========
 T("templar","最後一面盾","十二面盾圍成的圓，傷痕全部在外側。","缺了一角的盾",

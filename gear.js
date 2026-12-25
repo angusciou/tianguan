@@ -31,10 +31,21 @@ m:[
 const APT={knight:[0,1],archer:[2,3],mage:[4],priest:[4,5]};
 const STN={atk:"攻擊",def:"防禦",hp:"生命",crit:"爆擊",mp:"魔力",spd:"移動速度"};
 {let o=0;for(const k in GEAR)GEAR[k].forEach((T,y)=>{T.i=y===0&&k==="w"?6:y===0&&k==="a"?11:24+5*o++})}
+// 打造武器時隨機附上的能力：v 是每一階的基準，再乘上 60% 到 140% 的強度。要和資料庫 game.good_p 一致
+const AFX={sharp:{n:"鋒利",s:"攻擊 +",v:1.6,u:"%"},keen:{n:"銳利",s:"爆擊 +",v:.8,u:"%"},stout:{n:"堅韌",s:"生命 +",v:2,u:"%"},arcane:{n:"靈光",s:"魔力 +",v:6,u:""},leech:{n:"嗜血",s:"吸血 +",v:.6,u:"%"},swift:{n:"輕靈",s:"移動速度 +",v:.8,u:"%"},haste:{n:"迅捷",s:"技能冷卻 −",v:1.4,u:"%"},slayer:{n:"屠獸",s:"對首領傷害 +",v:3,u:"%"},greed:{n:"聚財",s:"金幣 +",v:3,u:"%"},wise:{n:"啟迪",s:"經驗 +",v:2,u:"%"}};
+// 自訂外觀：造型在 art/arms.png；顏色 [名稱, 色碼, 疊法]；光效
+const ARMN=40,TINT=[["原色"],["緋紅","#e0362c"],["烈橙","#f08a24"],["曦金","#ffd24a"],["翠綠","#58c04a"],["碧青","#3ac8b0"],["冰藍","#6ac8ff"],["深藍","#3a66e0"],["幽紫","#a05af0"],["櫻粉","#ff8ac0"],["霜白","#f4f8ff","w"],["墨黑","#4a4452","k"]],GLOW=["沒有光效","光暈","火花","寒霜","星塵","花瓣","雷光"];
 const QMIN=80,QMAX=130,VMIN=70,VMAX=140;
 const G1={
  of:o=>GEAR[o.k]?.[o.y|0]||GEAR.w[0],
- name:o=>G1.of(o).names[o.t-1][0],lore:o=>G1.of(o).names[o.t-1][1],icon:o=>G1.of(o).i+o.t-1,
+ // nm 是玩家取的名字：去掉會影響顯示的符號，最多 8 個字
+ nick:s=>Array.from(String(s||"").replace(/[[\]<>&"'`\\{}\x00-\x1f\x7f]/g,"").replace(/\s+/g," ").trim()).filter(c=>c.length>1||c<"\ud800"||c>"\udfff").slice(0,8).join("").trim(),
+ base:o=>G1.of(o).names[o.t-1][0],name:o=>o.nm&&G1.nick(o.nm)||G1.base(o),
+ afx:o=>Array.isArray(o?.p)?o.p.filter(q=>Array.isArray(q)&&Object.hasOwn(AFX,q[0])).slice(0,3).map(q=>[q[0],Math.max(60,Math.min(140,q[1]|0))]):[],
+ av:(k,r,t)=>{const v=AFX[k].v*t*r/100;return AFX[k].u?Math.round(v*10)/10:Math.round(v)},atext:(k,r,t)=>`${AFX[k].n}　${AFX[k].s}${G1.av(k,r,t)}${AFX[k].u}`,
+ // 外觀代號：i 是原本的圖、a 是自訂造型，後面接顏色；沒有自訂就回傳圖號
+ look:o=>{const l=Array.isArray(o?.lk)?o.lk.map(x=>x|0):null;return l&&l[0]>=0&&l[0]<=ARMN&&TINT[l[1]]&&GLOW[l[2]]&&(l[0]||l[1]||l[2])?l:null},
+ pic:o=>{const l=o.t?G1.look(o):null;return l&&(l[0]||l[1])?(l[0]?"a"+(l[0]-1):"i"+G1.icon(o))+"."+l[1]:G1.icon(o)},lore:o=>G1.of(o).names[o.t-1][1],icon:o=>G1.of(o).i+o.t-1,
  // q 是品質（百分比，沒有就是 100）；只放大加成，不放大斧頭的防禦懲罰
  val:(o,v)=>v*o.t*(v>0?(o.q||100)/100:1),num:(k,x)=>{const p=k==="crit"||k==="spd";return Math.round(Math.abs(x)*(p?1000:10))/10+(p?"%":"")},
  stat:o=>Object.entries(G1.of(o).st).map(([k,v])=>`${STN[k]} ${v<0?"−":"+"}${G1.num(k,G1.val(o,v))}`).join("、"),
@@ -44,7 +55,7 @@ const G1={
  // 身上的裝備：武器與護甲沿用舊存檔的 h.w、h.a，其他部位在 h.eq
  on:(h,k)=>k==="w"||k==="a"?h[k]:h.eq?.[k]||{t:0},
  set(h,k,o){if(k==="w"||k==="a")h[k]=o;else{h.eq=h.eq||{};if(o.t)h.eq[k]=o;else delete h.eq[k]}},
- sum(h,s){let n=0;for(const k in GEAR){const o=G1.on(h,k);if(o.t)n+=G1.val(o,G1.of({k,...o}).st[s]||0)}return n}};
+ sum(h,s){let n=0;for(const k in GEAR){const o=G1.on(h,k);if(o.t)n+=G1.val(o,G1.of({k,...o}).st[s]||0)}if(s==="mp")for(const[k,r]of G1.afx(h.w))if(k==="arcane")n+=G1.av(k,r,h.w.t);return n}};
 // 材料與消耗品的說明：[說明, 取得方式, 用途]
 const LORE={
  ore:["帶著鐵鏽味的礦石，敲開能看見細小的銀線。","龍脊礦山的礦脈、洞窟裡的怪物、商人與商貿之國","打造武器、護甲、盾牌與戒指"],

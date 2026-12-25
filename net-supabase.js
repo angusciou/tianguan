@@ -44,9 +44,9 @@ let uch=null;const social={get:()=>rpc("tgj_social",{k:key}),find:q=>rpc("tgj_fi
  deal:(act,did,{who=null,offer=null,rv=null}={})=>rpc("tgj_deal",{k:key,act,did,who,offer,rv}),
  poke:(who,g)=>{const l=[].concat(who).filter(w=>w&&w!==me);if(l.length)fetch(URL_+"/realtime/v1/api/broadcast",{method:"POST",headers:{apikey:PUB,"content-type":"application/json"},body:JSON.stringify({messages:l.map(w=>({topic:"tgj:u:"+w,event:"m",payload:g==="p"?{p:1}:g?{g:1}:{}}))})}).catch(()=>{})},
  listen(cb,gcb,pcb){drop(uch);const go=later(cb,350),gg=later(gcb,350),gp=later(pcb,350);uch=chan("tgj:u:"+me,p=>p?.p?gp():p?.g?gg():go());uch?.subscribe()}};
-const guild=(act,a={})=>rpc("tgj_guild",{k:key,act,a}),party=(act,who=null)=>rpc("tgj_party",{k:key,act,who}),realm=(nid,act,a={})=>rpc("tgj_realm",{k:key,nid,act,a}),pk=(act,who=null)=>rpc("tgj_pk",{k:key,act,who});
+const pchat=(act,a={})=>rpc("tgj_pchat",{k:key,act,a}),guild=(act,a={})=>rpc("tgj_guild",{k:key,act,a}),party=(act,who=null)=>rpc("tgj_party",{k:key,act,who}),realm=(nid,act,a={})=>rpc("tgj_realm",{k:key,nid,act,a}),pk=(act,who=null)=>rpc("tgj_pk",{k:key,act,who});
 // 回傳 false 代表沒存成，呼叫端會再試。一次只送一筆，後到的排隊合併，舊進度才不會蓋掉新的
 const put1=async(slot,o)=>{if(!ok)return true;try{await rpc("tgj_save",{k:key,slot,data:o});return true}catch(e){return false}};let sv=null,sw=null;
 const savePriv=(slot,o)=>{if(!sv)return sv=put1(slot,o).finally(()=>{sv=null});return sw||(sw=sv.then(()=>{sw=null;return savePriv(slot,o)}))},loadPriv=async s=>first?.[s]||null;
 return{refresh:()=>watchAll.now?.(),login,forget,account,get acc(){return first?.acc},get signed(){return!!key},
- trade,build,give,flags,world,war,bank,social,guild,pk,party,realm,questDone,questLog,room,nation,watchAll,savePriv,loadPriv,get myNation(){return first?.nation??null},get uid(){return me}}})();
+ trade,build,give,flags,world,war,bank,social,guild,pk,party,pchat,realm,questDone,questLog,room,nation,watchAll,savePriv,loadPriv,get myNation(){return first?.nation??null},get uid(){return me}}})();
