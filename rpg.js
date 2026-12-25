@@ -70,8 +70,8 @@ const MAIN=[
 const Rpg=(()=>{
 const R=Math.random,cl=(x,a,b)=>Math.max(a,Math.min(b,x));
 const fresh=(n,s)=>({v:1,n,s,l:1,x:0,hp:52,g:30,z:"hub",px:13,py:18,b:{ore:0,herb:0,hide:0,crystal:0,star:0},w:{t:0},a:{t:0},p:{heal:2},buf:{},q:0,qc:0,board:[],nat:null,ts:Date.now()});
-// 等級上限 50；20 級以後每級需要的經驗加速成長
-const LMAX=50,need=l=>Math.round(26*l**1.45*(1+Math.max(0,l-20)*.06)*(1+1.2*Math.min(1,(l-1)/9)));
+// 等級上限 100；20 級以後每級需要的經驗加速成長，50 級以後放緩，讓後段仍然升得動
+const LMAX=100,need=l=>Math.round(26*l**1.45*(1+Math.max(0,Math.min(l,50)-20)*.06+Math.max(0,l-50)*.02)*(1+1.2*Math.min(1,(l-1)/9)));
 // 隨機品質：兩次平均，極端值較少；min 是保底
 const roll=(a,b,min=a)=>Math.max(min,Math.round(a+(b-a)*(R()+R())/2)),rollQ=min=>Math.min(QMAX,roll(QMIN,QMAX,min)),rollV=min=>Math.min(VMAX,roll(VMIN,VMAX,min));
 // 升一階後至少不比原本弱
