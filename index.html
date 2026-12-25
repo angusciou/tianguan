@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><title>天冠紀</title>
 <link rel="icon" href="art/icon.png"><link rel="apple-touch-icon" href="art/icon.png"><meta name="theme-color" content="#000000"><meta property="og:title" content="天冠紀"><meta property="og:description" content="一頂碎成三片的冠冕。冒險、鍛造、建立你自己的國家。"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="天冠紀"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="format-detection" content="telephone=no">
 <style>
 :root{color-scheme:dark;--sea:#26768c;--deep:#1d5d72;--panel:#2b1823;--p2:#3d2432;--p3:#573445;--ink:#f8ecd4;--dim:#cdb6a6;--gold:#f2c14e;--red:#e0523f;--fc:#3f73c8;--px:"Songti TC","Noto Serif TC","Noto Serif CJK TC","PMingLiU",serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.6 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+html{background:#000}body{margin:0;background:#000;overscroll-behavior:none;color:var(--ink);font:16px/1.6 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,button,.px{font-family:var(--px);font-weight:400}h1,h2,h3,p{margin:0}
 button{font-size:17px;line-height:1.25;min-height:46px;padding:8px 14px;color:var(--ink);background:var(--p3);border:0;box-shadow:inset 0 -4px #0004,inset 0 2px #fff2,0 0 0 2px #150b11;cursor:pointer;touch-action:manipulation}
 button:active{transform:translateY(2px)}button:disabled{opacity:.42;cursor:default;transform:none}
@@ -94,6 +95,9 @@ input{font:16px var(--px);min-height:46px;width:100%;padding:8px 12px;background
 .wkeys button{position:relative}.wkeys .qs{overflow:hidden}.wkeys .bdg[hidden]{display:none}.wkeys .qs u{position:absolute;left:0;right:0;bottom:0;background:#000b;pointer-events:none}.wkeys .lock .spr{filter:grayscale(1) brightness(.4)}.wkeys .no{filter:saturate(.3) brightness(.7)}.wkeys .mt0{opacity:.6}.wkeys .mt1{font-size:20px;line-height:26px}.wkeys span{white-space:nowrap}
 .mg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.mg button{position:relative;display:grid;justify-items:center;align-content:center;gap:4px;min-height:78px;padding:6px 2px;font-size:14px;line-height:1.25}.on1{position:absolute;top:3px;left:4px;font:normal 10px/14px "PingFang TC","Noto Sans TC",sans-serif;color:#a7d48c}
 .g7{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.g7 small{font-size:10px}.g6 .bdg,.mg .bdg[hidden]{display:none}
+/* 安裝教學與新版本提醒 */
+.ins{counter-reset:s;display:grid;gap:10px;margin:0;padding:0;list-style:none}.ins li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;padding:10px;background:#0b0907cc;box-shadow:inset 0 0 0 1px #665840}.ins li::before{content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--gold);color:#331a10;font-weight:700}.ins svg{width:22px;height:22px;vertical-align:-5px;margin:0 3px}
+#upd{position:fixed;z-index:25;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));min-height:42px;padding:6px 18px;font-size:15px;background:var(--gold);color:#331a10;white-space:nowrap}#upd[hidden]{display:none}
 /* ---------- 自適應版面 ---------- */
 .hpb u{display:none}
 kbd{display:none;font:700 11px/16px ui-monospace,Menlo,Consolas,monospace;color:#f4e3b4;background:#0009;border:1px solid #8a7446;border-radius:3px;min-width:16px;padding:0 3px;text-align:center}
@@ -102,6 +106,8 @@ kbd{display:none;font:700 11px/16px ui-monospace,Menlo,Consolas,monospace;color:
 button:focus-visible{outline:3px solid #ffe5a0;outline-offset:1px}
 #wbar{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));padding-bottom:max(10px,env(safe-area-inset-bottom))}
 #modal{padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+@media(orientation:portrait){#wquest{top:calc(8px + env(safe-area-inset-top))}#wboss,#writ{top:calc(8px + env(safe-area-inset-top))}.raid #wquest,.rit #wquest{top:calc(84px + env(safe-area-inset-top))}}
+#wbar{padding-bottom:max(10px,calc(env(safe-area-inset-bottom) - 10px))}
 /* 平板直立：狀態列加大一點 */
 @media(min-width:640px) and (max-width:899px) and (min-height:521px){.winfo{grid-template-columns:72px minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.4fr) 100px}.weq{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:0 12px}.wface,.winfo{height:100px}#wmini{width:100px;height:100px}}
 /* 寬螢幕：狀態列分左右，內容置中不要拉太開 */
@@ -129,8 +135,8 @@ button:focus-visible{outline:3px solid #ffe5a0;outline-offset:1px}
 @media(max-height:520px) and (min-width:560px) and (hover:hover) and (pointer:fine){#wsk button:nth-child(n){width:50px;height:50px}#wlogb{left:12px}}
 </style>
 <div id="world" hidden><main id="wstage"><canvas id="wcv" role="img" aria-label="冒險世界地圖"></canvas><div id="wquest"></div><div id="wboss" hidden></div><div id="writ" hidden></div><div id="wparty"></div><div id="wstick"><i></i></div><div id="wsk"></div><div id="wdr" hidden></div><button id="wact" data-p="act">動作</button><div id="zname"></div><div id="wflash"></div><div id="wload" hidden>讀取世界</div></main><div id="wlogb"><button data-w="log" aria-label="查看訊息紀錄">紀錄</button><div id="wlog" role="log"></div></div><nav id="wbar"></nav></div>
-<div id="menu"></div><div id="toast" role="status"></div>
+<div id="menu"></div><div id="toast" role="status"></div><button id="upd" hidden>有新版本，點此更新</button>
 <div id="modal" hidden></div>
 <audio id="bgm" src="art/plaza.mp3" loop preload="none"></audio>
-<script src="vendor/supabase.js"></script><script src="net-supabase.js?v=12251614"></script><script src="gear.js?v=12251614"></script><script src="rpg.js?v=12251614"></script><script src="stories.js?v=12251614"></script><script src="trials.js?v=12251614"></script><script src="skills.js?v=12251614"></script><script src="ui.js?v=12251614"></script><script src="atlas.js?v=12251614"></script><script src="flag.js?v=12251614"></script><script src="world.js?v=12251614"></script>
+<script src="vendor/supabase.js"></script><script src="net-supabase.js?v=12251647"></script><script src="gear.js?v=12251647"></script><script src="rpg.js?v=12251647"></script><script src="stories.js?v=12251647"></script><script src="trials.js?v=12251647"></script><script src="skills.js?v=12251647"></script><script src="ui.js?v=12251647"></script><script src="atlas.js?v=12251647"></script><script src="flag.js?v=12251647"></script><script src="world.js?v=12251647"></script>
 </body></html>

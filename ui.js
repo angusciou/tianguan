@@ -32,9 +32,24 @@ async function account(){const s=await Net.login();if(s==="off")return note(off)
  if(r==="pw"){let e="";for(;;){if(await modal(`<h2>更改密碼</h2>${warn(e)}${box("p0","目前的密碼","password","current-password")}${box("p1","新密碼","password","new-password","","8 個字以上")}${box("p2","再輸入一次新密碼","password","new-password")}<button class="go" data-m="ok">更改</button><button data-m="0">返回</button>`)!=="ok")return;const V=modal.v;e=badPw(V.p1,V.p2);if(e)continue;try{e=await Net.account.password(V.p0,V.p1);if(!e)return note("密碼已經更改。");e=e==="bad"?"目前的密碼不對。":ERR[e]||off}catch(x){e=off}}}
  if(r==="out"){try{const a=JSON.parse(localStorage.getItem("tgj-hero")||"null"),b=await Net.loadPriv("hero");if(a&&(!b||a.ts>b.ts)&&!await Net.savePriv("hero",a))throw 0;await Net.account.signout()}catch(e){note("最後的進度還沒存上去，所以沒有登出。請確認網路後再試一次。")}}}
 const show=id=>{$("#world").hidden=id!=="world";$("#menu").hidden=id!=="menu"};
-function paint(){$("#menu").innerHTML=`<div class="title"><h1>天冠紀</h1><p>王國、帝朝、神庭。一頂碎成三片的冠冕。</p><button class="go big" data-a="world">進入世界</button><div class="links"><button class="txt" data-a="how">怎麼玩</button><button class="txt" data-a="sound">${muted?"開啟音樂":"關閉音樂"}</button><button class="txt" data-a="account">${Net.signed?"帳號":"登入"}</button><button class="txt" data-a="credits">素材來源</button></div></div>`}
+// ---------- 安裝成 App。Android 和電腦可以直接跳出安裝視窗，iPhone 要自己從分享選單加入
+let insE=null;const standalone=()=>navigator.standalone===true||matchMedia("(display-mode:standalone),(display-mode:fullscreen)").matches,ios=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();insE=e});addEventListener("appinstalled",()=>{insE=null;if(!$("#menu").hidden)paint()});
+const SHARE='<svg viewBox="0 0 24 24" fill="none" stroke="#6ab0ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 10H5v11h14V10h-2"/></svg>',ADD='<svg viewBox="0 0 24 24" fill="none" stroke="#e8dfc8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+async function install(){if(standalone())return modal('<h2>已經安裝好了</h2><p>你現在就是用 App 的方式在玩。</p><button class="go" data-m="0">知道了</button>');
+ if(insE){const e=insE;insE=null;e.prompt();try{const r=await e.userChoice;if(r?.outcome!=="accepted")insE=null}catch(_){}return}
+ const li=a=>`<ol class="ins">${a.map(x=>`<li><span>${x}</span></li>`).join("")}</ol>`,app=/Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(navigator.userAgent);
+ return modal(`<h2>安裝天冠紀</h2><p class="dim">裝好之後，從主畫面點圖示就能玩，沒有網址列，畫面也比較大。</p>${ios()?li([app?"先點右上角或右下角的選單，選擇「用 Safari 開啟」。":"用 Safari 開啟這個網頁。",`點下方的分享按鈕 ${SHARE}。沒看到的話，先點一下網址列旁的「⋯」。`,`往下滑，點 ${ADD}「加入主畫面」。`,"如果有「打開為網頁 App」的開關，請保持開啟，再點右上角的「新增」。"]):li(["點瀏覽器右上角的選單「⋮」。電腦版可以直接點網址列右邊的安裝圖示。","選擇「安裝應用程式」或「加到主畫面」。","確認安裝，之後從主畫面或桌面開啟。"])}<div class="lore"><p class="sm"><b class="gold">以前加過圖示的話</b>　請先刪掉舊的，再照上面的步驟加一次。</p><p class="sm"><b class="gold">第一次打開要重新登入</b>　App 和瀏覽器的資料是分開的，請先確定記得帳號和密碼。</p></div><button class="go" data-m="0">知道了</button>`)}
+// ---------- 新版本：App 沒有重新整理按鈕，所以定時檢查，有新版就提醒；在標題畫面直接更新
+const VER=(document.currentScript?.src.match(/v=(\d+)/)||[])[1]||"";let verT=0;
+async function checkVer(){if(!VER||document.hidden||Date.now()-verT<6e4)return;verT=Date.now();try{const s=await(await fetch("index.html?t="+verT,{cache:"no-store"})).text(),v=(s.match(/world\.js\?v=(\d+)/)||[])[1];if(!v||v===VER)return;let k=0;try{k=sessionStorage.getItem("tgj-upd")===v}catch(_){}
+ if(!$("#menu").hidden&&$("#modal").hidden&&!k){try{sessionStorage.setItem("tgj-upd",v)}catch(_){}return location.reload()}$("#upd").hidden=false}catch(_){}}
+const reload=()=>{if(typeof World!=="undefined"&&World.on)World.leave();setTimeout(()=>location.reload(),350)};
+$("#upd").onclick=reload;document.addEventListener("visibilitychange",checkVer);setInterval(checkVer,3e5);setTimeout(checkVer,8e3);
+if("serviceWorker"in navigator&&VER)addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{}));
+function paint(){$("#menu").innerHTML=`<div class="title"><h1>天冠紀</h1><p>王國、帝朝、神庭。一頂碎成三片的冠冕。</p><button class="go big" data-a="world">進入世界</button>${standalone()?"":'<button class="gold" data-a="install">安裝到手機或電腦</button>'}<div class="links"><button class="txt" data-a="how">怎麼玩</button><button class="txt" data-a="sound">${muted?"開啟音樂":"關閉音樂"}</button><button class="txt" data-a="account">${Net.signed?"帳號":"登入"}</button><button class="txt" data-a="credits">素材來源</button></div></div>`}
 function home(){if(typeof World!=="undefined")World.leave();closeM?.(0);show("menu");paint()}
-const ACT={world:()=>World.start(),how,sound,account,credits};
+const ACT={install,world:()=>World.start(),how,sound,account,credits};
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.m!=null){if(Date.now()<modal.lock)return;const v=b.dataset.m;closeM?.(v===""||isNaN(v)?v:+v)}else if(b.dataset.a)ACT[b.dataset.a]()});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches?.("#modal input")&&$("#modal [data-m=ok]")){e.preventDefault();$("#modal [data-m=ok]").click();return}
  // 視窗裡的鍵盤操作：Esc 返回、數字選項目、方向鍵移動
@@ -43,6 +58,6 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches?.("
  if(txt||e.target.type==="range")return;const d=/^(?:Digit|Numpad)([1-9])$/.exec(e.code);
  if(d){const l=B.filter(b=>b.dataset.m!=null&&b.dataset.m!=="0"),b=l[d[1]-1];if(b){e.preventDefault();b.click()}return}
  const s={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(s&&B.length){e.preventDefault();const i=B.indexOf(document.activeElement),b=B[(i+s+B.length)%B.length];b.focus();b.scrollIntoView({block:"nearest"});$("#modal").classList.add("kb")}});
-window.TGJ={HOW,get muted(){return muted},music,mood,modal,esc,home,show,signIn,bind,note,off};home();
+window.TGJ={HOW,install,reload,standalone,get muted(){return muted},music,mood,modal,esc,home,show,signIn,bind,note,off};home();
 try{const t=sessionStorage.getItem("tgj-note");if(t){sessionStorage.removeItem("tgj-note");note(t)}}catch(e){}
 }
