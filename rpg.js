@@ -36,12 +36,12 @@ const SPECS={
 };
 // 藥劑：工坊等級越高，做出來的效果越好。fx 依「比起始等級高幾級」取值；鍵名是種類加等級，起始等級不加
 const PBASE={
- heal:{n:"回復藥",i:16,lv:1,c:{herb:3},g:11,fx:s=>{const v=[.5,.6,.7,.85,1][s];return{heal:v,d:`回復 ${v*100|0}% 生命`}}},
- mana:{n:"魔力藥",i:117,lv:1,c:{herb:2,crystal:1},g:18,fx:s=>{const v=[.4,.55,.7,.85,1][s];return{mana:v,d:`回復 ${Math.round(v*100)}% 魔力`}}},
+ heal:{n:"回復藥",i:16,lv:1,c:{herb:3},g:11,fx:s=>{const v=[120,260,450,750,1200][s];return{heal:v,d:`回復 ${v} 點生命`}}},
+ mana:{n:"魔力藥",i:117,lv:1,c:{herb:2,crystal:1},g:18,fx:s=>{const v=[60,130,230,380,600][s];return{mana:v,d:`回復 ${v} 點魔力`}}},
  power:{n:"力量藥",i:17,lv:2,c:{herb:4,hide:1},g:26,fx:s=>buffFx("atk",[.3,.36,.43,.5][s],3+s,"攻擊")},
  iron:{n:"鐵膚藥",i:18,lv:3,c:{herb:4,ore:2},g:40,fx:s=>buffFx("def",[.4,.5,.6][s],3+s,"防禦")},
  luck:{n:"幸運藥",i:19,lv:4,c:{herb:6,crystal:2},g:66,fx:s=>({buff:{luck:[1,1.5][s],m:5+2*s},d:`掉落變成 ${2+s*.5} 倍，${5+2*s} 分鐘`})},
- dew:{n:"天露",i:20,lv:5,c:{herb:10,crystal:4,star:1},g:132,fx:()=>({buff:{atk:.3,def:.3,m:5},d:"生命與魔力全滿，攻防 +30%，5 分鐘"})}};
+ dew:{n:"天露",i:20,lv:5,c:{herb:10,crystal:4,star:1},g:132,fx:()=>({buff:{atk:.3,def:.3,m:5},d:"回復 1500 點生命與 800 點魔力，攻防 +30%，5 分鐘"})}};
 const buffFx=(k,v,m,t)=>({buff:{[k]:v,m},d:`${t} +${Math.round(v*100)}%，${m} 分鐘`}),POTIONS={};
 // 職業彈藥：遠距職業的攻擊技能會消耗，一次製作 20 份
 const AMMO={arrow:{n:"破魔箭",i:114,cls:"archer",d:"弓箭手施放攻擊技能時消耗",c:{ore:1,hide:1},g:11},rune:{n:"元素符石",i:115,cls:"mage",d:"魔法師施放攻擊技能時消耗",c:{crystal:1,ore:1},g:11},holy:{n:"聖水",i:116,cls:"priest",d:"牧師施放攻擊技能時消耗",c:{herb:1,crystal:1},g:11}},ABATCH=20;
@@ -96,7 +96,9 @@ function stats(h,nat,now=Date.now()){const B=k=>Object.entries(h.buf).reduce((a,
  return{hp:Math.round((40+12*h.l+G1.sum(h,"hp"))*(1+B("hp")+N("hp")+A("stout"))),atk:Math.round((6+2*h.l+G1.sum(h,"atk"))*(1+(apt(h)?.08:0)+B("atk")+N("atk")+A("sharp")+.08*(E(h.w,"flame")+E(h.a,"flame")))),def:Math.round(Math.max(0,2+h.l+G1.sum(h,"def"))*(1+B("def"))),crit:.05+N("crit")+G1.sum(h,"crit")+A("keen"),mp:Math.round(G1.sum(h,"mp")),spd:1+G1.sum(h,"spd")+A("swift"),drain:Math.min(.4,.04*(E(h.w,"drain")+E(h.a,"drain"))+A("leech")),boss:A("slayer"),cdr:A("haste"),ward:Math.min(.5,.05*(E(h.w,"ward")+E(h.a,"ward"))),luck:B("luck"),gold:1+N("gold")+B("gold")+A("greed"),heal:.5*(1+N("heal")),xp:1+N("xp")+B("xp")+A("wise")}}
 const hit=(a,d,w=0)=>Math.max(1,Math.round(a*(.85+R()*.3)*20/(20+d)*(1-w)));
 function gain(h,x){h.x+=x;let up=0;while(h.l<LMAX&&h.x>=need(h.l)){h.x-=need(h.l);h.l++;up++}if(h.l>=LMAX)h.x=Math.min(h.x,need(LMAX));return up}
-function loot(h,m,S){const r=[],k=1+S.luck,add=(i,n)=>{n=Math.round(n);h.b[i]+=n;r.push([i,n])},g=Math.round(m.g*(.8+R()*.4)*S.gold);h.g+=g;
+// 比怪物高 GAP 級以上：只剩 1 點經驗，也撿不到物品
+const GAP=12;
+function loot(h,m,S,weak){const r=[],k=1+S.luck,add=(i,n)=>{n=Math.round(n);h.b[i]+=n;r.push([i,n])},g=Math.round(m.g*(.8+R()*.4)*S.gold);h.g+=g;if(weak)return{g,r};
  if(m.boss){add(m.drop,3*k);if(R()<.6*k)add("star",1)}else if(R()<.75)add(m.drop,(1+(R()<.3?1:0))*k);return{g,r}}
 // 配方：工坊等級 lv 決定能做到第幾階；fee 為稅率
 const fee=(g,tax)=>Math.ceil(g*tax/100);
@@ -113,6 +115,9 @@ const ware=i=>{if(i.c==="mat")return{i:ITEMS[i.k].i,n:ITEMS[i.k].n+" ×"+i.n,cat
 // 分解能拿回四成主要材料；掉落的階級跟著怪物等級
 const scrap=i=>Object.fromEntries(Object.entries(wareCost(i.k,i.t,i.y).c).filter(([m])=>m!=="star").map(([m,n])=>[m,Math.max(1,Math.floor(n*.4))]));
 const gearDrop=(l,p,min=1,q=QMIN)=>{if(R()>=p)return null;const ks=Object.keys(GEAR),k=ks[R()*ks.length|0],y=R()*GEAR[k].length|0,t=cl(1+Math.floor(l/4.5),min,5);return pick({k,t,y,q:roll(q,QMAX)})};
+// 困難任務的謝禮：依職業準備三件（武器、護具、飾品），品質 112% 以上，武器帶滿能力
+const GIFT={knight:[["w0","w1"],["a0","c0","o0"],["r0","m0","f0"]],archer:[["w3","w2"],["a1","g0","c0"],["r1","f0","r0"]],mage:[["w4"],["a2","c1","o1"],["r2","m1"]],priest:[["w5","w4"],["a2","o1","c1"],["m0","r2","m1"]]};
+function gifts(c,lv){const t=cl(1+Math.floor(lv/10),2,5);return(GIFT[c]||GIFT.knight).map(l=>{const s=l[R()*l.length|0],k=s[0];let p=null;if(k==="w")do p=rollP(t);while(p.length<PHI(t));return pick({k,t,y:+s[1],q:112+(R()*(QMAX-111)|0),p:p?.map(q=>[q[0],Math.max(95,q[1])])})})}
 const worth=i=>{const v=(c,g)=>g+Object.entries(c).reduce((a,[k,n])=>a+ITEMS[k].p*1.8*n,0);if(i.c==="mat")return Math.max(1,Math.round(ITEMS[i.k].p*1.8*i.n));if(i.c==="use"){const p=USE[i.k];return Math.max(1,Math.round(v(p.c,p.g)*1.3*i.n/(AMMO[i.k]?ABATCH:1)))}const w=wareCost(i.k,i.t,i.y);let x=v(w.c,w.g);for(const[,L]of enchs(i))for(let l=1;l<=L;l++){const e=enchCost(l);x+=v(e.c,e.g)}return Math.round(x*1.2*(i.q||100)/100*(1+.08*G1.afx(i).length))};
 function take(h,i){if(i.c==="mat")h.b[i.k]+=i.n;else if(i.c==="use")h.p[i.k]=(h.p[i.k]||0)+i.n;else h.gear.push(pick(i))}
 function drop(h,i,x){if(i.c==="mat"){if(h.b[i.k]<i.n)return false;h.b[i.k]-=i.n}else if(i.c==="use"){if(!(h.p[i.k]>=i.n))return false;h.p[i.k]-=i.n}else{const o=h.gear[x];if(!o||["k","t",...F].some(f=>JSON.stringify(o[f]||0)!==JSON.stringify(i[f]||0)))return false;h.gear.splice(x,1)}return true}
@@ -126,7 +131,7 @@ const mainK=(h,q)=>q.t==="have"?Math.min(q.c,h.b[q.m]):q.t==="nation"?+!!h.nat:M
 function onKill(h,m,z){const q=MAIN[h.q];if(q&&(q.t==="kill"&&q.z===z||q.t==="mob"&&q.m===m.i))h.qc++;h.board.forEach(b=>{if(b.t==="mob"&&b.m===m.i&&b.k<b.c)b.k++})}
 function onCraft(h,s){const q=MAIN[h.q];if(q?.t==="craft"&&q.s===s)h.qc++}
 const clean=(id,d)=>{if(!d||typeof d.n!=="string"||!SPECS[d.spec])return null;return{id,n:d.n.slice(0,10),spec:d.spec,pts:cl(+d.pts||0,0,1e6),cul:cl(d.cul|0,0,2),color:/^#[0-9a-f]{6}$/i.test(d.color)?d.color:"#888888",motto:String(d.motto||"").slice(0,30),king:{id:d.king?.id,n:String(d.king?.n||"").slice(0,12)},m:Array.isArray(d.m)?d.m.slice(0,200):[],tax:cl(+d.tax||0,0,30),gold:cl(+d.gold||0,0,1e8),land:Array.isArray(d.land)?d.land.filter(x=>Number.isInteger(x)&&x>=0&&x<9&&x!==4):[],npcx:cl(d.npcx|0,0,10),qs:+d.qs||0,open:!!d.open,war:d.war?{id:d.war.id,foe:d.war.foe,st:Date.now()+d.war.st*1e3,en:Date.now()+d.war.en*1e3,down:Object.fromEntries(Object.entries(d.war.down||{}).map(([k,v])=>[k,Date.now()-v*1e3]))}:null,last:d.last||null,at:+d.at||0}};
-return{LMAX,rollP,rollQ,keepQ,enchs,slots,enchPlan,enchant,enchText,enchRange,pick,apt,scrap,gearDrop,wareCost,wearLv,ware,worth,take,drop,fresh,need,nlv,stats,hit,gain,loot,fee,gearCost,enchCost,price,can,pay,costText,boardNew,boardText,boardOk,mainK,onKill,onCraft,clean,capOf:n=>buildCap(n)}})();
+return{LMAX,GAP,gifts,rollP,rollQ,keepQ,enchs,slots,enchPlan,enchant,enchText,enchRange,pick,apt,scrap,gearDrop,wareCost,wearLv,ware,worth,take,drop,fresh,need,nlv,stats,hit,gain,loot,fee,gearCost,enchCost,price,can,pay,costText,boardNew,boardText,boardOk,mainK,onKill,onCraft,clean,capOf:n=>buildCap(n)}})();
 // 放置物上限 [物件, 場景, 任務, NPC]，需與資料庫 game.cap 一致
 const buildCap=n=>{const v=Rpg.nlv(n),e=8*(n.land?.length||0),x=n.npcx||0;return n.spec==="quest"?[100+50*v+e,4+v,40+10*v,3*(4+2*v)+6*x]:[8+4*v+e,0,2,4+2*v+2*x]};
 const THEMES={n0:"草原城鎮",n1:"秋色庭園",n2:"雪原聖地",forest:"幽暗森林",mine:"礦山荒地",desert:"沙漠古墟",swamp:"迷霧沼澤"};
