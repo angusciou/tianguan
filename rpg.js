@@ -1,23 +1,38 @@
 // 公共世界的資料與規則。數值、任務、配方都可以直接改這裡
 const ZONEBLOCK={"hub": ["###...####################", "###.....####...##.......##", "##.........#.............#", "##.......................#", "##.......................#", "##..........###...##.....#", "##..........###.........##", "#.......................##", "#....................#...#", "##.....................#.#", "##...............###.#...#", "##.....##........###....##", "#........................#", "##.#.....................#", "..........................", "..........................", "..........................", "#.#......................#", "#...................#...##", "##.......................#", "##......................##", "#................#.......#", "###.......#.#...........##", "#........................#", "##.............#........##", "##.......#..............##", "#.......##...............#", "#......#..............#..#", "#...#..###.#....##...###.#", "############...###########"], "forest": ["##########################", "###...###.###..#####.###.#", "#...##.........#..##..#..#", "#..#......#......#.#.#..##", "#.......................##", "#.#.##..................##", "##............#.......#.##", "#.........#.#.#.......####", "###......#..........#....#", "##...........#...........#", "##..#....#..##.#.#.#..#.##", "#........................#", "#.#........##.#......#..##", "#....................#.###", "###.#.........#.#.........", "#.......#.................", "##........#...............", "#........#............#..#", "#.......#..........#..##.#", "#.........#.....#.......##", "##............#.........##", "###...........#....#.#..##", "##.............#........##", "###...............#..#...#", "##..........#..........###", "##...##.......#..#.......#", "#........#...............#", "##........#.....#.....#.##", "########.####.#####......#", "##########################"], "mine": ["##########################", "#..#.#...#...#..###...#..#", "##.....#.##..........#..##", "##........#.#.........#.##", "##....#.....#.....#.#...##", "##.........#.............#", "#........................#", "##.....#.................#", "###..#...................#", "##.#......#.............##", "#.......#.........#..##..#", "##..#.............##.#..##", "#.....#...........#.....##", "##.#.#.................###", ".....#...............#.#.#", "........#................#", "...................##....#", "#....................#..##", "#.......................##", "###..........##..........#", "#....#.#.............##.##", "##.#.#.#..##............##", "#........................#", "##.#........#...........##", "##.......#..#.........#..#", "#.....#.....#..........###", "#...#..............#.....#", "#.........##.....##...#.##", "#.#.#...#.#.......#####..#", "##########################"], "desert": ["############...###########", "###.#.####......#...######", "#.................#.....##", "##..#.#............#....##", "##......................##", "##..#.........#..........#", "#.......#...............##", "####..................#.##", "##...........#..#....#.###", "###.....................##", "###......#..............##", "##.....#..#.......#.....##", "##.......#..............##", "##.........#.....#.......#", "##...#.....#.............#", "##....##...............#.#", "#.....................#.##", "#...........#...#.......##", "##.#................###..#", "##............#.........##", "##.......#...............#", "##.....#....#...........##", "#..#.............#......##", "##..................#....#", "##.......####...#.......##", "##.......................#", "##.........#...#........##", "###..##.#...............##", "##..###.#..#####.#.#######", "##########################"], "swamp": ["##########################", "###..#.#....######.###..##", "##.........#....#........#", "####.........#........#..#", "#..........#.....#.....#.#", "####.........##.#........#", "##....##.............#..##", "##.......##..#..#...#....#", "##........#.#.#.#......###", "##..........#............#", "#..#.................#...#", "#.....................#..#", "#..#.#.......#.......#.###", "####.....................#", "##.......#...............#", "#......#................##", "###......#......##......##", "##...............#.......#", "#..#................#.#.##", "#..#....#.#.............##", "#.#.#.#...........#..#.###", "#.......#..#.........#...#", "#.#........#........##...#", "##.......#..............##", "#.......................##", "##..................#...##", "##..#.#............#.#..##", "##....#...#.............##", "##..#..#.##.....####.#####", "############...###########"], "n0": ["##########################", "##..##.....########....###", "#.....#.................##", "#........................#", "##............#.........##", "##......#................#", "#...........###..........#", "##..........###..........#", "#.......................##", "##..............#........#", "##.......#..............##", "##.......................#", "##......................##", "#........................#", "#........................#", "##......................##", "##.#....................##", "#..................#....##", "##.................#.....#", "##......#................#", "##......................##", "##.........#.............#", "##.......................#", "##.....#.................#", "#........#.......#.......#", "#........................#", "#................#.......#", "#........................#", "#.###.#.#.#..#.#.#..#.#.##", "##########################"], "n1": ["##########################", "#.####.#.#####...#...#####", "#........#..............##", "##......................##", "##.....................###", "#......#................##", "#...........###.........##", "#.........#.###.........##", "#.......................##", "#.......................##", "#.........#..............#", "#.......................##", "##.......................#", "#........................#", "#.......................##", "##......................##", "##.......................#", "#...#................#..##", "##.......................#", "#.......................##", "#..#....................##", "##......................##", "#........................#", "#........................#", "##......................##", "#.....................#..#", "#........................#", "##.......................#", "###.####.##.#.#.#..####.##", "##########################"], "n2": ["##########################", "#####.#..##.###.######...#", "##......................##", "#.......................##", "##.............#........##", "#.......................##", "#...........###.#.......##", "##.......#..###..........#", "#.......................##", "##......................##", "#.....#...............#..#", "##.....................###", "#.......................##", "##......................##", "#........................#", "#........................#", "#.......................##", "##......................##", "#...................#...##", "##......................##", "#..#....................##", "##......................##", "##......................##", "#........................#", "##................#.....##", "##......................##", "#...#....................#", "#......#......#..........#", "#.##.####.#..#...##.######", "##########################"]};
-const ITEMS={ore:{n:"礦石",i:0,p:3},herb:{n:"藥草",i:1,p:3},hide:{n:"獸皮",i:2,p:4},crystal:{n:"魔晶",i:3,p:6},star:{n:"天冠碎星",i:4,p:25}};
+// 材料分三階：b 是種類、g 是第幾階、c 是代表色。做越高階的東西，需要越高階的材料；三份可以精煉成一份高一階的
+const ITEMS={ore:{n:"礦石",i:0,p:3},herb:{n:"藥草",i:1,p:3},hide:{n:"獸皮",i:2,p:4},crystal:{n:"魔晶",i:3,p:6},star:{n:"天冠碎星",i:4,p:25},
+ ore2:{n:"寒鐵",i:118,p:6,c:"#8fc4ec"},herb2:{n:"月影草",i:119,p:6,c:"#b6a2ff"},hide2:{n:"硬鱗皮",i:120,p:8,c:"#a4c46c"},crystal2:{n:"輝光晶",i:121,p:12,c:"#8cf0b4"},
+ ore3:{n:"秘銀",i:122,p:12,c:"#dcf4ff"},herb3:{n:"龍血草",i:123,p:12,c:"#ff7a68"},hide3:{n:"龍鱗",i:124,p:16,c:"#ffb45a"},crystal3:{n:"靈魂晶",i:125,p:24,c:"#ff9ae4"}};
+const MBASE=["ore","herb","hide","crystal"];for(const k in ITEMS)if(k!=="star")Object.assign(ITEMS[k],{b:k.replace(/\d/,""),g:+k.slice(-1)||1});
+// 第 t 階的東西要用第幾階的材料：[主要材料, 其他材料]，每一階的組合都不同
+const MGR=[0,[1,1],[1,2],[2,2],[2,3],[3,3]],mgr=(k,g)=>k==="star"||g<2?k:k+g,NOMAT=()=>Object.fromEntries(Object.keys(ITEMS).map(k=>[k,0]));
+// 各地採得到的材料，和當地寶箱的材料階級
+const NODES={hub:["herb"],forest:["herb","herb","hide"],mine:["ore"],desert:["crystal2","ore2"],swamp:["herb2","hide2"],cave:["crystal3","ore3"],cave2:["crystal3","ore3"],cave3:["crystal3","herb3"],hell:["herb3","crystal3"],moon:["herb2","crystal"],pk:["ore2","herb2","crystal2"]},ZGR={desert:2,swamp:2,pk:2,cave:3,cave2:3,cave3:3,cave4:3,hell:3};
 const ZONES={
  hub:{n:"天冠墟廣場",lv:"公共城鎮"},
- forest:{n:"銀溪林",lv:"等級 1–3・首領 8 級",mobs:[0,1,2,3],node:"herb"},
- mine:{n:"龍脊礦山",lv:"等級 4–6・首領 16 級",mobs:[4,5,6,7],node:"ore"},
- desert:{n:"赤砂古墟",lv:"等級 7–10・首領 25 級",mobs:[8,9,10,11],node:"crystal"},
- swamp:{n:"霧沼",lv:"等級 11–15・首領 35 級",mobs:[12,13,14,15],node:"herb"},
- cave:{n:"龍洞",lv:"等級 15–20・龍神派洛克 55 級",mobs:[16,17,18],node:"crystal"},
- hell:{n:"灰燼地獄",lv:"等級 22–27・首領巴爾巴斯 40 級",mobs:[20,21,22],node:"crystal"},
+ forest:{n:"銀溪林",lv:"等級 1–3・首領 8 級在東北外圍",mobs:[0,1,2,3],node:"herb"},
+ mine:{n:"龍脊礦山",lv:"等級 4–6・首領 16 級在西南外圍",mobs:[4,5,6,7],node:"ore"},
+ desert:{n:"赤砂古墟",lv:"等級 7–10・首領 25 級在東南外圍",mobs:[8,9,10,11],node:"crystal"},
+ swamp:{n:"霧沼",lv:"等級 11–15・首領 35 級在西北外圍",mobs:[12,13,14,15],node:"herb"},
+ cave:{n:"龍洞",lv:"等級 15–20・底下是龍窟迷宮",mobs:[16,17,18],node:"crystal"},
+ // 龍窟：從龍洞的舊寶座往下走。base 是怪物的最低等級
+ cave2:{n:"龍窟二層",lv:"迷宮・等級 22 以上",mobs:[16,17,18],deep:1,base:22},
+ cave3:{n:"龍窟三層",lv:"迷宮・等級 32 以上",mobs:[17,18,21],deep:1,base:32},
+ cave4:{n:"龍神寢宮",lv:"龍窟最下層・龍神派洛克 55 級",mobs:[],deep:1,base:55},
+ hell:{n:"灰燼地獄",lv:"等級 22–27・首領巴爾巴斯 40 級在東北外圍",mobs:[20,21,22],node:"crystal"},
  moon:{n:"月神谷",lv:"永夜的山谷",mobs:[],node:"herb"},
  pk:{n:"斷劍島",lv:"玩家對戰區・10 級以上",mobs:[],node:"crystal"},
  acad:{n:"白塔醫科學院",lv:"鏡中的臺北"},
  home:{n:"我的小屋",lv:"私人住所"}
 };
+// 首領的地盤：離傳送陣最遠的外圍。[區域, 怪物編號]
+const BOSSAT={"w:forest,2,-1":3,"w:mine,-2,1":7,"w:desert,2,1":11,"w:swamp,-2,-1":15,"w:hell,2,-2":23,cave4:19};
+for(const k in NODES)if(ZONES[k])ZONES[k].node=NODES[k];
 // 打怪的經驗與金幣倍率，整體節奏由這兩個數字調整
 const XPK=.6,GDK=.5;
 // 每區最後一隻是首領
-const MOBS=[["灰狼",1,"hide"],["野豬",2,"hide"],["毒蜂",3,"herb"],["林中巨熊",8,"hide",1],["哥布林",4,"ore"],["紅背蛛",5,"hide"],["洞窟蝠",6,"ore"],["守墟鐵魔像",16,"ore",1],["沙蠍",7,"hide"],["枯骨戰士",8,"crystal"],["流焰",10,"crystal"],["獅蠍王",25,"crystal",1],["沼蛙",11,"herb"],["泥沼屍",13,"hide"],["魔蝰",15,"crystal"],["五首沼龍",35,"crystal",1],["幼龍",15,"hide"],["熔岩獸",16,"ore"],["龍裔戰士",18,"crystal"],["龍神派洛克",22,"star",1],["地獄小鬼",22,"hide"],["獄火犬",24,"hide"],["鎖鏈亡魂",27,"crystal"],["守門者巴爾巴斯",40,"star",1],["月谷乳牛",1,"hide"]]
+const MOBS=[["灰狼",1,"hide"],["野豬",2,"hide"],["毒蜂",3,"herb"],["林中巨熊",8,"hide2",1],["哥布林",4,"ore"],["紅背蛛",5,"hide"],["洞窟蝠",6,"crystal"],["守墟鐵魔像",16,"ore2",1],["沙蠍",7,"hide2"],["枯骨戰士",8,"ore2"],["流焰",10,"crystal2"],["獅蠍王",25,"hide3",1],["沼蛙",11,"herb2"],["泥沼屍",13,"hide2"],["魔蝰",15,"crystal2"],["五首沼龍",35,"crystal3",1],["幼龍",15,"hide3"],["熔岩獸",16,"ore3"],["龍裔戰士",18,"crystal3"],["龍神派洛克",22,"star",1],["地獄小鬼",22,"herb3"],["獄火犬",24,"hide3"],["鎖鏈亡魂",27,"crystal3"],["守門者巴爾巴斯",40,"star",1],["月谷乳牛",1,"hide"]]
  .map(([n,l,drop,boss],i)=>({n,l,drop,boss:!!boss,i,hp:Math.round((18+10*l)*(boss?3.2:1)),atk:Math.round((4+2.3*l)*(boss?1.4:1)),xp:Math.round((8+5*l)*(boss?4:1)*XPK),g:Math.max(1,Math.round((2+2*l)*(boss?4:1)*GDK))}));
 // 龍洞之主：血量由在場玩家共同削減。team 是破除結界需要的人數，share 是每人最多能計入的傷害比例
 Object.assign(MOBS[19],{raid:1,reach:3.4,l:55,hp:48000,atk:420,fire:700,xp:6000,g:3000,team:2,share:.75});
@@ -36,7 +51,7 @@ const SPECS={
 };
 // 藥劑：工坊等級越高，做出來的效果越好。fx 依「比起始等級高幾級」取值；鍵名是種類加等級，起始等級不加
 const PBASE={
- heal:{n:"回復藥",i:16,lv:1,c:{herb:3},g:11,fx:s=>{const v=[120,260,450,750,1200][s];return{heal:v,d:`回復 ${v} 點生命`}}},
+ heal:{n:"回復藥",i:16,lv:1,c:{herb:3},c2:{hide:1},g:11,fx:s=>{const v=[120,260,450,750,1200][s];return{heal:v,d:`回復 ${v} 點生命`}}},
  mana:{n:"魔力藥",i:117,lv:1,c:{herb:2,crystal:1},g:18,fx:s=>{const v=[60,130,230,380,600][s];return{mana:v,d:`回復 ${v} 點魔力`}}},
  power:{n:"力量藥",i:17,lv:2,c:{herb:4,hide:1},g:26,fx:s=>buffFx("atk",[.3,.36,.43,.5][s],3+s,"攻擊")},
  iron:{n:"鐵膚藥",i:18,lv:3,c:{herb:4,ore:2},g:40,fx:s=>buffFx("def",[.4,.5,.6][s],3+s,"防禦")},
@@ -45,11 +60,11 @@ const PBASE={
 const buffFx=(k,v,m,t)=>({buff:{[k]:v,m},d:`${t} +${Math.round(v*100)}%，${m} 分鐘`}),POTIONS={};
 // 職業彈藥：遠距職業的攻擊技能會消耗，一次製作 20 份
 const AMMO={arrow:{n:"破魔箭",i:114,cls:"archer",d:"弓箭手施放攻擊技能時消耗",c:{ore:1,hide:1},g:11},rune:{n:"元素符石",i:115,cls:"mage",d:"魔法師施放攻擊技能時消耗",c:{crystal:1,ore:1},g:11},holy:{n:"聖水",i:116,cls:"priest",d:"牧師施放攻擊技能時消耗",c:{herb:1,crystal:1},g:11}},ABATCH=20;
-const DISHES={bread:{n:"旅人麵包",i:21,lv:1,d:"生命上限 +20%，十分鐘",c:{herb:2,hide:1},g:13},roast:{n:"炭烤獸排",i:22,lv:3,d:"生命上限 +30%、攻擊 +10%，十分鐘",c:{hide:5,herb:2},g:35},feast:{n:"豐收盛宴",i:23,lv:5,d:"生命上限 +40%、攻防 +15%，十五分鐘",c:{hide:8,herb:6,star:1},g:99}};
+const DISHES={bread:{n:"旅人麵包",i:21,lv:1,d:"生命上限 +20%，十分鐘",c:{herb:2,hide:1},g:13},roast:{n:"炭烤獸排",i:22,lv:3,d:"生命上限 +30%、攻擊 +10%，十分鐘",c:{hide2:5,herb2:2},g:35},feast:{n:"豐收盛宴",i:23,lv:5,d:"生命上限 +40%、攻防 +15%，十五分鐘",c:{hide3:8,herb3:6,star:1},g:99}};
 const BUFF={bread:{hp:.2,m:10},roast:{hp:.3,atk:.1,m:10},feast:{hp:.4,atk:.15,def:.15,m:15}};
 // 公會祝福：駐地等級越高越強，每天一次，持續 60 分鐘
 for(let i=1;i<6;i++)BUFF["guild"+i]={xp:.05*i,gold:.05*i,m:60};
-for(const k in PBASE){const b=PBASE[k];for(let l=b.lv;l<6;l++){const z=l-b.lv,f=b.fx(z),key=k+(z?l:"");POTIONS[key]={n:b.n+(z?`・${l}級`:""),base:k,lv:l,i:b.i,c:Object.fromEntries(Object.entries(b.c).map(([m,n])=>[m,Math.ceil(n*(1+.5*z))])),g:Math.round(b.g*(1+z)),...f};if(f.buff)BUFF[key]=f.buff}}
+for(const k in PBASE){const b=PBASE[k];for(let l=b.lv;l<6;l++){const z=l-b.lv,f=b.fx(z),key=k+(z?l:"");POTIONS[key]={n:b.n+(z?`・${l}級`:""),base:k,lv:l,i:b.i,c:Object.fromEntries(Object.entries({...b.c,...(z?b.c2:{})}).map(([m,n],i)=>[mgr(m,MGR[l][+!!i]),Math.ceil(n*(1+.5*z))])),g:Math.round(b.g*(1+z)),...f};if(f.buff)BUFF[key]=f.buff}}
 const USE={...POTIONS,...DISHES,...AMMO};
 const NPCN=[
  {id:"npc0",npc:1,n:"奧德蘭王國",spec:"forge",pts:150,cul:0,color:"#3f73c8",motto:"法出於劍，劍繫於誓。",king:{n:"艾蓮諾女王"},m:[],tax:10,gold:0},
@@ -69,7 +84,7 @@ const MAIN=[
  {n:"龍洞的主人",d:"伊瑟沉默了很久：「天冠碎裂那一夜，龍神派洛克就醒著。最後一片碎星，在祂的寶藏底下。別一個人去。」",t:"mob",m:19,c:1,g:500,xp:800}];
 const Rpg=(()=>{
 const R=Math.random,cl=(x,a,b)=>Math.max(a,Math.min(b,x));
-const fresh=(n,s)=>({v:1,n,s,l:1,x:0,hp:52,g:30,z:"hub",px:13,py:18,b:{ore:0,herb:0,hide:0,crystal:0,star:0},w:{t:0},a:{t:0},p:{heal:2},buf:{},q:0,qc:0,board:[],nat:null,ts:Date.now()});
+const fresh=(n,s)=>({v:1,n,s,l:1,x:0,hp:52,g:30,z:"hub",px:13,py:18,b:NOMAT(),w:{t:0},a:{t:0},p:{heal:2},buf:{},q:0,qc:0,board:[],nat:null,ts:Date.now()});
 // 等級上限 100；20 級以後每級需要的經驗加速成長，50 級以後放緩，讓後段仍然升得動
 const LMAX=100,need=l=>Math.round(26*l**1.45*(1+Math.max(0,Math.min(l,50)-20)*.06+Math.max(0,l-50)*.02)*(1+1.2*Math.min(1,(l-1)/9)));
 // 隨機品質：兩次平均，極端值較少；min 是保底
@@ -103,16 +118,18 @@ const EARLY=new Set(["e21de526"]);
 function trim(h,k=.5){let x=h.x;for(let i=1;i<h.l;i++)x+=need(i);x=Math.floor(x*k);const was=h.l;h.l=1;while(h.l<LMAX&&x>=need(h.l)){x-=need(h.l);h.l++}h.x=x;h.g=Math.floor(h.g*k);for(const i in h.b)h.b[i]=Math.floor(h.b[i]*k);
  for(const o of[h.w,h.a,...Object.values(h.eq||{}),...(h.gear||[]),...(h.box?.g||[])]){if(o?.t>3)o.t--;if(o?.e){o.el=Math.max(1,o.el-2);if(o.x)o.x=o.x.map(([e,l,v])=>[e,Math.max(1,l-2),v])}}
  h.adj=1;h.adw=[was,h.l];h.hp=Math.min(h.hp,stats(h).hp);return h}
-function loot(h,m,S,weak){const r=[],k=1+S.luck,add=(i,n)=>{n=Math.round(n);h.b[i]+=n;r.push([i,n])},g=Math.round(m.g*(.8+R()*.4)*S.gold);h.g+=g;if(weak)return{g,r};
+function loot(h,m,S,weak){const r=[],k=1+S.luck,add=(i,n)=>{n=Math.round(n);h.b[i]=(h.b[i]||0)+n;r.push([i,n])},g=Math.round(m.g*(.8+R()*.4)*S.gold);h.g+=g;if(weak)return{g,r};
  if(m.boss){add(m.drop,3*k);if(R()<.6*k)add("star",1)}else if(R()<.75)add(m.drop,(1+(R()<.3?1:0))*k);return{g,r}}
 // 配方：工坊等級 lv 決定能做到第幾階；fee 為稅率
 const fee=(g,tax)=>Math.ceil(g*tax/100);
 const MATS={w:["ore hide","ore hide","ore hide","hide ore","crystal ore","ore hide"],a:["hide ore","hide herb","hide crystal"],c:["ore hide","crystal hide"],o:["ore hide","crystal hide"],g:["hide ore"],f:["hide ore"],r:["ore crystal","ore crystal","crystal ore"],m:["crystal ore","crystal ore"]};
-const gearCost=(k,t,y=0)=>{const[a,b]=MATS[k][y].split(" "),big=k==="w"||k==="a",star=t-(big?3:4);return{c:{[a]:(big?3:2)*t,[b]:t,...(star>0?{star}:{})},g:(big?32:22)*t*t}};
+const gearCost=(k,t,y=0)=>{const[a,b]=MATS[k][y].split(" "),big=k==="w"||k==="a",star=t-(big?3:4);return{c:{[mgr(a,MGR[t][0])]:(big?3:2)*t,[mgr(b,MGR[t][1])]:t,...(star>0?{star}:{})},g:(big?32:22)*t*t}};
 // 成品可以交易，所以要付從頭打造的全部材料；own 是替自己升級一階
 const wareCost=(k,t,y)=>{const c={};let g=0;for(let i=1;i<=t;i++){const x=gearCost(k,i,y);g+=x.g;for(const m in x.c)c[m]=(c[m]||0)+x.c[m]}return{c,g}};
 const wearLv=t=>2*t-1;
-const enchCost=l=>({c:l<4?{crystal:2*l}:{crystal:2*l,star:l-3},g:50*l});
+const enchCost=l=>({c:{[mgr("crystal",MGR[l][0])]:2*l,...(l<4?{}:{star:l-3})},g:50*l});
+// 精煉：三份低階換一份高一階
+const REF=3,refine=(h,k,n=1)=>{const I=ITEMS[k],to=I.b+(I.g+1);if(!I.g||I.g>2||h.b[k]<REF*n)return null;h.b[k]-=REF*n;h.b[to]=(h.b[to]||0)+n;return to};
 const price=(i,lv)=>Math.ceil(ITEMS[i].p*(4.5-.35*lv));
 const can=(h,c,g)=>h.g>=g&&Object.entries(c).every(([k,n])=>h.b[k]>=n);
 function pay(h,c,g){if(!can(h,c,g))return false;h.g-=g;for(const k in c)h.b[k]-=c[k];return true}
@@ -124,19 +141,19 @@ const gearDrop=(l,p,min=1,q=QMIN)=>{if(R()>=p)return null;const ks=Object.keys(G
 const GIFT={knight:[["w0","w1"],["a0","c0","o0"],["r0","m0","f0"]],archer:[["w3","w2"],["a1","g0","c0"],["r1","f0","r0"]],mage:[["w4"],["a2","c1","o1"],["r2","m1"]],priest:[["w5","w4"],["a2","o1","c1"],["m0","r2","m1"]]};
 function gifts(c,lv){const t=cl(1+Math.floor(lv/10),2,5);return(GIFT[c]||GIFT.knight).map(l=>{const s=l[R()*l.length|0],k=s[0];let p=null;if(k==="w")do p=rollP(t);while(p.length<PHI(t));return pick({k,t,y:+s[1],q:112+(R()*(QMAX-111)|0),p:p?.map(q=>[q[0],Math.max(95,q[1])])})})}
 const worth=i=>{const v=(c,g)=>g+Object.entries(c).reduce((a,[k,n])=>a+ITEMS[k].p*1.8*n,0);if(i.c==="mat")return Math.max(1,Math.round(ITEMS[i.k].p*1.8*i.n));if(i.c==="use"){const p=USE[i.k];return Math.max(1,Math.round(v(p.c,p.g)*1.3*i.n/(AMMO[i.k]?ABATCH:1)))}const w=wareCost(i.k,i.t,i.y);let x=v(w.c,w.g);for(const[,L]of enchs(i))for(let l=1;l<=L;l++){const e=enchCost(l);x+=v(e.c,e.g)}return Math.round(x*1.2*(i.q||100)/100*(1+.08*G1.afx(i).length))};
-function take(h,i){if(i.c==="mat")h.b[i.k]+=i.n;else if(i.c==="use")h.p[i.k]=(h.p[i.k]||0)+i.n;else h.gear.push(pick(i))}
-function drop(h,i,x){if(i.c==="mat"){if(h.b[i.k]<i.n)return false;h.b[i.k]-=i.n}else if(i.c==="use"){if(!(h.p[i.k]>=i.n))return false;h.p[i.k]-=i.n}else{const o=h.gear[x];if(!o||["k","t",...F].some(f=>JSON.stringify(o[f]||0)!==JSON.stringify(i[f]||0)))return false;h.gear.splice(x,1)}return true}
+function take(h,i){if(i.c==="mat")h.b[i.k]=(h.b[i.k]||0)+i.n;else if(i.c==="use")h.p[i.k]=(h.p[i.k]||0)+i.n;else h.gear.push(pick(i))}
+function drop(h,i,x){if(i.c==="mat"){if(!(h.b[i.k]>=i.n))return false;h.b[i.k]-=i.n}else if(i.c==="use"){if(!(h.p[i.k]>=i.n))return false;h.p[i.k]-=i.n}else{const o=h.gear[x];if(!o||["k","t",...F].some(f=>JSON.stringify(o[f]||0)!==JSON.stringify(i[f]||0)))return false;h.gear.splice(x,1)}return true}
 const costText=(c,g)=>[...Object.entries(c).map(([k,n])=>ITEMS[k].n+" "+n),g+" 金"].join("、");
 function boardNew(h){const hi=1+Math.max(0,h.l-15)*.12,zs=["forest","mine","desert","swamp"].filter((z,i)=>h.l>=[1,4,7,11][i]),z=zs[R()*zs.length|0],Z=ZONES[z],tier=["forest","mine","desert","swamp"].indexOf(z)+1;
  if(R()<.55){const m=MOBS[Z.mobs[R()*3|0]],c=4+(R()*3|0);return{t:"mob",m:m.i,c,k:0,g:Math.round((m.g*c*.9+10)*hi),xp:Math.round(m.xp*c*.6*hi),z}}
- const it=["herb","ore","crystal","hide"][Math.min(3,R()*(h.l<7?2:4)|0)],c=4+(R()*4|0);return{t:"give",m:it,c,k:0,g:Math.round(ITEMS[it].p*c*2.2),xp:Math.round((12*tier+c*3)*hi),z:null}}
+ const gd=h.l<9?1:h.l<18?1+(R()*2|0):1+(R()*3|0),it=mgr(["herb","ore","crystal","hide"][Math.min(3,R()*(h.l<7?2:4)|0)],gd),c=4+(R()*4|0);return{t:"give",m:it,c,k:0,g:Math.round(ITEMS[it].p*c*2.2),xp:Math.round((12*tier+c*3)*hi),z:null}}
 const boardText=q=>q.t==="mob"?`討伐${MOBS[q.m].n} ${q.c} 隻（${ZONES[q.z].n}）`:`交付${ITEMS[q.m].n} ${q.c} 份`;
 const boardOk=(h,q)=>q.t==="mob"?q.k>=q.c:h.b[q.m]>=q.c;
 const mainK=(h,q)=>q.t==="have"?Math.min(q.c,h.b[q.m]):q.t==="nation"?+!!h.nat:Math.min(q.c,h.qc);
 function onKill(h,m,z){const q=MAIN[h.q];if(q&&(q.t==="kill"&&q.z===z||q.t==="mob"&&q.m===m.i))h.qc++;h.board.forEach(b=>{if(b.t==="mob"&&b.m===m.i&&b.k<b.c)b.k++})}
 function onCraft(h,s){const q=MAIN[h.q];if(q?.t==="craft"&&q.s===s)h.qc++}
 const clean=(id,d)=>{if(!d||typeof d.n!=="string"||!SPECS[d.spec])return null;return{id,n:d.n.slice(0,10),spec:d.spec,pts:cl(+d.pts||0,0,1e6),cul:cl(d.cul|0,0,2),color:/^#[0-9a-f]{6}$/i.test(d.color)?d.color:"#888888",motto:String(d.motto||"").slice(0,30),king:{id:d.king?.id,n:String(d.king?.n||"").slice(0,12)},m:Array.isArray(d.m)?d.m.slice(0,200):[],tax:cl(+d.tax||0,0,30),gold:cl(+d.gold||0,0,1e8),land:Array.isArray(d.land)?d.land.filter(x=>Number.isInteger(x)&&x>=0&&x<9&&x!==4):[],npcx:cl(d.npcx|0,0,10),qs:+d.qs||0,open:!!d.open,war:d.war?{id:d.war.id,foe:d.war.foe,st:Date.now()+d.war.st*1e3,en:Date.now()+d.war.en*1e3,down:Object.fromEntries(Object.entries(d.war.down||{}).map(([k,v])=>[k,Date.now()-v*1e3]))}:null,last:d.last||null,at:+d.at||0}};
-return{LMAX,GAP,EARLY,trim,gifts,rollP,rollQ,keepQ,enchs,slots,enchPlan,enchant,enchText,enchRange,pick,apt,scrap,gearDrop,wareCost,wearLv,ware,worth,take,drop,fresh,need,nlv,stats,hit,gain,loot,fee,gearCost,enchCost,price,can,pay,costText,boardNew,boardText,boardOk,mainK,onKill,onCraft,clean,capOf:n=>buildCap(n)}})();
+return{LMAX,GAP,REF,refine,EARLY,trim,gifts,rollP,rollQ,keepQ,enchs,slots,enchPlan,enchant,enchText,enchRange,pick,apt,scrap,gearDrop,wareCost,wearLv,ware,worth,take,drop,fresh,need,nlv,stats,hit,gain,loot,fee,gearCost,enchCost,price,can,pay,costText,boardNew,boardText,boardOk,mainK,onKill,onCraft,clean,capOf:n=>buildCap(n)}})();
 // 放置物上限 [物件, 場景, 任務, NPC]，需與資料庫 game.cap 一致
 const buildCap=n=>{const v=Rpg.nlv(n),e=8*(n.land?.length||0),x=n.npcx||0;return n.spec==="quest"?[100+50*v+e,4+v,40+10*v,3*(4+2*v)+6*x]:[8+4*v+e,0,2,4+2*v+2*x]};
 const THEMES={n0:"草原城鎮",n1:"秋色庭園",n2:"雪原聖地",forest:"幽暗森林",mine:"礦山荒地",desert:"沙漠古墟",swamp:"迷霧沼澤",r_wood:"室內・木地板房間",r_log:"室內・原木小屋",r_stone:"室內・石造大廳",r_chapel:"室內・白石殿堂",r_cave:"室內・洞窟"};

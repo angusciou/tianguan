@@ -1,0 +1,17 @@
+// 龍窟迷宮：岩壁一格一塊、往下和往上的石階
+import * as T from 'three';import {M,G,add,seed,R} from './models.js';
+const rr=(a,b)=>a+R()*(b-a),glow=(c,i=1.6)=>new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:i}),box=(w,h,d)=>new T.BoxGeometry(w,h,d),cyl=(a,b,h,s=10)=>new T.CylinderGeometry(a,b,h,s);
+// 稜角分明的岩塊：方塊的頂點隨機推動，底部切齊
+function slab(w,h,d,j=.12){const g=new T.BoxGeometry(w,h,d,3,3,3),p=g.attributes.position,mv=new Map();for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>v.toFixed(3)).join();let v=mv.get(k);if(!v){const y=p.getY(i)/h+.5,s=1-.2*y*y;v=[p.getX(i)*s+rr(-j,j)*w*.6,p.getY(i)+(y<.05?0:rr(-j,j)*h*.8),p.getZ(i)*s+rr(-j,j)*d*.6];mv.set(k,v)}p.setXYZ(i,...v)}const q=g.toNonIndexed();q.computeVertexNormals();return q}
+function rock(s,c,c2,h){seed(s);const g=G(),m=M('rock',c,1.6),n=M('rock',c2,1.8);m.flatShading=n.flatShading=true;add(g,slab(1.04,h,1.04),m,0,h/2,0);for(let i=0;i<3;i++){const a=rr(.28,.5),b=rr(.3,.6);add(g,slab(a,b,a),n,rr(-.3,.3),h-.08+b/2-.12,rr(-.3,.3),0,R()*3)}for(let i=0;i<4;i++){const a=rr(.12,.24);add(g,new T.DodecahedronGeometry(a,0),n,rr(-.5,.5),a*.6,(R()<.5?.52:-.5)+rr(-.05,.05),R()*3,R()*3)}return g}
+const cry=(g,x,y,z,c,s=1)=>{for(let i=0;i<4;i++){const h=rr(.2,.46)*s;add(g,cyl(.012,.055*s,h,5),glow(c,1.5),x+rr(-.12,.12)*s,y+h*.42,z+rr(-.12,.12)*s,rr(-.4,.4),0,rr(-.4,.4))}};
+const crack=(g,h,c)=>{for(const q of[0,1]){let u=rr(-.3,.3),y=.05;for(let i=0;i<5;i++){const v=u+rr(-.16,.16),y2=y+h/5.6;const L=Math.hypot(v-u,y2-y),a=Math.atan2(v-u,y2-y);const b=add(g,box(rr(.03,.07),L*1.15,.05),glow(c,2.2),q?.53:(u+v)/2,(y+y2)/2,q?(u+v)/2:.53,q?a:0,0,q?0:-a);u=v;y=y2}}};
+const P={
+ rk0(){return rock(3,'#59606e','#6b7484',.86)},rk1(){return rock(11,'#535a69','#646d7e',1.04)},rk2(){const g=rock(23,'#5a6270','#707a8a',.78);cry(g,.12,.7,.1,'#7fd8ff',1.1);cry(g,.42,.1,.46,'#b18cff',.8);return g},rk3(){const g=rock(37,'#565d6c','#687182',.94);cry(g,.5,.05,.2,'#7fd8ff',.7);return g},
+ lv0(){return rock(5,'#41363a','#52444a',.86)},lv1(){return rock(17,'#3c3236','#4c4045',1.04)},lv2(){const g=rock(29,'#40353a','#504248',.9);crack(g,.86,'#ff6a1e');return g},lv3(){const g=rock(41,'#3a3035','#4b3e44',.8);crack(g,.72,'#ff8a2a');return g},
+ // 往下：地上挖開的方坑，石階沉進黑暗裡
+ stdn(){seed(9);const g=G(),m=M('stone','#8a8480',1),d=new T.MeshStandardMaterial({color:'#07060b'});add(g,box(1.7,.02,1.7),d,0,.012,0);for(const s of[-1,1]){add(g,box(2.1,.16,.2),m,0,.08,s*.95);add(g,box(.2,.16,2.1),m,s*.95,.08,0)}for(let i=0;i<5;i++){const c=['#8a8480','#6c6764','#4e4a4a','#322f32','#1c1a1f'][i];add(g,box(1.66,.02,.3),new T.MeshStandardMaterial({color:c,roughness:1}),0,.03+.004*(5-i),.68-i*.3);add(g,box(1.66,.022,.05),new T.MeshStandardMaterial({color:'#141216'}),0,.034+.004*(5-i),.53-i*.3)}for(const[x,z]of[[-.95,-.95],[.95,-.95],[-.95,.95]]){add(g,cyl(.13,.17,.7,8),m,x,.35,z);add(g,new T.SphereGeometry(.11,12,8),glow('#ffb04a',1.8),x,.78,z)}return g},
+ // 往上：貼著岩壁的石階，頂端有光
+ stup(){seed(14);const g=G(),m=M('stone','#9a948e',1),k=M('rock','#5a606c',1.6);k.flatShading=true;for(let i=0;i<7;i++)add(g,box(1.1,.22*(i+1),.26),m,0,.11*(i+1),.72-i*.25);for(const s of[-1,1])for(let i=0;i<4;i++){const h=.6+i*.42;add(g,slab(.42,h,.5),k,s*.74,h/2,.6-i*.42)}add(g,box(1.1,1.5,.06),glow('#ffe7b0',1.25),0,2.25,-.98);add(g,slab(1.9,.4,.5),k,0,3.1,-.9);for(const s of[-1,1])add(g,slab(.42,2.9,.5),k,s*.74,1.45,-.95);return g}
+};
+export const PROPS=P,LOOKS=()=>[],NPCS=()=>[],MOBS=()=>[];

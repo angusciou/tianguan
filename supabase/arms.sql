@@ -34,7 +34,7 @@ create function game.good_look(i jsonb) returns boolean language sql immutable s
 revoke all on function game.good_p(jsonb), game.good_look(jsonb) from public, anon, authenticated;
 create or replace function game.good(i jsonb) returns boolean language sql immutable set search_path='' as $$
   select coalesce(case i->>'c'
-    when 'mat' then i->>'k' in('ore','herb','hide','crystal','star') and i->>'n'~'^[1-9][0-9]?$' and i - array['c','k','n']='{}'
+    when 'mat' then i->>'k'~'^((ore|herb|hide|crystal)[23]?|star)$' and i->>'n'~'^[1-9][0-9]?$' and i - array['c','k','n']='{}'
     when 'use' then i->>'k'~'^((heal|mana)[2-5]?|power[3-5]?|iron[45]?|luck5?|dew|bread|roast|feast|arrow|rune|holy)$' and i->>'n'~'^[1-9][0-9]?$' and i - array['c','k','n']='{}'
     when 'gear' then i->>'k' in('w','a','c','o','g','f','r','m') and i->>'t'~'^[1-5]$'
       and (not i?'y' or i->>'y'~'^[1-5]$' and (i->>'y')::int<=case i->>'k' when 'w' then 5 when 'a' then 2 when 'r' then 2 when 'c' then 1 when 'o' then 1 when 'm' then 1 else 0 end)
