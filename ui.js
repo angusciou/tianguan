@@ -52,7 +52,10 @@ if("serviceWorker"in navigator&&VER)addEventListener("load",()=>navigator.servic
 function paint(){$("#menu").innerHTML=`<div class="title"><h1>天冠紀</h1><p>王國、帝朝、神庭。一頂碎成三片的冠冕。</p><button class="go big" data-a="world">進入世界</button>${standalone()?"":'<button class="gold" data-a="install">安裝到手機或電腦</button>'}<div class="links"><button class="txt" data-a="how">怎麼玩</button><button class="txt" data-a="sound">${muted?"開啟音樂":"關閉音樂"}</button><button class="txt" data-a="account">${Net.signed?"帳號":"登入"}</button><button class="txt" data-a="credits">素材來源</button></div></div>`}
 function home(){if(typeof World!=="undefined")World.leave();closeM?.(0);show("menu");paint()}
 const ACT={install,world:()=>World.start(),how,sound,account,credits};
-document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.m!=null){if(Date.now()<modal.lock)return;const v=b.dataset.m;closeM?.(v===""||isNaN(v)?v:+v)}else if(b.dataset.a)ACT[b.dataset.a]()});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.m!=null){if(Date.now()<modal.lock)return;
+ // 帶 data-sure 的按鈕要按兩次才算
+ if(b.dataset.sure){const t=b.textContent;b.textContent=b.dataset.sure;delete b.dataset.sure;b.classList.add("sure");modal.lock=Date.now()+300;setTimeout(()=>{if(b.isConnected){b.dataset.sure=b.textContent;b.textContent=t;b.classList.remove("sure")}},3000);return}
+ const v=b.dataset.m;closeM?.(v===""||isNaN(v)?v:+v)}else if(b.dataset.a)ACT[b.dataset.a]()});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches?.("#modal input")&&$("#modal [data-m=ok]")){e.preventDefault();$("#modal [data-m=ok]").click();return}
  // 視窗裡的鍵盤操作：Esc 返回、數字選項目、方向鍵移動
  if($("#modal").hidden||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.keyCode===229)return;const txt=/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&!/^(range|color|file)$/.test(e.target.type),B=[...document.querySelectorAll("#modal button:not(:disabled)")].filter(b=>b.offsetParent);
