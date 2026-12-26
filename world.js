@@ -152,7 +152,7 @@ function populate(){const R=new Map(AR.map(a=>[a.z,a]));mobs=mobs.filter(m=>R.ha
 const arOf=ck=>AR.find(a=>a.z===ck);
 function setPlace(z){if(C.nid)CC.set(C.nid,C);h.z=z;[CX,CY]=posOf(z);const n=here();if(C.nid!==n?.id)C=n?CC.get(n.id)||blank(n):blank(null);BM=null;sig=""}
 function arriveZone(){if(here()){spawnObs();if(!here().npc)content()}questEnter();save();hud();shout();const n=here(),sc=n&&scene()?C.scenes.find(s=>s.i===scene()):null,q=zdef(h.z),b=$("#zname"),ld=land(h.z);b.innerHTML=`<b>${esc(sc?sc.n:n?n.n+(ld?DIR[(ld[1]+1)*3+ld[0]+1]+"區":""):q.n)}</b><span>${sc?esc(n.n):n?SPECS[n.spec].n+"・"+Rpg.nlv(n)+" 級":q.lv}</span>`;b.classList.remove("in");void b.offsetWidth;b.classList.add("in")}
-function enter(z,x,y){if(dirty)pushDoc();if(RT){if(!RT.res){say("你離開了魔力爐。","#e0a080");ritEnd(false)}RT=null}helpI="";chn=null;if(z!=="cave")PK.mine=PK.said=0;haz=[];vf=[];setPlace(z);P={x,y,walk:0,dir:0,dk:P?.dk};FO=null;path=[];goal=foe=null;mobs=[];nodes=[];fx=[];NB=new Map();terrain();if(!scene())around();[x,y]=openTile(x,y);P.x=h.px=x;P.y=h.py=y;freeGround();arriveZone()}
+function enter(z,x,y){if(dirty)pushDoc();if(RT){if(!RT.res){say("你離開了魔力爐。","#e0a080");ritEnd(false)}RT=null}helpI="";chn=null;pushT=0;pushOk=false;if(z!=="cave")PK.mine=PK.said=0;haz=[];vf=[];setPlace(z);P={x,y,walk:0,dir:0,dk:P?.dk};FO=null;path=[];goal=foe=null;mobs=[];nodes=[];fx=[];NB=new Map();terrain();if(!scene())around();[x,y]=openTile(x,y);P.x=h.px=x;P.y=h.py=y;freeGround();arriveZone()}
 // 走過地塊邊界：不中斷，直接換原點
 function cross(){const a=Math.floor(Math.round(P.x)/W),b=Math.floor(Math.round(P.y)/H);if(!a&&!b||scene())return;const z=zoneAt(CX+a,CY+b);if(!z)return;if(dirty)pushDoc();const X=a*W,Y=b*H,mv=o=>{o.x-=X;o.y-=Y;if(o.hx!=null){o.hx-=X;o.hy-=Y}if(o.gx!=null){o.gx-=X;o.gy-=Y}if(o.u!=null){o.u-=X;o.v-=Y}};
  [P,...mobs,...nodes,...fx,...haz,...vf,...(FO?[FO]:[])].forEach(mv);if(goal)mv(goal);path=path.map(([x,y])=>[x-X,y-Y]);mobs=mobs.filter(m=>!m.ob&&!m.gk);if(foe&&!mobs.includes(foe))foe=goal=null;setPlace(z);around();h.px=Math.round(P.x);h.py=Math.round(P.y);arriveZone()}
@@ -179,6 +179,7 @@ const iso=(x,y)=>[(x-y)*48+H*48,(x+y+1)*24];
 const gridAt=(X,Y)=>{const A=(X-H*48)/48,B=Y/24-1;return[(A+B)/2,(B-A)/2]};
 function under(X,Y){const at=(a,u=50,w=34)=>{const[x,y]=iso(a.x,a.y);return Math.abs(X-x)<w&&Y>y-u*2&&Y<y+16?Math.hypot(X-x,Y-(y-u)):0},near=(l,u,w)=>l.map(a=>[at(a,typeof u==="function"?u(a):u,w),a]).filter(q=>q[0]).sort((a,b)=>a[0]-b[0])[0]?.[1];
  const m=near(mobs.filter(m=>m.hp>0),m=>m.raid?110:m.d.boss?80:42,46);if(m)return{m,g:{x:m.x,y:m.y,near:rng(m)-.2,mob:m}};
+ const e=spots().find(s=>{if(!EXITS.has(s.k))return false;const[x,y]=iso(s.x,s.y);return Math.abs(X-x)<46&&Math.abs(Y-y)<24});if(e)return{g:{x:e.x,y:e.y,near:.6,spot:e}};
  const o=near(OB.filter(o=>o.k==="npc"||o.k==="chest"||o.k==="sign"||o.k==="door"||o.k==="obj"),o=>o.k==="npc"||o.k==="door"?56:34,38);if(o)return{g:{x:o.x,y:o.y,near:o.k==="door"?.5:1.5,obj:o}};
  const pe=online&&near(nearby(),56,34);if(pe)return{pe};
  const n=near(nodes.filter(n=>!n.t),24,34);if(n)return{g:{x:n.x,y:n.y,near:1.5,node:n}};
@@ -193,12 +194,24 @@ function stickTo(e){const dx=e.clientX-stick.x,dy=e.clientY-stick.y,d=Math.hypot
  const m=Math.min(d,44)/(d||1);el.firstElementChild.style.transform=`translate(${dx*m}px,${dy*m}px)`;const f=Math.min(1,d/40);stick.vx=d>7?dx/d*f:0;stick.vy=d>7?dy/d*f:0}
 function stickOff(){if(!stick)return;stick=null;const el=$("#wstick");el.classList.remove("on");el.style.left=el.style.top="";el.firstElementChild.style.transform=""}
 const dist=a=>Math.hypot(a.x-P.x,a.y-P.y);
-function nearest(){if(canCh(rit()))return{t:"注魔"};const by=(l,r)=>l.filter(a=>dist(a)<r).sort((a,b)=>dist(a)-dist(b))[0],live=mobs.filter(m=>m.hp>0),q=by(live.filter(m=>m.angry>0),4)||!by(OB.filter(o=>mark(o)&&o.k!=="mob"),2)&&by(live.filter(m=>!m.raid),2.2)||live.find(m=>m.raid&&dist(m)<4.2);if(q)return{t:"攻擊",g:{x:q.x,y:q.y,near:rng(q)-.2,mob:q}};
- const ob=by(OB.filter(o=>o.k==="npc"||o.k==="chest"||o.k==="sign"||o.k==="door"||o.k==="obj"),2);if(ob)return{t:{npc:"對話",chest:"打開",sign:"閱讀",door:"進入",obj:"查看"}[ob.k],g:{x:ob.x,y:ob.y,near:ob.k==="door"?.5:1.5,obj:ob}};
- const s=spots().filter(s=>s.k!=="lab").map(s=>({...s,s})).filter(s=>dist(s)<2.2).sort((a,b)=>dist(a)-dist(b))[0];if(s)return{t:{bld:"進入",rout:"離開",gate:"傳送",market:"交易",work:"進入",hall:"進入",back:"返回",bank:"進入",estate:"進入",store:"打開",rest:"休息",out:"離開",mir:"穿過",guild:"進入",gst:"打開",gbl:"祈禱",mroad:"出發",mback:"返回",mwell:"許願",mshop:"對話"}[s.k]||"查看",g:{x:s.x,y:s.y,near:1.2,spot:s.s}};
- const n=by(nodes.filter(n=>!n.t),2);if(n)return{t:"採集",g:{x:n.x,y:n.y,near:1.5,node:n}};const f=by(live,7);if(f)return{t:"攻擊",g:{x:f.x,y:f.y,near:rng(f)-.2,mob:f}};return null}
-function act(){if(open||P.down)return;if(BM)return buildTap(Math.round(P.x),Math.round(P.y)+1);const n=nearest();if(n?.g)go(n.g)}
-function actLabel(){const n=BM?{t:"放置"}:nearest(),b=$("#wact"),t=n?n.t:"動作";if(b.textContent!==t)b.textContent=t;const k="act"+(t==="攻擊"?" hot":t==="注魔"?" mag":"")+(P.cast?" on":"")+(n?"":" off");if(b.className!==k)b.className=k}
+// 伸手可及的所有動作，最前面的放在動作鈕。站在門口時出入口優先，旁邊的人或物件改放在小按鈕，不會互相擋住
+const EXITS=new Set(["rout","back","out","bld"]),SVERB={bld:"進入",rout:"離開",gate:"傳送",market:"交易",work:"進入",hall:"進入",back:"返回",bank:"進入",estate:"進入",store:"打開",rest:"休息",out:"離開",mir:"穿過",guild:"進入",gst:"打開",gbl:"祈禱",mroad:"出發",mback:"返回",mwell:"許願",mshop:"對話"},OVERB={npc:"對話",chest:"打開",sign:"閱讀",door:"進入",obj:"查看"};
+function acts(){if(canCh(rit()))return[{t:"注魔"}];const by=(l,r)=>l.filter(a=>dist(a)<r).sort((a,b)=>dist(a)-dist(b))[0],live=mobs.filter(m=>m.hp>0),q=by(live.filter(m=>m.angry>0),4)||!by(OB.filter(o=>mark(o)&&o.k!=="mob"),2)&&by(live.filter(m=>!m.raid),2.2)||live.find(m=>m.raid&&dist(m)<4.2),hit=m=>({t:"攻擊",g:{x:m.x,y:m.y,near:rng(m)-.2,mob:m}});
+ const score=(d,x)=>x?d<1.3?d-9:d-.6:d,L=[...OB.filter(o=>OVERB[o.k]&&dist(o)<2).map(o=>({t:OVERB[o.k],n:o.n,x:o.k==="door",e:score(dist(o),o.k==="door"),g:{x:o.x,y:o.y,near:o.k==="door"?1:1.5,obj:o}})),...spots().filter(s=>s.k!=="lab"&&dist(s)<2.2).map(s=>({t:SVERB[s.k]||"查看",n:EXITS.has(s.k)&&s.k!=="bld"?"":s.n,x:EXITS.has(s.k),e:score(dist(s),EXITS.has(s.k)),g:{x:s.x,y:s.y,near:1.2,spot:s}}))].sort((a,b)=>a.e-b.e);
+ if(q)L.unshift(hit(q));if(L.length)return L;const n=by(nodes.filter(n=>!n.t),2);if(n)return[{t:"採集",g:{x:n.x,y:n.y,near:1.5,node:n}}];const f=by(live,7);return f?[hit(f)]:[]}
+const nearest=()=>acts()[0]||null;
+// 小按鈕放哪一個：出入口最先，再來是最近的人或設施；兩個都是人就不放
+const second=(L=acts())=>{const a=L[0];return a?L.slice(1).sort((p,q)=>!!q.x-!!p.x).find(b=>b.x||a.x||a.g.mob||!a.g.obj!==!b.g.obj&&a.t!==b.t)||null:null};
+// 已經在旁邊就立刻做，邊推搖桿邊按也有反應
+function run(n){if(!n?.g)return;go(n.g);if(!n.g.mob&&dist(n.g)<=n.g.near+1.05){path=[];if(dist(n.g)>.1)P.dir=dirOf(n.g.x-P.x,n.g.y-P.y);arrive()}}
+function act(){if(open||P.down)return;if(BM)return buildTap(Math.round(P.x),Math.round(P.y)+1);run(nearest())}
+function act2(){if(!open&&!P.down&&!BM)run(second())}
+function actLabel(){const L=BM?[{t:"放置"}]:acts(),n=L[0],b=$("#wact"),t=n?n.t:"動作";if(b.textContent!==t)b.textContent=t;const k="act"+(t==="攻擊"?" hot":t==="注魔"?" mag":"")+(P.cast?" on":"")+(n?"":" off");if(b.className!==k)b.className=k;
+ const m=BM||open?null:second(L),c=$("#wact2"),u=m?m.t+(m.n?"・"+String(m.n).slice(0,7):""):"";if(c.dataset.t!==u){c.dataset.t=u;c.hidden=!u;c.innerHTML=u?esc(u)+"<kbd>X</kbd>":""}}
+// 站在室內的門口繼續往外走，就直接離開。剛進門時手指還沒放開的那一下不算；屋裡還有敵人時要多推一會兒
+let pushT=0,pushOk=true;
+function pushOut(vx,vy,dt){const v=Math.hypot(vx,vy),s=v&&vy>v*.5&&spots().find(s=>s.k!=="bld"&&EXITS.has(s.k)&&cell(s.x,s.y+1)===1);if(!s){pushT=0;if(!(vy>v*.5)||!v)pushOk=true;return false}
+ if(!pushOk||Math.abs(P.x-s.x)>.8||P.y<s.y-.45){pushT=0;return false}pushT+=dt;P.dir=dirOf(vx,vy);if(pushT>(mobs.some(m=>m.rm&&m.hp>0)?.6:.25)){pushT=0;s.k==="rout"?roomOut():DO[s.k]()}return true}
 function arrive(){const g=goal;if(!g)return;if(g.mob)return;goal=null;const d=Math.hypot(g.x-P.x,g.y-P.y);if(d>(g.near??0)+1.2)return;
  if(g.node&&!g.node.t){g.node.t=18;const n=(1+(Math.random()<.4?1:0))*(pvOn()?2:1);h.b[g.node.k]+=n;pop(g.node.x,g.node.y,"+"+n+" "+ITEMS[g.node.k].n,"#b8f0a0");say("採到 "+ITEMS[g.node.k].n+" "+n,"#b8e0a0");save();hud()}
  if(g.obj)touch(g.obj);if(g.spot)g.spot.k==="bld"?once(roomIn)(g.spot.to):g.spot.k==="rout"?roomOut():DO[g.spot.k]()}
@@ -224,7 +237,7 @@ let safeOn=true;function tick(t){if(!on||AWAY)return;if(t-(keep.t||0)>2000){keep
  if(stick?.on&&!open){vx=stick.vx;vy=stick.vy}else if(mm?.on&&!open){const[X,Y]=iso(P.x,P.y),dx=mm.x/Z+cam[0]-X,dy=mm.y/Z+cam[1]-Y+30,d=Math.hypot(dx,dy);if(d>26){vx=dx/d;vy=dy/d}}
  {const m=Math.min(1,Math.hypot(vx,vy));if(m){const a=vx,b=vy*2,l=Math.hypot(a,b)*1.4142;vx=(a+b)/l*m;vy=(b-a)/l*m}}
  let moving=false;
- if((vx||vy)&&!P.down){path=[];goal=foe=null;const l=Math.max(1,Math.hypot(vx,vy));stride(vx/l*sp,vy/l*sp);P.dir=dirOf(vx,vy);moving=true}
+ if(!vx&&!vy)pushOk=true;if((vx||vy)&&!P.down){path=[];goal=foe=null;const l=Math.max(1,Math.hypot(vx,vy));if(!pushOut(vx,vy,dt)){stride(vx/l*sp,vy/l*sp);P.dir=dirOf(vx,vy)}moving=true}
  else if(path.length&&!P.down){moving=true;while(sp>0&&path.length){const[a,b]=path[0],d=Math.hypot(a-P.x,b-P.y);if(d>.05)P.dir=dirOf(a-P.x,b-P.y);if(d<=sp){P.x=a;P.y=b;sp-=d;path.shift()}else{P.x+=(a-P.x)/d*sp;P.y+=(b-P.y)/d*sp;sp=0}}if(!path.length)arrive()}
  else if(goal&&!goal.mob&&!P.down)arrive();
  cross();P.mv=moving;if(moving){P.walk+=dt;h.px=Math.round(P.x);h.py=Math.round(P.y)}
@@ -749,7 +762,7 @@ function skBar(){const b=$("#wsk"),d=$("#wdr"),c=K();
  for(const e of document.querySelectorAll("#wsk [data-q]")){const k=e.dataset.q,n=k==="heal"||k==="mana"?stockOf(k):h.p[k]||0,q=e.querySelector("b");if(q.textContent!==String(n))q.textContent=n;e.classList.toggle("no",!n)}
  for(const e of document.querySelectorAll("#wsk [data-p^=s],#wdr [data-p^=s],.wkeys [data-p^=s]")){const i=+e.dataset.p[1],s=c.sk[i];if(!s)continue;e.querySelector("u").style.height=(CD[i]>0?Math.min(100,CD[i]/s[3]*100):0)+"%";const n=c.am?.[i]&&e.querySelector("b"),v=h.p[c.ammo]||0;if(n&&n.textContent!==String(v))n.textContent=v;e.classList.toggle("no",MP<s[2]||v<(c.am?.[i]||0))}
  const e=$("#wmp"),m=maxMP();if(e){e.style.width=MP/m*100+"%";const t=`${Math.floor(MP)}/${m}`;if($("#wmpt").textContent!==t)$("#wmpt").textContent=t}}
-const skBtn=p=>p==="act"?act():p==="d"?drawer():p==="c"?barUI():/^s\d$/.test(p)?skill(+p[1]):p[0]==="@"?useP(p.slice(1)):quick(p),useP=k=>{const t=use(k);if(t)toast(`使用了${USE[k].n}，${t}，還剩 ${h.p[k]||0} 份`,"#a7f0b0");else if(!(h.p[k]>0))toast(`身上沒有${USE[k].n}了`,"#e0a080")};
+const skBtn=p=>p==="act"?act():p==="act2"?act2():p==="d"?drawer():p==="c"?barUI():/^s\d$/.test(p)?skill(+p[1]):p[0]==="@"?useP(p.slice(1)):quick(p),useP=k=>{const t=use(k);if(t)toast(`使用了${USE[k].n}，${t}，還剩 ${h.p[k]||0} 份`,"#a7f0b0");else if(!(h.p[k]>0))toast(`身上沒有${USE[k].n}了`,"#e0a080")};
 const runCode=c=>{if(!c)return;if(c[0]==="#")return ACT[c.slice(1)]?.();if(c[0]==="@")return skBtn(c==="@heal"?"drink":c==="@mana"?"mana":c);skill(skOf(c))},slotUse=n=>{if(n<6)return runCode(rCodes()[n]);const i=spareSk()[n-6];if(i>=0)skill(i)},drawer=()=>{drw=!drw;skBar()};
 
 async function pickClass(must){while(true){const r=await modal(`<h2>選擇職業</h2><p class="dim">每個職業有七個技能，會隨等級解鎖，50 級再學會三個二轉技能。之後可以花 500 金轉職。</p>${Object.entries(CLS).filter(([k])=>k!=="none").map(([k,c])=>`<button class="it" data-m="c${k}">${man(c.look,.62)}<span>${c.n}<small>${c.d}</small><small class="cost">${c.sk.map(s=>s[0]).join("・")}</small></span></button>`).join("")}${must?"":back}`);if(r)return r.slice(1);if(!must)return null}}
@@ -1172,8 +1185,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(b&
 document.addEventListener("input",e=>{const v=e.target.value;if(e.target.id==="nn")found.n=v;if(e.target.id==="nm2")found.m=v;if(e.target.id==="wsay")talk.t=v});
 // ---------- 鍵盤。用實體按鍵位置判斷，開著注音輸入法也能玩
 const kc=e=>/^Key[A-Z]$/.test(e.code)?e.code[3].toLowerCase():/^(Digit|Numpad)\d$/.test(e.code)?e.code.slice(-1):e.key,typing=e=>/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
-const HOT={" ":()=>act(),e:()=>act(),q:()=>quick("drink"),r:()=>quick("mana"),Tab:()=>nextFoe(),f:()=>drawer(),c:()=>menu(),b:()=>bag(),i:()=>bag(),j:()=>tasks(),k:()=>classInfo(),m:()=>worldMap(),n:()=>nationBtn(),o:()=>friends(),p:()=>online?partyUI():friends(),g:()=>online?guildUI():friends(),l:()=>logs(),h:()=>keyHelp(),"?":()=>keyHelp(),Enter:()=>talk(),"=":()=>setZoom(zoom*1.1),"+":()=>setZoom(zoom*1.1),"-":()=>setZoom(zoom*.9)};
-const KEYS=[["W A S D、方向鍵","移動"],["空白鍵、E","攻擊、對話、採集、進入"],["1 到 6","快捷上的技能"],["7、8、9、0","沒放在快捷的技能"],["F","打開或收起其他技能"],["Tab","換下一個目標"],["Q、R","喝回復藥、魔力藥"],["B","背包"],["J","任務"],["K","職業與技能"],["M","地圖"],["N","國家"],["O、P、G","好友、隊伍、公會"],["C","選單，所有功能都在裡面"],["Shift + 1 到 7","下方橫列"],["Enter","聊天"],["L","訊息紀錄"],["+、−、滾輪","縮放畫面"],["Esc","關閉視窗、返回"],["視窗裡","數字鍵選項目，方向鍵移動，Enter 確定"]];
+const HOT={" ":()=>act(),e:()=>act(),x:()=>act2(),q:()=>quick("drink"),r:()=>quick("mana"),Tab:()=>nextFoe(),f:()=>drawer(),c:()=>menu(),b:()=>bag(),i:()=>bag(),j:()=>tasks(),k:()=>classInfo(),m:()=>worldMap(),n:()=>nationBtn(),o:()=>friends(),p:()=>online?partyUI():friends(),g:()=>online?guildUI():friends(),l:()=>logs(),h:()=>keyHelp(),"?":()=>keyHelp(),Enter:()=>talk(),"=":()=>setZoom(zoom*1.1),"+":()=>setZoom(zoom*1.1),"-":()=>setZoom(zoom*.9)};
+const KEYS=[["W A S D、方向鍵","移動"],["空白鍵、E","攻擊、對話、採集、進入"],["X","旁邊的第二個動作，例如直接離開房間"],["1 到 6","快捷上的技能"],["7、8、9、0","沒放在快捷的技能"],["F","打開或收起其他技能"],["Tab","換下一個目標"],["Q、R","喝回復藥、魔力藥"],["B","背包"],["J","任務"],["K","職業與技能"],["M","地圖"],["N","國家"],["O、P、G","好友、隊伍、公會"],["C","選單，所有功能都在裡面"],["Shift + 1 到 7","下方橫列"],["Enter","聊天"],["L","訊息紀錄"],["+、−、滾輪","縮放畫面"],["Esc","關閉視窗、返回"],["視窗裡","數字鍵選項目，方向鍵移動，Enter 確定"]];
 const keyHelp=()=>ask(`${head("電腦操作")}<h3 style="font-size:20px">滑鼠</h3><p>點空地走過去，按住左鍵會一直朝游標走。點怪物攻擊，點人物或建築互動。右鍵攻擊最近的敵人。</p><h3 style="font-size:20px">鍵盤</h3><div class="kh">${KEYS.map(([k,v])=>`<b>${k}</b><span>${v}</span>`).join("")}</div>${back}`);
 // 依距離輪流選目標
 function nextFoe(){if(P.down)return;const l=mobs.filter(m=>m.hp>0&&dist(m)<9).sort((a,b)=>dist(a)-dist(b));if(!l.length)return;const m=l[(l.indexOf(foe)+1)%l.length];go({x:m.x,y:m.y,near:rng(m)-.2,mob:m})}
