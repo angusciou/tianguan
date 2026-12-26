@@ -4,7 +4,7 @@ const Net=(()=>{
 const URL_="https://ihjvmuagdzjewspuydsu.supabase.co",PUB="sb_publishable_C_NUZLfd14gwE-mSsxBUqA_WrbY3s4Y";
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let key=ls.get("tgj-key"),me=null,job=null,ok=false,first=null;
-const rpc=async(f,a)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(URL_+"/rest/v1/rpc/"+f,{method:"POST",signal:c.signal,headers:{apikey:PUB,"content-type":"application/json"},body:JSON.stringify(a||{})}),x=await r.text();if(!r.ok){let m=x;try{m=JSON.parse(x).message}catch(e){}if(m==="no_player"&&a?.k===key)kicked();throw Error(m)}return x?JSON.parse(x):null}finally{clearTimeout(t)}};
+const rpc=async(f,a)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(URL_+"/rest/v1/rpc/"+f,{method:"POST",signal:c.signal,keepalive:document.hidden&&f==="tgj_save",headers:{apikey:PUB,"content-type":"application/json"},body:JSON.stringify(a||{})}),x=await r.text();if(!r.ok){let m=x;try{m=JSON.parse(x).message}catch(e){}if(m==="no_player"&&a?.k===key)kicked();throw Error(m)}return x?JSON.parse(x):null}finally{clearTimeout(t)}};
 const newKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
 // 憑證 key 存在這台裝置。登入或註冊會換新的，舊裝置隨即失效
 const forget=()=>{key=null;me=null;ok=false;first=null;try{localStorage.removeItem("tgj-key");localStorage.removeItem("tgj-hero")}catch(e){}};
