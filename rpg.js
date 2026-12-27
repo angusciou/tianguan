@@ -88,11 +88,11 @@ const fresh=(n,s)=>({v:1,n,s,l:1,x:0,hp:52,g:30,z:"hub",px:13,py:18,b:NOMAT(),w:
 // 等級上限 100；20 級以後每級需要的經驗加速成長，50 級以後放緩，讓後段仍然升得動
 const LMAX=100,need=l=>Math.round(26*l**1.45*(1+Math.max(0,Math.min(l,50)-20)*.06+Math.max(0,l-50)*.02)*(1+1.2*Math.min(1,(l-1)/9)));
 // 隨機品質：兩次平均，極端值較少；min 是保底
-const roll=(a,b,min=a)=>Math.max(min,Math.round(a+(b-a)*(R()+R())/2)),rollQ=min=>Math.min(QMAX,roll(QMIN,QMAX,min)),rollV=min=>Math.min(VMAX,roll(VMIN,VMAX,min));
+const roll=(a,b,min=a)=>Math.max(min,Math.round(a+(b-a)*(R()+R())/2)),rollQ=min=>Math.min(QMAX,roll(QMIN,QMAX,min)),rollV=min=>Math.max(min,Math.min(VMAX,roll(VMIN,VMAX,min)));
 // 升一階後至少不比原本弱
 const keepQ=o=>o.t?Math.max(QMIN,Math.ceil((o.q||100)*o.t/(o.t+1))):QMIN;
 const enchText=(e,el,v=100)=>`${ENCH[e].s}${Math.round(ENCH[e].p*el*v/10)/10}%`,enchRange=(e,el,lo)=>`${ENCH[e].s}${Math.round(ENCH[e].p*el*lo/10)/10}～${Math.round(ENCH[e].p*el*VMAX/10)/10}%`;
-const F=["y","q","e","el","v","x","nm","lk","p"],pick=i=>Object.fromEntries(["k","t",...F].filter(f=>i[f]).map(f=>[f,i[f]]));
+const F=["y","q","e","el","v","x","nm","lk","p","mk"],pick=i=>Object.fromEntries(["k","t",...F].filter(f=>i[f]).map(f=>[f,i[f]]));
 // 打造武器時隨機的能力：階級越高越多種；已經有的會留著
 const PLO=t=>t<5?1:2,PHI=t=>t<3?1:t<5?2:3;
 function rollP(t,old=[]){const l=old.map(q=>[...q]),n=Math.max(l.length,PLO(t)+(PLO(t)<PHI(t)&&R()<.5?1:0)),left=Object.keys(AFX).filter(k=>!l.some(q=>q[0]===k));while(l.length<n&&left.length)l.push([left.splice(R()*left.length|0,1)[0],60+(R()*81|0)]);return l}
@@ -103,7 +103,8 @@ const enchs=o=>o.e?[[o.e,o.el,o.v||100],...(o.x||[])]:[];
 const SLOT=[1,3,5],slots=o=>{const m=Math.max(0,...enchs(o).map(q=>q[1]));return m>=SLOT[2]?3:m>=SLOT[1]?2:1};
 // 附上 e 會怎樣：L 目標等級，lo 保底強度，out 會被取代的附魔（沒有空位時取代等級最低的）
 function enchPlan(o,e){const l=enchs(o),i=l.findIndex(q=>q[0]===e);if(i>=0)return{i,L:l[i][1]+1,lo:Math.max(VMIN,Math.ceil(l[i][2]*l[i][1]/(l[i][1]+1))),out:null};if(l.length<slots(o))return{i:l.length,L:1,lo:VMIN,out:null};const m=l.reduce((a,q,j)=>q[1]<=l[a][1]?j:a,0);return{i:m,L:1,lo:VMIN,out:l[m]}}
-function enchant(o,e){const p=enchPlan(o,e),l=enchs(o),q=l[p.i]=[e,p.L,rollV(p.lo)];l.sort((a,b)=>b[1]-a[1]);[o.e,o.el,o.v]=l[0];if(l.length>1)o.x=l.slice(1);else delete o.x;return q}
+// cr 是附魔暴擊：一半機會讓裝備品質大幅提升，否則這次的附魔強度直接衝到一般上限以上
+function enchant(o,e,cr=false){const p=enchPlan(o,e),l=enchs(o),was=o.q||100,k=cr?was<QTOP-4&&R()<.5?"q":"v":"",q=l[p.i]=[e,p.L,k==="v"?Math.max(p.lo,150+(R()*(VTOP-149)|0)):rollV(p.lo)];l.sort((a,b)=>b[1]-a[1]);[o.e,o.el,o.v]=l[0];if(l.length>1)o.x=l.slice(1);else delete o.x;if(k==="q")o.q=Math.min(QTOP,was+12+(R()*9|0));return{q,cr:k,was}}
 const enchName=o=>enchs(o).map(([e,l])=>`${ENCH[e].n} ${l}`).join("・");
 const apt=h=>h.w.t>0&&!!APT[h.c]?.includes(h.w.y|0);
 function stats(h,nat,now=Date.now()){const B=k=>Object.entries(h.buf).reduce((a,[b,u])=>a+(u>now?BUFF[b]?.[k]||0:0),0),N=k=>nat&&SPECS[nat.spec].buff[0]===k?SPECS[nat.spec].buff[1]*nlv(nat):0,E=(o,k)=>enchs(o).reduce((a,[e,l,v])=>a+(e===k?l*v/100:0),0);
@@ -122,7 +123,7 @@ function loot(h,m,S,weak){const r=[],k=1+S.luck,add=(i,n)=>{n=Math.round(n);h.b[
  if(m.boss){add(m.drop,3*k);if(R()<.6*k)add("star",1)}else if(R()<.75)add(m.drop,(1+(R()<.3?1:0))*k);return{g,r}}
 // 配方：工坊等級 lv 決定能做到第幾階；fee 為稅率
 const fee=(g,tax)=>Math.ceil(g*tax/100);
-const MATS={w:["ore hide","ore hide","ore hide","hide ore","crystal ore","ore hide"],a:["hide ore","hide herb","hide crystal"],c:["ore hide","crystal hide"],o:["ore hide","crystal hide"],g:["hide ore"],f:["hide ore"],r:["ore crystal","ore crystal","crystal ore"],m:["crystal ore","crystal ore"]};
+const MATS={w:["ore hide","ore hide","ore hide","hide ore","crystal ore","ore hide","ore hide","ore hide","ore crystal","ore hide","hide herb","crystal ore","ore crystal","ore hide"],a:["hide ore","hide herb","hide crystal","ore hide","hide herb","hide crystal"],c:["ore hide","crystal hide","ore hide","crystal hide"],o:["ore hide","crystal hide","crystal ore","ore hide"],g:["hide ore","ore hide","crystal hide"],f:["hide ore","ore hide","hide herb"],r:["ore crystal","ore crystal","crystal ore","ore crystal","crystal ore"],m:["crystal ore","crystal ore","crystal ore","ore crystal","crystal hide"]};
 const gearCost=(k,t,y=0)=>{const[a,b]=MATS[k][y].split(" "),big=k==="w"||k==="a",star=t-(big?3:4);return{c:{[mgr(a,MGR[t][0])]:(big?3:2)*t,[mgr(b,MGR[t][1])]:t,...(star>0?{star}:{})},g:(big?32:22)*t*t}};
 // 成品可以交易，所以要付從頭打造的全部材料；own 是替自己升級一階
 const wareCost=(k,t,y)=>{const c={};let g=0;for(let i=1;i<=t;i++){const x=gearCost(k,i,y);g+=x.g;for(const m in x.c)c[m]=(c[m]||0)+x.c[m]}return{c,g}};
@@ -133,13 +134,13 @@ const REF=3,refine=(h,k,n=1)=>{const I=ITEMS[k],to=I.b+(I.g+1);if(!I.g||I.g>2||h
 const price=(i,lv)=>Math.ceil(ITEMS[i].p*(4.5-.35*lv));
 const can=(h,c,g)=>h.g>=g&&Object.entries(c).every(([k,n])=>h.b[k]>=n);
 function pay(h,c,g){if(!can(h,c,g))return false;h.g-=g;for(const k in c)h.b[k]-=c[k];return true}
-const ware=i=>{if(i.c==="mat")return{i:ITEMS[i.k].i,n:ITEMS[i.k].n+" ×"+i.n,cat:"mat"};if(i.c==="use"){const p=USE[i.k];return{i:p.i,n:p.n+" ×"+i.n,cat:"use",d:p.d}}return{i:G1.pic(i),n:G1.name(i)+(i.e?"・"+enchName(i):""),cat:"gear",d:`${i.nm?G1.base(i)+"・":""}${i.q?`品質 ${i.q}%・`:""}${G1.stat(i)}${G1.afx(i).map(([k,r])=>"・"+G1.atext(k,r,i.t).replace("　"," ")).join("")}・${wearLv(i.t)} 級可裝備`}};
+const ware=i=>{if(i.c==="mat")return{i:ITEMS[i.k].i,n:ITEMS[i.k].n+" ×"+i.n,cat:"mat"};if(i.c==="use"){const p=USE[i.k];return{i:p.i,n:p.n+" ×"+i.n,cat:"use",d:p.d}}return{i:G1.pic(i),n:G1.name(i)+(i.e?"・"+enchName(i):""),cat:"gear",d:`${i.nm?G1.base(i)+"・":""}${i.q?`品質 ${i.q}%・`:""}${G1.stat(i)}${G1.afx(i).map(([k,r])=>"・"+G1.atext(k,r,i.t).replace("　"," ")).join("")}・${wearLv(i.t)} 級可裝備${G1.by(i)?`・${G1.by(i).n} 打造`:""}`}};
 // 分解能拿回四成主要材料；掉落的階級跟著怪物等級
 const scrap=i=>Object.fromEntries(Object.entries(wareCost(i.k,i.t,i.y).c).filter(([m])=>m!=="star").map(([m,n])=>[m,Math.max(1,Math.floor(n*.4))]));
 const gearDrop=(l,p,min=1,q=QMIN)=>{if(R()>=p)return null;const ks=Object.keys(GEAR),k=ks[R()*ks.length|0],y=R()*GEAR[k].length|0,t=cl(1+Math.floor(l/4.5),min,5);return pick({k,t,y,q:roll(q,QMAX)})};
 // 困難任務的謝禮：依職業準備三件（武器、護具、飾品），品質 112% 以上，武器帶滿能力
-const GIFT={knight:[["w0","w1"],["a0","c0","o0"],["r0","m0","f0"]],archer:[["w3","w2"],["a1","g0","c0"],["r1","f0","r0"]],mage:[["w4"],["a2","c1","o1"],["r2","m1"]],priest:[["w5","w4"],["a2","o1","c1"],["m0","r2","m1"]]};
-function gifts(c,lv){const t=cl(1+Math.floor(lv/10),2,5);return(GIFT[c]||GIFT.knight).map(l=>{const s=l[R()*l.length|0],k=s[0];let p=null;if(k==="w")do p=rollP(t);while(p.length<PHI(t));return pick({k,t,y:+s[1],q:112+(R()*(QMAX-111)|0),p:p?.map(q=>[q[0],Math.max(95,q[1])])})})}
+const GIFT={knight:[["w0","w1","w6","w7"],["a0","a3","c0","c2","o0","o3"],["r0","r3","m0","m2","f0","f1"]],archer:[["w3","w2","w9","w10"],["a1","a4","g0","c2"],["r1","r4","f0","f2","m4"]],mage:[["w4","w11","w8"],["a2","a5","c1","c3","o1","g2"],["r2","m1","m4"]],priest:[["w5","w4","w12"],["a2","a5","o1","o2","c1"],["m0","r2","r3","m1","m3"]]};
+function gifts(c,lv){const t=cl(1+Math.floor(lv/10),2,5);return(GIFT[c]||GIFT.knight).map(l=>{const s=l[R()*l.length|0],k=s[0];let p=null;if(k==="w")do p=rollP(t);while(p.length<PHI(t));return pick({k,t,y:+s.slice(1),q:112+(R()*(QMAX-111)|0),p:p?.map(q=>[q[0],Math.max(95,q[1])])})})}
 const worth=i=>{const v=(c,g)=>g+Object.entries(c).reduce((a,[k,n])=>a+ITEMS[k].p*1.8*n,0);if(i.c==="mat")return Math.max(1,Math.round(ITEMS[i.k].p*1.8*i.n));if(i.c==="use"){const p=USE[i.k];return Math.max(1,Math.round(v(p.c,p.g)*1.3*i.n/(AMMO[i.k]?ABATCH:1)))}const w=wareCost(i.k,i.t,i.y);let x=v(w.c,w.g);for(const[,L]of enchs(i))for(let l=1;l<=L;l++){const e=enchCost(l);x+=v(e.c,e.g)}return Math.round(x*1.2*(i.q||100)/100*(1+.08*G1.afx(i).length))};
 function take(h,i){if(i.c==="mat")h.b[i.k]=(h.b[i.k]||0)+i.n;else if(i.c==="use")h.p[i.k]=(h.p[i.k]||0)+i.n;else h.gear.push(pick(i))}
 function drop(h,i,x){if(i.c==="mat"){if(!(h.b[i.k]>=i.n))return false;h.b[i.k]-=i.n}else if(i.c==="use"){if(!(h.p[i.k]>=i.n))return false;h.p[i.k]-=i.n}else{const o=h.gear[x];if(!o||["k","t",...F].some(f=>JSON.stringify(o[f]||0)!==JSON.stringify(i[f]||0)))return false;h.gear.splice(x,1)}return true}
