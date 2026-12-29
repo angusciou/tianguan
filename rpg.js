@@ -62,6 +62,8 @@ const buffFx=(k,v,m,t)=>({buff:{[k]:v,m},d:`${t} +${Math.round(v*100)}%，${m} �
 const AMMO={arrow:{n:"破魔箭",i:114,cls:"archer",d:"弓箭手施放攻擊技能時消耗",c:{ore:1,hide:1},g:11},rune:{n:"元素符石",i:115,cls:"mage",d:"魔法師施放攻擊技能時消耗",c:{crystal:1,ore:1},g:11},holy:{n:"聖水",i:116,cls:"priest",d:"牧師施放攻擊技能時消耗",c:{herb:1,crystal:1},g:11}},ABATCH=20;
 const DISHES={bread:{n:"旅人麵包",i:21,lv:1,d:"生命上限 +20%，十分鐘",c:{herb:2,hide:1},g:13},roast:{n:"炭烤獸排",i:22,lv:3,d:"生命上限 +30%、攻擊 +10%，十分鐘",c:{hide2:5,herb2:2},g:35},feast:{n:"豐收盛宴",i:23,lv:5,d:"生命上限 +40%、攻防 +15%，十五分鐘",c:{hide3:8,herb3:6,star:1},g:99}};
 const BUFF={bread:{hp:.2,m:10},roast:{hp:.3,atk:.1,m:10},feast:{hp:.4,atk:.15,def:.15,m:15}};
+// 國家設施的加持：每天一次
+for(let i=1;i<4;i++){BUFF["fchapel"+i]={hp:.05*i,def:.04*i,m:30};BUFF["flib"+i]={xp:.05*i,m:30};BUFF["farcane"+i]={atk:.04*i,m:30}}
 // 公會祝福：駐地等級越高越強，每天一次，持續 60 分鐘
 for(let i=1;i<6;i++)BUFF["guild"+i]={xp:.05*i,gold:.05*i,m:60};
 for(const k in PBASE){const b=PBASE[k];for(let l=b.lv;l<6;l++){const z=l-b.lv,f=b.fx(z),key=k+(z?l:"");POTIONS[key]={n:b.n+(z?`・${l}級`:""),base:k,lv:l,i:b.i,c:Object.fromEntries(Object.entries({...b.c,...(z?b.c2:{})}).map(([m,n],i)=>[mgr(m,MGR[l][+!!i]),Math.ceil(n*(1+.5*z))])),g:Math.round(b.g*(1+z)),...f};if(f.buff)BUFF[key]=f.buff}}
@@ -153,10 +155,30 @@ const boardOk=(h,q)=>q.t==="mob"?q.k>=q.c:h.b[q.m]>=q.c;
 const mainK=(h,q)=>q.t==="have"?Math.min(q.c,h.b[q.m]):q.t==="nation"?+!!h.nat:Math.min(q.c,h.qc);
 function onKill(h,m,z){const q=MAIN[h.q];if(q&&(q.t==="kill"&&q.z===z||q.t==="mob"&&q.m===m.i))h.qc++;h.board.forEach(b=>{if(b.t==="mob"&&b.m===m.i&&b.k<b.c)b.k++})}
 function onCraft(h,s){const q=MAIN[h.q];if(q?.t==="craft"&&q.s===s)h.qc++}
-const clean=(id,d)=>{if(!d||typeof d.n!=="string"||!SPECS[d.spec])return null;return{id,n:d.n.slice(0,10),spec:d.spec,pts:cl(+d.pts||0,0,1e6),cul:cl(d.cul|0,0,2),color:/^#[0-9a-f]{6}$/i.test(d.color)?d.color:"#888888",motto:String(d.motto||"").slice(0,30),king:{id:d.king?.id,n:String(d.king?.n||"").slice(0,12)},m:Array.isArray(d.m)?d.m.slice(0,200):[],tax:cl(+d.tax||0,0,30),gold:cl(+d.gold||0,0,1e8),land:Array.isArray(d.land)?d.land.filter(x=>Number.isInteger(x)&&x>=0&&x<9&&x!==4):[],npcx:cl(d.npcx|0,0,10),qs:+d.qs||0,open:!!d.open,war:d.war?{id:d.war.id,foe:d.war.foe,st:Date.now()+d.war.st*1e3,en:Date.now()+d.war.en*1e3,down:Object.fromEntries(Object.entries(d.war.down||{}).map(([k,v])=>[k,Date.now()-v*1e3]))}:null,last:d.last||null,at:+d.at||0}};
+const clean=(id,d)=>{if(!d||typeof d.n!=="string"||!SPECS[d.spec])return null;return{id,n:d.n.slice(0,10),spec:d.spec,pts:cl(+d.pts||0,0,1e6),cul:cl(d.cul|0,0,2),color:/^#[0-9a-f]{6}$/i.test(d.color)?d.color:"#888888",motto:String(d.motto||"").slice(0,30),king:{id:d.king?.id,n:String(d.king?.n||"").slice(0,12)},m:Array.isArray(d.m)?d.m.slice(0,200):[],tech:Object.fromEntries(Object.entries(d.tech||{}).filter(([k])=>Object.hasOwn(FAC,k)).map(([k,v])=>[k,cl(v|0,0,FAC[k].max)])),kings:(Array.isArray(d.kings)?d.kings:[]).slice(0,20).map(k=>({n:String(k?.n||"無名").slice(0,12),t:String(k?.t||"").slice(0,10)})),tax:cl(+d.tax||0,0,30),gold:cl(+d.gold||0,0,1e8),land:Array.isArray(d.land)?d.land.filter(x=>Number.isInteger(x)&&x>=0&&x<9&&x!==4):[],npcx:cl(d.npcx|0,0,10),qs:+d.qs||0,open:!!d.open,war:d.war?{id:d.war.id,foe:d.war.foe,st:Date.now()+d.war.st*1e3,en:Date.now()+d.war.en*1e3,down:Object.fromEntries(Object.entries(d.war.down||{}).map(([k,v])=>[k,Date.now()-v*1e3]))}:null,last:d.last||null,at:+d.at||0}};
 return{LMAX,GAP,REF,refine,EARLY,trim,gifts,rollP,rollQ,keepQ,enchs,slots,enchPlan,enchant,enchText,enchRange,pick,apt,scrap,gearDrop,wareCost,wearLv,ware,worth,take,drop,fresh,need,nlv,stats,hit,gain,loot,fee,gearCost,enchCost,price,can,pay,costText,boardNew,boardText,boardOk,mainK,onKill,onCraft,clean,capOf:n=>buildCap(n)}})();
 // 放置物上限 [物件, 場景, 任務, NPC]，需與資料庫 game.cap 一致
 const buildCap=n=>{const v=Rpg.nlv(n),e=8*(n.land?.length||0),x=n.npcx||0;return n.spec==="quest"?[100+50*v+e,4+v,40+10*v,3*(4+2*v)+6*x]:[8+4*v+e,0,2,4+2*v+2*x]};
+// 國家設施：g 第一級的研發費用、lv 需要的國家等級、max 最高幾級、p 外觀、z 縮放（費用和資料庫的 game.tech_cost 一致）
+const FAC={
+ market:{n:"市集",ln:"商業",g:400,lv:1,max:1,p:"market",z:.85,v:"交易",d:()=>"旅行商人和玩家交易所，不必跑回帝墟"},
+ tavern:{n:"旅店",ln:"商業",g:400,lv:1,max:3,p:"tavern",z:.46,v:"進入",d:l=>`休息恢復全滿，並販售${["旅人麵包","炭烤獸排","豐收盛宴"].slice(0,l).join("、")}`},
+ bank:{n:"銀行分行",ln:"商業",g:900,lv:2,max:1,p:"bank",z:.66,v:"進入",d:()=>"存錢、領錢和轉帳"},
+ shaft:{n:"礦坑",ln:"生產",g:500,lv:1,max:3,p:"shaft",z:.5,v:"進入",m:"ore",d:l=>`國民每天可以領 ${l} 種等級的礦石，各 4 份`},
+ garden:{n:"藥草園",ln:"生產",g:500,lv:1,max:3,p:"farm",z:.82,v:"進入",m:"herb",d:l=>`國民每天可以領 ${l} 種等級的藥草，各 4 份`},
+ hunt:{n:"獵場小屋",ln:"生產",g:500,lv:1,max:3,p:"cabin",z:.52,v:"進入",m:"hide",d:l=>`國民每天可以領 ${l} 種等級的獸皮，各 4 份`},
+ smith:{n:"武器店",ln:"工藝",g:900,lv:2,max:3,p:"smithy",z:.5,v:"進入",d:l=>`打造 ${l} 階以下的武器，另收兩成工本費給國庫`},
+ armor:{n:"防具店",ln:"工藝",g:900,lv:2,max:3,p:"forgeh",z:.82,v:"進入",d:l=>`打造 ${l} 階以下的防具和飾品，另收兩成工本費給國庫`},
+ chapel:{n:"教堂",ln:"神秘",g:900,lv:2,max:3,p:"chapel",z:.4,v:"祈禱",b:1,d:l=>`每天一次，30 分鐘內生命 +${5*l}%、防禦 +${4*l}%`},
+ lib:{n:"圖書館",ln:"神秘",g:900,lv:2,max:3,p:"chronicle",z:.58,v:"閱讀",b:1,d:l=>`每天一次，30 分鐘內經驗 +${5*l}%`},
+ arcane:{n:"魔法塔",ln:"神秘",g:1200,lv:2,max:3,p:"tower",z:.46,v:"充能",b:1,d:l=>`每天一次，魔力全滿，30 分鐘內攻擊 +${4*l}%`},
+ fort:{n:"兵營",ln:"軍事",g:1500,lv:3,max:3,p:"fort",z:.46,v:"查看",d:l=>`戰時守軍和城門守將等級 +${2*l}`},
+ atower:{n:"箭塔",ln:"軍事",g:1500,lv:3,max:3,p:"fort2",z:.42,v:"查看",d:l=>`戰時自動射擊五格內的敵人，每次約 ${3*l}% 生命`},
+ kings:{n:"王者紀念碑",ln:"榮耀",g:600,lv:1,max:1,p:"statue2",z:1,v:"閱讀",d:()=>"刻著歷任國王的名字和交出王位的日期"}};
+const facCost=(k,l)=>FAC[k]&&l<FAC[k].max?[FAC[k].g*[1,3,8][l],FAC[k].lv+l]:null;
+// 官職，需與資料庫 game.may 一致
+const ROLES={pm:{n:"宰相",d:"除了任免大臣，國王能決定的事都能辦",a:"build war tax invest open scenes clear land npc tech flag"},gen:{n:"大將軍",d:"宣戰、建造",a:"build war"},int:{n:"內政大臣",d:"建造、研發、國土、場景、國民的建造權限、動用國庫建設",a:"build scenes open clear land npc tech invest"},fin:{n:"財政大臣",d:"稅率、研發、建造、動用國庫建設",a:"build tax invest tech"}};
+for(const k in ROLES)ROLES[k].a=new Set(ROLES[k].a.split(" "));
 const THEMES={n0:"草原城鎮",n1:"秋色庭園",n2:"雪原聖地",forest:"幽暗森林",mine:"礦山荒地",desert:"沙漠古墟",swamp:"迷霧沼澤",r_wood:"室內・木地板房間",r_log:"室內・原木小屋",r_stone:"室內・石造大廳",r_chapel:"室內・白石殿堂",r_cave:"室內・洞窟"};
 const LOOKN=["獅心女王","王國元帥","邊境遊俠","攝政公主","龍驤將軍","尚書令","審判官","聖女","村民","村婦","老者","衛兵","商人","黑袍人"];
 const PROPN={oak:"橡樹",pine:"松樹",autumn:"楓樹",snowpine:"雪松",bamboo:"竹叢",dead:"枯樹",bush:"灌木",flowers:"花圃",cactus:"仙人掌",rock:"岩石",crag:"尖峰",crystal:"魔晶簇",statue:"雕像",column:"石柱",wall:"城牆",fence:"木柵",lamp:"路燈",fire:"營火",well:"水井",tent:"帳篷",crate:"貨箱",grave:"墓碑",house0:"木屋",house1:"東方小屋",house2:"圓頂屋",obelisk:"方尖碑",statue2:"戰士像",scarecrow:"稻草人",table:"長桌",desk:"書桌",hearth:"壁爐",shelf:"書櫃",bed:"床",rack:"武器架",plant:"盆栽",palm:"棕櫚",counter:"吧台",barrel:"酒桶",rtable:"圓桌",jars:"藥罐架",candles:"燭台",altar:"祭壇",pew:"長椅",anvil:"鐵砧",forgeh:"鍛造爐",cauldron:"大鍋",loom:"織布機",maptable:"作戰桌",throne:"王座",dummy:"木人樁",globe:"地球儀",scope:"望遠鏡",sacks:"麻袋",cage:"鐵籠",cart:"礦車",coffin:"石棺",bells:"鈴繩板"};
