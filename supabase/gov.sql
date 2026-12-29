@@ -12,10 +12,13 @@ create or replace function game.nlv(p int) returns int language sql immutable se
 -- 研發下一級要多少 [國庫金幣, 國家等級]；沒有這種設施或已經最高級就是 null（和 rpg.js 的 FAC 一致）
 create or replace function game.tech_cost(k text, l int) returns int[] language sql immutable set search_path='' as $$
   select case when l<(f->>2)::int then array[(f->>0)::int*(array[1,3,8])[l+1],(f->>1)::int+l] end
-  from (select '{"market":[400,1,1],"tavern":[400,1,3],"shaft":[500,1,3],"garden":[500,1,3],"hunt":[500,1,3],"kings":[600,1,1],"bank":[900,2,1],"smith":[900,2,3],"armor":[900,2,3],"chapel":[900,2,3],"lib":[900,2,3],"arcane":[1200,2,3],"fort":[1500,3,3],"atower":[1500,3,3]}'::jsonb->k f) q $$;
+  from (select '{"market":[400,1,1],"tavern":[400,1,1],"shaft":[500,1,3],"garden":[500,1,3],"hunt":[500,1,3],"kings":[600,1,1],"bank":[900,2,1],"mend":[500,1,1],"still":[900,2,3],"rune":[900,2,3],"ranch":[900,2,3],"caravan":[900,2,3],"bard":[900,2,3],"smith":[900,2,3],"armor":[900,2,3],"chapel":[900,2,3],"lib":[900,2,3],"arcane":[1200,2,3],"fort":[1500,3,3],"atower":[1500,3,3]}'::jsonb->k f) q $$;
+-- 專屬設施只有對應的國家能研發；裝備國本來就能改外觀，不需要修整鋪
+create or replace function game.tech_ok(k text, spec text) returns boolean language sql immutable set search_path='' as $$
+  select coalesce(case k when 'smith' then 'forge' when 'armor' then 'forge' when 'still' then 'potion' when 'rune' then 'magic' when 'ranch' then 'farm' when 'caravan' then 'trade' when 'bard' then 'quest' end,spec)=spec and not(k='mend' and spec='forge') $$;
 create or replace function game.crown_log(n game.nations) returns jsonb language sql stable set search_path='' as $$
   select coalesce(jsonb_agg(e order by i),'[]') from (select e,i from jsonb_array_elements(n.kings||jsonb_build_array(jsonb_build_object('n',(select name from game.players where id=n.king),'t',to_char(now() at time zone 'Asia/Taipei','YYYY-MM-DD')))) with ordinality x(e,i) order by i desc limit 20) q $$;
-revoke all on function game.may(game.nations,uuid,text), game.nlv(int), game.tech_cost(text,int), game.crown_log(game.nations) from public;
+revoke all on function game.may(game.nations,uuid,text), game.nlv(int), game.tech_cost(text,int), game.tech_ok(text,text), game.crown_log(game.nations) from public;
 CREATE OR REPLACE FUNCTION public.tgj_nation(k text, nid text, act text, a jsonb DEFAULT '{}'::jsonb)
  RETURNS text
  LANGUAGE plpgsql
@@ -98,7 +101,7 @@ declare me uuid:=game.who(k); n game.nations; o uuid; g int; c int[]; d int; i i
     -- 研發設施：每種三級，國家等級要夠
     c:=game.tech_cost(a->>'k',coalesce((n.tech->>(a->>'k'))::int,0)); i:=coalesce((n.tech->>(a->>'k'))::int,0);
     if (a->>'have')::int is distinct from i then return json_build_object('ok',true,'pts',n.pts,'gold',n.gold,'tech',n.tech); end if;
-    if c is null then raise exception 'max'; end if; if game.nlv(n.pts)<c[2] then raise exception 'low_lv'; end if; if n.gold<c[1] then raise exception 'no_gold'; end if;
+    if c is null then raise exception 'max'; end if; if game.tech_ok(a->>'k',n.spec) is not true then raise exception 'bad_spec'; end if; if game.nlv(n.pts)<c[2] then raise exception 'low_lv'; end if; if n.gold<c[1] then raise exception 'no_gold'; end if;
     update game.nations set gold=gold-c[1], tech=tech||jsonb_build_object(a->>'k',i+1) where id=nid returning * into n;
     return json_build_object('ok',true,'pts',n.pts,'gold',n.gold,'tech',n.tech);
   end if;

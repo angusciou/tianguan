@@ -162,19 +162,27 @@ const buildCap=n=>{const v=Rpg.nlv(n),e=8*(n.land?.length||0),x=n.npcx||0;return
 // 國家設施：g 第一級的研發費用、lv 需要的國家等級、max 最高幾級、p 外觀、z 縮放（費用和資料庫的 game.tech_cost 一致）
 const FAC={
  market:{n:"市集",ln:"商業",g:400,lv:1,max:1,p:"market",z:.85,v:"交易",d:()=>"旅行商人和玩家交易所，不必跑回帝墟"},
- tavern:{n:"旅店",ln:"商業",g:400,lv:1,max:3,p:"tavern",z:.46,v:"進入",d:l=>`休息恢復全滿，並販售${["旅人麵包","炭烤獸排","豐收盛宴"].slice(0,l).join("、")}`},
+ tavern:{n:"旅店",ln:"商業",g:400,lv:1,max:1,p:"tavern",z:.46,v:"進入",d:()=>"休息恢復全滿，並販售旅人麵包"},
  bank:{n:"銀行分行",ln:"商業",g:900,lv:2,max:1,p:"bank",z:.66,v:"進入",d:()=>"存錢、領錢和轉帳"},
  shaft:{n:"礦坑",ln:"生產",g:500,lv:1,max:3,p:"shaft",z:.5,v:"進入",m:"ore",d:l=>`國民每天可以領 ${l} 種等級的礦石，各 4 份`},
  garden:{n:"藥草園",ln:"生產",g:500,lv:1,max:3,p:"farm",z:.82,v:"進入",m:"herb",d:l=>`國民每天可以領 ${l} 種等級的藥草，各 4 份`},
  hunt:{n:"獵場小屋",ln:"生產",g:500,lv:1,max:3,p:"cabin",z:.52,v:"進入",m:"hide",d:l=>`國民每天可以領 ${l} 種等級的獸皮，各 4 份`},
- smith:{n:"武器店",ln:"工藝",g:900,lv:2,max:3,p:"smithy",z:.5,v:"進入",d:l=>`打造 ${l} 階以下的武器，另收兩成工本費給國庫`},
- armor:{n:"防具店",ln:"工藝",g:900,lv:2,max:3,p:"forgeh",z:.82,v:"進入",d:l=>`打造 ${l} 階以下的防具和飾品，另收兩成工本費給國庫`},
+ mend:{n:"修整鋪",ln:"工藝",g:500,lv:1,max:1,off:"forge",p:"pawn",z:.46,v:"進入",d:()=>"替自己打造的裝備改名字和外觀，另收兩成工本費給國庫"},
+ smith:{n:"武器店",ln:"專屬",on:"forge",g:900,lv:2,max:3,p:"smithy",z:.5,v:"查看",d:l=>`鍛造坊做的武器品質 +${3*l}%，改造武器的弄壞機率降到 ${10-2*l}%`},
+ armor:{n:"防具店",ln:"專屬",on:"forge",g:900,lv:2,max:3,p:"forgeh",z:.82,v:"查看",d:l=>`鍛造坊做的防具和飾品品質 +${3*l}%，改造時的弄壞機率降到 ${10-2*l}%`},
+ still:{n:"蒸餾室",ln:"專屬",on:"potion",g:900,lv:2,max:3,p:"alchemy",z:.85,v:"查看",d:l=>`煉藥坊煉藥時，有 ${10*l}% 機率多得一瓶`},
+ rune:{n:"符文塔",ln:"專屬",on:"magic",g:900,lv:2,max:3,p:"moonhouse",z:.46,v:"查看",d:l=>`魔力爐附魔失敗時，退回 ${20*l}% 材料`},
+ ranch:{n:"牧場",ln:"專屬",on:"farm",g:900,lv:2,max:3,p:"lodge",z:.42,v:"查看",d:l=>`農莊烹調時，有 ${10*l}% 機率多得一份`},
+ caravan:{n:"商隊驛站",ln:"專屬",on:"trade",g:900,lv:2,max:3,p:"pavil",z:.52,v:"查看",d:l=>`大市集的材料便宜 ${5*l}%`},
+ bard:{n:"說書台",ln:"專屬",on:"quest",g:900,lv:2,max:3,p:"hut",z:.52,v:"查看",d:l=>`完成國內的任務，經驗 +${10*l}%`},
  chapel:{n:"教堂",ln:"神秘",g:900,lv:2,max:3,p:"chapel",z:.4,v:"祈禱",b:1,d:l=>`每天一次，30 分鐘內生命 +${5*l}%、防禦 +${4*l}%`},
  lib:{n:"圖書館",ln:"神秘",g:900,lv:2,max:3,p:"chronicle",z:.58,v:"閱讀",b:1,d:l=>`每天一次，30 分鐘內經驗 +${5*l}%`},
  arcane:{n:"魔法塔",ln:"神秘",g:1200,lv:2,max:3,p:"tower",z:.46,v:"充能",b:1,d:l=>`每天一次，魔力全滿，30 分鐘內攻擊 +${4*l}%`},
  fort:{n:"兵營",ln:"軍事",g:1500,lv:3,max:3,p:"fort",z:.46,v:"查看",d:l=>`戰時守軍和城門守將等級 +${2*l}`},
  atower:{n:"箭塔",ln:"軍事",g:1500,lv:3,max:3,p:"fort2",z:.42,v:"查看",d:l=>`戰時自動射擊五格內的敵人，每次約 ${3*l}% 生命`},
  kings:{n:"王者紀念碑",ln:"榮耀",g:600,lv:1,max:1,p:"statue2",z:1,v:"閱讀",d:()=>"刻著歷任國王的名字和交出王位的日期"}};
+// on：只有這種國家能蓋；off：這種國家不能蓋（和資料庫的 game.tech_ok 一致）
+const facOk=(k,spec)=>{const f=FAC[k];return!!f&&(!f.on||f.on===spec)&&f.off!==spec};
 const facCost=(k,l)=>FAC[k]&&l<FAC[k].max?[FAC[k].g*[1,3,8][l],FAC[k].lv+l]:null;
 // 官職，需與資料庫 game.may 一致
 const ROLES={pm:{n:"宰相",d:"除了任免大臣，國王能決定的事都能辦",a:"build war tax invest open scenes clear land npc tech flag"},gen:{n:"大將軍",d:"宣戰、建造",a:"build war"},int:{n:"內政大臣",d:"建造、研發、國土、場景、國民的建造權限、動用國庫建設",a:"build scenes open clear land npc tech invest"},fin:{n:"財政大臣",d:"稅率、研發、建造、動用國庫建設",a:"build tax invest tech"}};
