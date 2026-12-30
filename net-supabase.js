@@ -41,6 +41,7 @@ let R=null;async function room(){if(R)return R;let st={},ch=null,z="",live=false
  // slow：被伺服器斷過線，代表全部加起來太多了，大家各自放慢，沒再斷線就每三分鐘恢復一些
  return R={get gap(){const n=ps.size+1;if(slow>1&&Date.now()-slowT>18e4)slow=Math.max(1,slow/1.5),slowT=Date.now();return Math.max(1200,Math.min(24000,n*n*(z==="pk"?22:36)))*slow},get slow(){return slow},id,cast:o=>cast({t:"ev",...o}),onEvent(f){onEv=f},async presence(p){st={...st,...p};for(const k in st)if(st[k]===null)delete st[k];if(p.say){clearTimeout(say);say=setTimeout(()=>{delete st.say},5000)}if(st.z!==z)move(st.z||"");else tell("st")},onPeers(f){cb=f;out()}}}
 const trade={sell:(id,item,price)=>rpc("tgj_trade_sell",{k:key,tid:id,item,price}),list:()=>rpc("tgj_trades",{k:key}),buy:(id,price)=>rpc("tgj_trade_buy",{k:key,tid:id,price}),cancel:id=>rpc("tgj_trade_cancel",{k:key,tid:id}),ack:ids=>rpc("tgj_trade_ack",{k:key,ids})};
+const auc=(act,a={})=>rpc("tgj_auc",{k:key,act,a});
 const build={get:nid=>rpc("tgj_build_get",{nid}),put:(nid,d)=>rpc("tgj_build_put",{k:key,nid,d})},questDone=(nid,a,qid)=>rpc("tgj_quest_done",{k:key,nid,a,qid}),questLog=()=>rpc("tgj_quest_log",{k:key});
 const war=async(nid,act,a={})=>{const r=await rpc("tgj_war",{k:key,nid,act,a});ping();watchAll.now?.();return r};
 const bank={get:()=>rpc("tgj_bank",{k:key}),who:a=>rpc("tgj_bank_who",{k:key,a}),op:o=>rpc("tgj_bank_op",{k:key,op:o.id,act:o.act,amt:o.amt,dest:o.to,note:o.note})};
@@ -58,4 +59,4 @@ const guard={min:0,wait:null,back:null};
 const put1=async(slot,o)=>{if(!ok)return true;try{const r=await rpc("tgj_save",{k:key,slot,data:o});guard.min=r?.wait|0;if(r?.rej)guard.back?.(r.hero);else if(guard.min)guard.wait?.(guard.min);return!r?.rej&&!guard.min}catch(e){return false}};let sv=null,sw=null;
 const savePriv=(slot,o)=>{if(!sv)return sv=put1(slot,o).finally(()=>{sv=null});return sw||(sw=sv.then(()=>{sw=null;return savePriv(slot,o)}))},loadPriv=async s=>first?.[s]||null;
 return{refresh:()=>watchAll.now?.(),login,forget,account,get acc(){return first?.acc},get signed(){return!!key},
- trade,build,give,flags,world,war,bank,social,guild,pk,party,pchat,realm,questDone,questLog,room,nation,watchAll,savePriv,loadPriv,guard,get myNation(){return first?.nation??null},get uid(){return me}}})();
+ trade,auc,build,give,flags,world,war,bank,social,guild,pk,party,pchat,realm,questDone,questLog,room,nation,watchAll,savePriv,loadPriv,guard,get myNation(){return first?.nation??null},get uid(){return me}}})();

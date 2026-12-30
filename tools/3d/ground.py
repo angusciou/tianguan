@@ -89,6 +89,25 @@ R['swamp']=compose('swamp',lambda:grass((38,42,24),(56,50,32)),lambda:rough((66,
 R['n0']=compose('n0',G1,lambda:cobble((124,112,94)),lambda:paving((138,120,104),24,2))
 R['n1']=compose('n1',lambda:grass((52,68,26),(88,84,36)),lambda:paving((128,116,104),16,2),lambda:paving((132,74,60),16,3))
 R['n2']=compose('n2',lambda:rough((186,196,212),(222,230,240),.022,80),lambda:cobble((136,140,152)),lambda:paving((186,184,190),32,1))
+if 'high' in sys.argv:
+    Z0=lambda:(np.zeros_like(MASK['forest'][0]),np.zeros_like(MASK['forest'][1]),0)
+    def crack(b,c1,c2,w=.05,sc=95):
+        f=fbm(sc,6);z=np.clip(fbm(210,3)*1.3+.1,0,1);c=np.clip(1-np.abs(f)/w,0,1)*z;h=np.clip(1-np.abs(f)/.28,0,1)*z
+        return b*(1-.4*h[...,None])+np.array(c1,np.float32)*h[...,None]*.8+np.array(c2,np.float32)*c[...,None]
+    def pool(b,c,lim=.75):
+        f=fbm(150,5);p=np.clip((f-lim)*6,0,1)[...,None];w=np.array(c,np.float32)*(1+fbm(12,3)*.07)[...,None];e=np.clip(1-np.abs(p-.5)*2,0,1);return (b*(1-p)+w*p)*(1+e*.3)
+    J={'wcanyon':lambda:rough((104,62,58),(142,92,72),.16,80),
+       'wlake':lambda:pool(crack(rough((58,84,96),(92,122,130),.1,70),(20,60,70),(120,220,230),.03,120),(26,92,116),.6),
+       'wtomb':lambda:paving((92,88,102),30,2,k=.8)*np.clip(1+fbm(120,5)*.16,.6,1.3)[...,None],
+       'wridge':lambda:crack(rough((62,42,38),(94,62,50),.18,55),(110,30,4),(255,140,40),.045,80),
+       'wsky':lambda:paving((168,176,206),36,1,k=.7)*np.clip(1+fbm(150,5)*.07,.8,1.2)[...,None]*(1-np.clip(fbm(130,5)*.5-.1,0,.55)[...,None])+np.array((214,224,244),np.float32)*np.clip(fbm(130,5)*.5-.1,0,.55)[...,None]*0+np.array((196,206,232),np.float32)*np.clip(fbm(160,5)*.4-.05,0,.4)[...,None]*.55}
+    ims=[]
+    for k,f in J.items():
+        if len(sys.argv)>2 and k not in sys.argv: continue
+        MASK[k]=Z0();o=compose(k,f,dirt,None);ims.append(Image.fromarray(o.astype(np.uint8)).resize((1024,512)));print(k,flush=True)
+    c=Image.new('RGB',(2048,1536))
+    for i,m in enumerate(ims):c.paste(m,(i%2*1024,i//2*512))
+    c.save('ghigh.png');sys.exit()
 for n in('wforest','wplain','wautumn','wrock','wdesert','wswamp','wsnow'): MASK[n]=(np.zeros_like(MASK['forest'][0]),np.zeros_like(MASK['forest'][1]),0)
 R['wforest']=compose('wforest',lambda:grass((30,52,20),(48,70,28)),dirt,None)
 R['wplain']=compose('wplain',lambda:grass((48,74,26),(78,92,40)),dirt,None)

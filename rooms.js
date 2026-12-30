@@ -111,6 +111,11 @@ const WBLD={
  swamp:[{n:"漁夫的高腳屋",spr:"hut",k:"hut"},{n:"沉沒的墓室",spr:"crypt",foe:"crypt"},{n:"走私客的據點",spr:"fort",foe:"bandit",man:["走私客",13,"走私頭子",12]}],
  cave:[{n:"獵龍人的帳篷",spr:"pavil",k:"camp"},{n:"龍巢側室",spr:"shaft",foe:"lair"}],
  hell:[{n:"獄卒哨塔",spr:"fort2",foe:"lair"},{n:"亡魂墓室",spr:"crypt",foe:"crypt"},{n:"燒黑的禮拜堂",spr:"chapel",k:"ash",lay:"chapel"}],
+ dusk:[{n:"懸崖上的匪寨",spr:"fort",foe:"bandit",man:["峽谷盜匪",-27,"寨主",-27]},{n:"石像鬼的巢",spr:"shaft",foe:"lair"}],
+ lake:[{n:"沉了一半的哨塔",spr:"fort2",foe:"crypt",man:["溺水騎士",-31,"溺水的隊長",-31]},{n:"結晶洞",spr:"shaft",foe:"shaft"}],
+ tomb:[{n:"無名者的墓室",spr:"crypt",foe:"crypt"},{n:"誦經堂",spr:"chapel",foe:"crypt",man:["無面修女",-35,"領唱的修女",-35]}],
+ ridge:[{n:"燒紅的哨塔",spr:"fort2",foe:"lair"},{n:"岩漿礦坑",spr:"shaft",foe:"shaft"}],
+ sky:[{n:"衛士營房",spr:"fort",foe:"lair",man:["天界衛士",-41,"衛士長",-41]},{n:"星蝕的墓室",spr:"crypt",foe:"crypt",man:["星蝕之影",-43,"更深的影子",-43]}],
  moon:[{n:"牧場小屋",spr:"cabin",k:"moon",lay:"cabin"}],
  hub:[{n:"路邊農舍",spr:"cabin",k:"dorm",lay:"cabin"}]
 };

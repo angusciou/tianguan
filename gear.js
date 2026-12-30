@@ -86,15 +86,18 @@ const G1={
  look:o=>{const l=Array.isArray(o?.lk)?o.lk.map(x=>x|0):null;return l&&l[0]>=0&&l[0]<=G1.looks(GEAR[o.k]?o.k:"w")&&TINT[l[1]]&&GLOW[l[2]]&&(l[0]||l[1]||l[2])?l:null},
  pic:o=>{const l=o.t?G1.look(o):null;return l&&(l[0]||l[1])?(!l[0]?"i"+G1.icon(o):o.k==="w"?"a"+(l[0]-1):"i"+G1.icons(o.k)[l[0]-1])+"."+l[1]:G1.icon(o)},lore:o=>G1.of(o).names[o.t-1][1],icon:o=>G1.of(o).i+o.t-1,
  // q 是品質（百分比，沒有就是 100）；只放大加成，不放大斧頭的防禦懲罰
- val:(o,v)=>v*o.t*(v>0?(o.q||100)/100:1),num:(k,x)=>{const p=k==="crit"||k==="spd";return Math.round(Math.abs(x)*(p?1000:10))/10+(p?"%":"")},
- stat:o=>Object.entries(G1.of(o).st).map(([k,v])=>`${STN[k]} ${v<0?"−":"+"}${G1.num(k,G1.val(o,v))}`).join("、"),
+
+ // l 是裝備等級，也就是可以裝備的等級；沒有 l 的是舊裝備，照階級換算。10 級以後每級讓攻擊、防禦、生命、魔力多 3%
+ lv:o=>o.l>0?o.l:2*o.t-1,pw:(o,k)=>k==="crit"||k==="spd"?1:1+Math.max(0,(o.l||0)-10)*.03,
+ val:(o,v,k)=>v*o.t*(v>0?(o.q||100)/100:1)*G1.pw(o,k),num:(k,x)=>{const p=k==="crit"||k==="spd";return Math.round(Math.abs(x)*(p?1000:10))/10+(p?"%":"")},
+ stat:o=>Object.entries(G1.of(o).st).map(([k,v])=>`${STN[k]} ${v<0?"−":"+"}${G1.num(k,G1.val(o,v,k))}`).join("、"),
  // 打造前只知道範圍；lo 是升級時的保底品質
- range:(o,lo=QMIN)=>Object.entries(G1.of(o).st).map(([k,v])=>{const f=q=>G1.num(k,G1.val({...o,q},v));return`${STN[k]} ${v<0?"−"+f(100):`+${f(lo)}～${f(QMAX)}`}`}).join("、"),
+ range:(o,lo=QMIN,l=[o.l,o.l])=>Object.entries(G1.of(o).st).map(([k,v])=>{const f=(q,l)=>G1.num(k,G1.val({...o,q,l},v,k));return`${STN[k]} ${v<0?"−"+f(100,l[1]):`+${f(lo,l[0])}～${f(QMAX,l[1])}`}`}).join("、"),
  grade:q=>q>QMAX?["曠世","#ff9ae4"]:q>=122?["完美","#ffb03a"]:q>=112?["精良","#7ab8ff"]:q>=95?["普通","#e8dfc8"]:["粗糙","#b0a490"],
  // 身上的裝備：武器與護甲沿用舊存檔的 h.w、h.a，其他部位在 h.eq
  on:(h,k)=>k==="w"||k==="a"?h[k]:h.eq?.[k]||{t:0},
  set(h,k,o){if(k==="w"||k==="a")h[k]=o;else{h.eq=h.eq||{};if(o.t)h.eq[k]=o;else delete h.eq[k]}},
- sum(h,s){let n=0;for(const k in GEAR){const o=G1.on(h,k);if(o.t)n+=G1.val(o,G1.of({k,...o}).st[s]||0)}if(s==="mp")for(const[k,r]of G1.afx(h.w))if(k==="arcane")n+=G1.av(k,r,h.w.t);return n}};
+ sum(h,s){let n=0;for(const k in GEAR){const o=G1.on(h,k);if(o.t)n+=G1.val(o,G1.of({k,...o}).st[s]||0,s)}if(s==="mp")for(const[k,r]of G1.afx(h.w))if(k==="arcane")n+=G1.av(k,r,h.w.t);return n}};
 // 材料與消耗品的說明：[說明, 取得方式, 用途]
 const LORE={
  ore:["帶著鐵鏽味的礦石，敲開能看見細小的銀線。","龍脊礦山的礦脈、哥布林、商貿之國","打造一、二階的武器、護甲、盾牌與戒指，也能精煉成寒鐵"],

@@ -98,7 +98,7 @@ function spider(o){const g=G(),m=M('fur',o.c,2),d=M(o.sc?'scale':'skin',o.c2||o.
  g.userData.pose=(an,t)=>{const q=Math.sin(t*6.283);for(const[l,a,p]of L){l.rotation.y=a+(an==='walk'?q*p*.22:0);l.rotation.z=an==='dead'?p*0:0}b.position.y=an==='dead'?.12:.24;b.rotation.x=an==='attack'?(t<.5?-.35:.2):0;b.position.z=an==='attack'?(t<.5?-.05:.15):0;g.rotation.z=an==='dead'?Math.PI:0;if(an==='dead')g.position.y=.32;else g.position.y=0};if(o.size)g.scale.setScalar(o.size);return g}
 function flyer(o){const g=G(),b=G();b.position.y=.85;g.add(b);const W=[];if(o.bee){for(let i=0;i<5;i++)add(b,sph(.15-Math.abs(i-1.5)*.02,14),M('fur',i%2?'#1d1712':'#e0a428',2),0,-i*.035,.12-i*.1).scale.set(1,.95,.62);add(b,sph(.1,12),M('fur','#2a2018'),0,.03,.25);add(b,cone(.025,.14,6),M('metal','#222'),0,-.18,-.42,-1.9);for(const s of[-1,1])add(b,sph(.045,8),M('metal','#40100c'),s*.06,.05,.31)}
  else{add(b,sph(.15,14),M('fur',o.c,2),0,0,0).scale.set(1,1.15,1);add(b,sph(.1,12),M('fur',o.c,2),0,.16,.08);for(const s of[-1,1]){add(b,cone(.05,.18,8),M('skin','#6a4a44'),s*.07,.3,.06,0,0,-s*.2);add(b,sph(.016,6),glow('#ff3a1c',1.4),s*.04,.18,.17);add(b,cone(.012,.05,5),M('skin','#fff'),s*.025,.1,.18,3.14)}}
- for(const s of[-1,1]){const w=G();w.position.set(s*.08,.1,0);b.add(w);const sh=new T.Shape();if(o.bee){sh.ellipse(.26,0,.27,.1,0,7)}else{sh.moveTo(0,.05);sh.lineTo(.3,.24);sh.lineTo(.74,.1);sh.quadraticCurveTo(.56,.02,.55,-.16);sh.quadraticCurveTo(.38,-.04,.3,-.2);sh.quadraticCurveTo(.15,-.05,0,-.12)}add(w,new T.ShapeGeometry(sh,8),o.bee?new T.MeshStandardMaterial({color:'#dfeaf4',transparent:true,opacity:.6,side:2}):M('skin','#54382f',2,{side:2}),0,0,0,o.bee?-1.2:-.25,s<0?Math.PI:0,0);W.push([w,s])}
+ for(const s of[-1,1]){const w=G();w.position.set(s*.08,.1,0);b.add(w);const sh=new T.Shape();if(o.bee){sh.ellipse(.26,0,.27,.1,0,7)}else{sh.moveTo(0,.05);sh.lineTo(.3,.24);sh.lineTo(.74,.1);sh.quadraticCurveTo(.56,.02,.55,-.16);sh.quadraticCurveTo(.38,-.04,.3,-.2);sh.quadraticCurveTo(.15,-.05,0,-.12)}add(w,new T.ShapeGeometry(sh,8),o.bee?new T.MeshStandardMaterial({color:'#dfeaf4',transparent:true,opacity:.6,side:2}):M('skin',o.wing||'#54382f',2,{side:2,...(o.wing?{emissive:o.wing,emissiveIntensity:.35}:{})}),0,0,0,o.bee?-1.2:-.25,s<0?Math.PI:0,0);W.push([w,s])}
  g.userData.pose=(an,t)=>{const q=Math.sin(t*6.283);for(const[w,s]of W)w.rotation.z=s*(an==='dead'?-.4:q*.7+.15);b.position.y=an==='dead'?.12:.85+q*.05;b.position.z=an==='attack'&&t>=.5?.25:0;b.rotation.x=an==='attack'?.4:0};return g}
 function snake(o){const g=G(),m=M('scale',o.c,3),P=G();g.add(P);let hold;const mk=(an,t)=>{if(hold)P.remove(hold);hold=G();P.add(hold);const q=an==='walk'?t*6.283:0,lift=an==='dead'?.06:an==='attack'?(t<.5?.95:.62):.8,fz=an==='attack'&&t>=.5?.75:.34;const pts=[];for(let i=0;i<7;i++)pts.push([Math.sin(i*1.25+q)*.24*(1-i*.05),.1,-1+i*.17]);if(an==='dead')pts.push([.1,.09,.25],[-.05,.09,.5]);else pts.push([0,.28,.16],[0,lift*.75,.06],[0,lift,fz*.7]);tube(pts,.03,.1,m,hold,50);const e=pts.at(-1),h=G();h.position.set(...e);hold.add(h);add(h,sph(.13,14),m,0,.02,.08).scale.set(1,.62,1.45);if(o.hood&&an!=='dead'){const H=add(h,sph(.24,16),M('scale',o.hood,2),0,-.14,-.05);H.scale.set(1,1.15,.24)}for(const s of[-1,1]){add(h,sph(.024,8),glow(o.eye||'#ffe04a',1.3),s*.07,.07,.17);add(h,cone(.014,.09,5),M('skin','#fff'),s*.04,-.07,.22,3.14)}};g.userData.pose=mk;return g}
 function hydra(){const g=G(),m=M('scale','#3f7a44',3),bl=M('scale','#a8a868',2),b=G();b.position.y=.62;g.add(b);add(b,sph(.55,20),m,0,.05,-.1).scale.set(1,.85,1.35);add(b,sph(.46,16),bl,0,-.08,.15).scale.set(.9,.75,1);const L=[];for(const[x,z]of[[-1,1],[1,1],[-1,-1],[1,-1]]){const l=G();l.position.set(x*.42,-.05,z*.4-.05);b.add(l);add(l,cap(.15,.28),m,0,-.2,0);add(l,sph(.17,10),m,0,-.48,.06).scale.set(1,.5,1.3);for(let i=-1;i<2;i++)add(l,cone(.03,.1,6),M('skin','#e8dcb0'),i*.08,-.52,.25,1.57);L.push([l,x*z])}
@@ -150,7 +150,32 @@ export const MOBS=()=>[quad({c:'#7c7c84',c2:'#55555e',tail:1,ear:.15,size:1.12})
  quad({c:'#5a2c26',c2:'#38201e',b:1.05,h:.62,len:1.15,mane:'#ff4a14',tail:1,tusk:1,ear:.2,sn:1.1,snl:1.35,eye:'#ff3a1a',size:1.12}),
  human({skinM:M('skin','#2a1e24'),robe:'#4a3646',cloth:'#4a3646',hem:'#8a2a1c',hat:'hood',hoodC:'#3a2a38',wideSleeve:1,weapon:'halberd',trim:new T.MeshStandardMaterial({color:'#ff5a1a',emissive:'#ff4a10',emissiveIntensity:1.6}),size:.88}),
  demon({skinM:M('skin','#6a2418',2),body:M('metal','#6a4c48'),leg:M('metal','#5c4240'),boot:M('metal','#4a3634'),metal:M('metal','#8a6058'),wide:1.5,size:1.12,mane:'#c8521a',mane2:'#7a1c10',cape:'#4a0e0c',weapon:'great',core:1,ws:1.05,hk:1.35,wing:'#6a1814'}),
- cow()];
+ cow(),
+ // 25-28 暮影峽谷
+ quad({c:'#2c2838',c2:'#1c1926',b:1.05,h:.56,len:1.25,tail:1,ear:.13,sn:1.05,snl:.9,eye:'#8cff6a',size:1.15}),
+ demon({skinM:M('stone','#8a8690',2),body:M('stone','#7c7884',2),leg:M('stone','#74707c',2),boot:M('stone','#5c5864',2),fore:M('stone','#8a8690',2),sleeve:M('stone','#7c7884',2),wing:'#6a6674',horn:'#a8a4ac',eye:'#ffb03a',size:.86,ws:.72,hk:.8,ears:1}),
+ human({hair:'#2a1c16',cloth:'#6a3a2a',pants:'#3a2c2a',belt:'#c89a3a',cape:'#4a2430',hat:'hood',hoodC:'#5a2a30',weapon:'sword',skin:'#c0906a',boot:M('fur','#3a2a20',1)}),
+ demon({skinM:M('skin','#8c7c98',2),body:M('metal','#2c2436'),leg:M('metal','#241e2e'),boot:M('metal','#1c1826'),metal:M('metal','#4a3a5c'),trim:M('metal','#d98a3a'),wide:1.18,size:1.2,cape:'#7a2a3c',weapon:'halberd',ws:1.05,hk:1.2,wing:'#4a2448',eye:'#ff8a3a',horn:'#d8a86a'}),
+ // 29-32 沉晶湖
+ spider({sc:1,c:'#5aa8c8',c2:'#4a98bc',size:1.35}),
+ snake({c:'#2a7484',hood:'#6ad8d0',eye:'#eaffff'}),
+ human({skinM:M('skin','#7aa4a0',2),body:M('metal','#4c6c74'),leg:M('metal','#3c5a62'),boot:M('metal','#2e4a52'),metal:M('metal','#6a929a'),hat:'plume',weapon:'spear',shield:'#3a7a80',shieldK:'metal',kite:1,wide:1.08,cape:'#1e4a50'}),
+ dragon({c:'#1f5f80',belly:'#a8dcd8',wing:'#2f9ab0',horn:'#e8f4f0',spike:'#8ae0e0',eye:'#c8ffff',size:.6,span:.78}),
+ // 33-36 安魂神殿
+ human({skinM:M('skin','#d8cfb4'),body:M('skin','#c8bfa4'),leg:M('skin','#cfc6aa'),boot:M('skin','#d8cfb4'),robe:'#4c3a68',cloth:'#4c3a68',hem:'#c8a04a',wide:.8,wideSleeve:1,hat:'hood',hoodC:'#3c2c54',weapon:'staff',orb:'#6cff9a'}),
+ quad({c:'#9a98a0',c2:'#7c7a84',b:1.35,h:.52,len:1.05,mane:'#6c6a76',ear:.1,eye:'#6ac8ff',sn:1.15,snl:.8,size:1.1}),
+ human({skinM:M('skin','#e8e4e0',1),cloth:'#1c1a22',robe:'#1c1a22',hem:'#e8e4e0',wideSleeve:1,hat:'hood',hoodC:'#141218',belt:'#b8b0a8',weapon:'mace'}),
+ human({skinM:M('skin','#d8cfb4'),body:M('metal','#8a6a2c'),leg:M('skin','#cfc6aa'),metal:M('metal','#d9a83c'),robe:'#5a1c3c',cloth:'#5a1c3c',hem:'#e8c05a',trim:M('metal','#e8c05a'),wideSleeve:1,cape:'#38102a',hat:'crown',weapon:'staff',orb:'#c05aff',size:1.36,wide:1.12}),
+ // 37-40 焰脊
+ quad({c:'#5c2418',c2:'#34140e',b:1.3,h:.36,len:1.45,mane:'#ff8a2a',tail:1,ear:.03,sn:1.35,snl:1.35,eye:'#ffe04a',tusk:1}),
+ human({skinM:M('stone','#3a3234',2),body:M('stone','#3a3234',2),leg:M('stone','#2e282a',2),boot:M('stone','#241f20',2),metal:M('stone','#4a4042',2),trim:glow('#ff6a1a',2.2),wide:1.6,size:1.02,hat:'helm',weapon:'axe'}),
+ flyer({c:'#d85a1c',wing:'#ff7a20'}),
+ dragon({c:'#a02a18',belly:'#f0b448',wing:'#d8501c',horn:'#2c1c18',spike:'#ffb03a',eye:'#ffff9a',size:.62,span:.82}),
+ // 41-44 天穹神域
+ human({hair:'#f0e8d0',long:1,cloth:'#f4f0e4',body:M('metal','#e8e4dc'),leg:M('metal','#d8d4cc'),boot:M('metal','#e0b04a'),metal:M('metal','#f0ece4'),trim:M('metal','#e0b04a'),skirt:'#7a9ad8',cape:'#dce8f8',hat:'halo',weapon:'spear',shield:'#e0b04a',shieldK:'metal',skin:'#f0d4b8'}),
+ quad({c:'#f0ece4',c2:'#dcd4c8',b:1.4,h:.6,len:1.12,mane:'#f0c860',wings:'#e8f0fa',tail:1,ear:.08,eye:'#6ac8ff'}),
+ demon({skinM:M('skin','#1c1c3c',2,{emissive:'#2a2a8a',emissiveIntensity:.35}),body:M('skin','#16162e',2),leg:M('skin','#16162e',2),boot:M('skin','#101024',2),fore:M('skin','#1c1c3c',2),sleeve:M('skin','#16162e',2),trim:glow('#8a9aff',1.8),wing:'#2c2c6a',horn:'#a8b4ff',eye:'#e0e8ff',size:.9,ws:.75,hk:.9,weapon:'sword'}),
+ demon({hair:'#e8e4f0',long:1,skin:'#d8c8d0',cloth:'#1a1626',body:M('metal','#1e1a2a'),leg:M('metal','#1a1626'),boot:M('metal','#141020'),metal:M('metal','#2c2640'),trim:glow('#ffd24a',1.6),cape:'#f0c040',hat:'crown',weapon:'great',size:1.25,wide:1.1,ws:1.12,hk:.25,wing:'#e8c050',eye:'#fff0a0',horn:'#e8c050'})];
 // ---------- 建築與景物
 const st=(c='#9c948c',k=1)=>M('stone',c,k),wood=(c='#7a5230')=>M('wood',c,1),tile=(c)=>M('tile',c,1);
 function wall(g,w,h,d,m,x=0,y=0,z=0){return add(g,uvBox(w,h,d,.55),m,x,y+h/2,z)}

@@ -8,7 +8,7 @@ const MBASE=["ore","herb","hide","crystal"];for(const k in ITEMS)if(k!=="star")O
 // 第 t 階的東西要用第幾階的材料：[主要材料, 其他材料]，每一階的組合都不同
 const MGR=[0,[1,1],[1,2],[2,2],[2,3],[3,3]],mgr=(k,g)=>k==="star"||g<2?k:k+g,NOMAT=()=>Object.fromEntries(Object.keys(ITEMS).map(k=>[k,0]));
 // 各地採得到的材料，和當地寶箱的材料階級
-const NODES={hub:["herb"],forest:["herb","herb","hide"],mine:["ore"],desert:["crystal2","ore2"],swamp:["herb2","hide2"],cave:["crystal3","ore3"],cave2:["crystal3","ore3"],cave3:["crystal3","herb3"],hell:["herb3","crystal3"],moon:["herb2","crystal"],pk:["ore2","herb2","crystal2"]},ZGR={desert:2,swamp:2,pk:2,cave:3,cave2:3,cave3:3,cave4:3,hell:3};
+const NODES={hub:["herb"],forest:["herb","herb","hide"],mine:["ore"],desert:["crystal2","ore2"],swamp:["herb2","hide2"],cave:["crystal3","ore3"],cave2:["crystal3","ore3"],cave3:["crystal3","herb3"],hell:["herb3","crystal3"],dusk:["hide3","ore3"],lake:["crystal3","herb3"],tomb:["crystal3","ore3"],ridge:["ore3","hide3"],sky:["crystal3","herb3","ore3"],moon:["herb2","crystal"],pk:["ore2","herb2","crystal2"]},ZGR={desert:2,swamp:2,pk:2,cave:3,cave2:3,cave3:3,cave4:3,hell:3,dusk:3,lake:3,tomb:3,ridge:3,sky:3};
 const ZONES={
  hub:{n:"天冠墟廣場",lv:"公共城鎮"},
  forest:{n:"銀溪林",lv:"等級 1–3・首領 8 級在東北外圍",mobs:[0,1,2,3],node:"herb"},
@@ -21,24 +21,34 @@ const ZONES={
  cave3:{n:"龍窟三層",lv:"迷宮・等級 32 以上",mobs:[17,18,21],deep:1,base:32},
  cave4:{n:"龍神寢宮",lv:"龍窟最下層・龍神派洛克 55 級",mobs:[],deep:1,base:55},
  hell:{n:"灰燼地獄",lv:"等級 22–27・首領巴爾巴斯 40 級在東北外圍",mobs:[20,21,22],node:"crystal"},
+ // 高等區：怪物等級固定，不會跟著主角變
+ dusk:{n:"暮落峽谷",lv:"等級 28–40・首領 45 級在東北外圍",mobs:[25,26,27],node:"hide",hi:1},
+ lake:{n:"沉晶湖",lv:"等級 40–52・首領 58 級在西南外圍",mobs:[29,30,31],node:"crystal",hi:1},
+ tomb:{n:"安魂神殿",lv:"等級 52–64・首領 70 級在東南外圍",mobs:[33,34,35],node:"crystal",hi:1},
+ ridge:{n:"焚脊山脈",lv:"等級 64–78・首領 85 級在西北外圍",mobs:[37,38,39],node:"ore",hi:1},
+ sky:{n:"天穹神域",lv:"等級 80–96・首領 100 級在東北外圍",mobs:[41,42,43],node:"crystal",hi:1},
  moon:{n:"月神谷",lv:"永夜的山谷",mobs:[],node:"herb"},
  pk:{n:"斷劍島",lv:"玩家對戰區・10 級以上",mobs:[],node:"crystal"},
  acad:{n:"白塔醫科學院",lv:"鏡中的臺北"},
  home:{n:"我的小屋",lv:"私人住所"}
 };
 // 首領的地盤：離傳送陣最遠的外圍。[區域, 怪物編號]
-const BOSSAT={"w:forest,2,-1":3,"w:mine,-2,1":7,"w:desert,2,1":11,"w:swamp,-2,-1":15,"w:hell,2,-2":23,cave4:19};
+const BOSSAT={"w:forest,2,-1":3,"w:mine,-2,1":7,"w:desert,2,1":11,"w:swamp,-2,-1":15,"w:hell,2,-2":23,cave4:19,"w:dusk,2,-2":28,"w:lake,-2,2":32,"w:tomb,2,2":36,"w:ridge,-2,-2":40,"w:sky,2,-2":44};
 for(const k in NODES)if(ZONES[k])ZONES[k].node=NODES[k];
 // 打怪的經驗與金幣倍率，整體節奏由這兩個數字調整
 const XPK=.6,GDK=.5;
 // 每區最後一隻是首領
-const MOBS=[["灰狼",1,"hide"],["野豬",2,"hide"],["毒蜂",3,"herb"],["林中巨熊",8,"hide2",1],["哥布林",4,"ore"],["紅背蛛",5,"hide"],["洞窟蝠",6,"crystal"],["守墟鐵魔像",16,"ore2",1],["沙蠍",7,"hide2"],["枯骨戰士",8,"ore2"],["流焰",10,"crystal2"],["獅蠍王",25,"hide3",1],["沼蛙",11,"herb2"],["泥沼屍",13,"hide2"],["魔蝰",15,"crystal2"],["五首沼龍",35,"crystal3",1],["幼龍",15,"hide3"],["熔岩獸",16,"ore3"],["龍裔戰士",18,"crystal3"],["龍神派洛克",22,"star",1],["地獄小鬼",22,"herb3"],["獄火犬",24,"hide3"],["鎖鏈亡魂",27,"crystal3"],["守門者巴爾巴斯",40,"star",1],["月谷乳牛",1,"hide"]]
- .map(([n,l,drop,boss],i)=>({n,l,drop,boss:!!boss,i,hp:Math.round((18+10*l)*(boss?3.2:1)),atk:Math.round((4+2.3*l)*(boss?1.4:1)),xp:Math.round((8+5*l)*(boss?4:1)*XPK),g:Math.max(1,Math.round((2+2*l)*(boss?4:1)*GDK))}));
+// 30 級以上的怪更耐打、打得更痛，經驗和金幣也更多
+const mobN=(l,b)=>{const e=Math.max(0,l-30);return{hp:Math.round((18+10*l)*(1+e*.02)*(b?3.2:1)),atk:Math.round((4+2.3*l)*(1+e*.03)*(b?1.4:1)),xp:Math.round((8+5*l)*(1+e*.025)*(b?4:1)*XPK),g:Math.max(1,Math.round((2+2*l)*(1+e*.01)*(b?4:1)*GDK))}};
+const MOBS=[["灰狼",1,"hide"],["野豬",2,"hide"],["毒蜂",3,"herb"],["林中巨熊",8,"hide2",1],["哥布林",4,"ore"],["紅背蛛",5,"hide"],["洞窟蝠",6,"crystal"],["守墟鐵魔像",16,"ore2",1],["沙蠍",7,"hide2"],["枯骨戰士",8,"ore2"],["流焰",10,"crystal2"],["獅蠍王",25,"hide3",1],["沼蛙",11,"herb2"],["泥沼屍",13,"hide2"],["魔蝰",15,"crystal2"],["五首沼龍",35,"crystal3",1],["幼龍",15,"hide3"],["熔岩獸",16,"ore3"],["龍裔戰士",18,"crystal3"],["龍神派洛克",22,"star",1],["地獄小鬼",22,"herb3"],["獄火犬",24,"hide3"],["鎖鏈亡魂",27,"crystal3"],["守門者巴爾巴斯",40,"star",1],["月谷乳牛",1,"hide"],["夜行豹",28,"hide3"],["岩翼石像鬼",31,"ore3"],["峽谷盜匪",34,"hide3"],["暮王薩迦",45,"star",1],["晶殼蠍",40,"crystal3"],["湖妖",43,"herb3"],["溺水騎士",46,"ore3"],["千年湖蛟",58,"star",1],["骸骨祭司",52,"crystal3"],["守陵石犬",55,"ore3"],["無面修女",58,"herb3"],["不眠的大祭司",70,"star",1],["火鬃蜥",64,"hide3"],["熔岩巨人",68,"ore3"],["焰翼妖",72,"herb3"],["焚天龍烏拉",85,"star",1],["天界衛士",80,"ore3"],["雲獅",84,"hide3"],["星蝕之影",88,"crystal3"],["天冠之影",100,"star",1]]
+ .map(([n,l,drop,boss],i)=>({n,l,drop,boss:!!boss,i,...mobN(l,boss)}));
 // 龍洞之主：血量由在場玩家共同削減。team 是破除結界需要的人數，share 是每人最多能計入的傷害比例
 Object.assign(MOBS[19],{raid:1,reach:3.4,l:55,hp:48000,atk:420,fire:700,xp:6000,g:3000,team:2,share:.75});
 // 地獄之主：住在熔獄王座，會放火圈，一個人也能挑戰
 MOBS[24].pet=1;
 Object.assign(MOBS[23],{king:1,reach:2.2,hp:7500,atk:270,fire:460,xp:2400,g:800});
+// 高等區的首領：守在自己的地盤，會放火圈
+for(const[i,hp,atk,fire,xp,g]of[[28,9500,360,560,3600,1200],[32,17000,560,820,7000,1800],[36,28000,820,1150,12000,2600],[40,45000,1180,1600,20000,3600],[44,75000,1650,2200,34000,5200]])Object.assign(MOBS[i],{king:1,reach:2.2,hp,atk,fire,xp,g});
 const ENCH={flame:{n:"烈焰",s:"攻擊 +",p:8},drain:{n:"吸血",s:"傷害轉為生命 ",p:4},ward:{n:"守護",s:"受到傷害 −",p:5}};
 // 五種立國方向；buff 為國民每級享有的加成
 const SPECS={
@@ -83,7 +93,14 @@ const MAIN=[
  {n:"自己的旗",d:"「你已經不是新人了。三級之後可以在帝墟升起自己的旗，或是加入別人的國家。」",t:"nation",c:1,g:60,xp:60},
  {n:"會發光的劍",d:"「日冕神庭的祭司能把光鎖進鋼鐵。魔晶得去赤砂古墟找。」",t:"craft",s:"magic",c:1,g:80,xp:120},
  {n:"霧裡的五雙眼睛",d:"伊瑟閉著眼說：「天冠的第二片碎星，在五首沼龍的喉嚨裡。」",t:"mob",m:15,c:1,g:300,xp:500},
- {n:"龍洞的主人",d:"伊瑟沉默了很久：「天冠碎裂那一夜，龍神派洛克就醒著。最後一片碎星，在祂的寶藏底下。別一個人去。」",t:"mob",m:19,c:1,g:500,xp:800}];
+ {n:"龍洞的主人",d:"伊瑟沉默了很久：「天冠碎裂那一夜，龍神派洛克就醒著。最後一片碎星，在祂的寶藏底下。別一個人去。」",t:"mob",m:19,c:1,g:500,xp:800},
+ {n:"走不出去的峽谷",d:"伊瑟攤開一張很舊的地圖：「天冠還有五塊沒有人承認的碎屑。第一塊在暮落峽谷。那裡的黃昏，已經三百年沒有過完了。」（建議 40 級）",t:"mob",m:28,c:1,g:1200,xp:6000},
+ {n:"湖底的騎士團",d:"「第二塊沉在水晶湖底。守著它的騎士團從來沒有接到撤退的命令。」（建議 52 級）",t:"mob",m:32,c:1,g:2000,xp:14000},
+ {n:"最後一首安魂曲",d:"「第三塊在神殿。大祭司說，等所有人都安息了，他才睡。可是他忘了把自己算進去。」（建議 64 級）",t:"mob",m:36,c:1,g:3000,xp:28000},
+ {n:"會發燒的山",d:"「第四塊在焚脊山脈。派洛克大人說，那座山裡住著祂的妹妹。祂要你小聲一點。」（建議 78 級）",t:"mob",m:40,c:1,g:4500,xp:50000},
+ {n:"冠冕的影子",d:"伊瑟這次睜開了眼睛：「最後一塊不是碎片。是天冠碎掉的那一刻，留在天上的影子。它一直以為自己還完整。」（建議 90 級）",t:"mob",m:44,c:1,g:8000,xp:90000}];
+// 委託板會出現的區域 [區域, 需要的等級]
+const BZL=[["forest",1],["mine",4],["desert",7],["swamp",11],["cave",16],["hell",22],["dusk",28],["lake",40],["tomb",52],["ridge",64],["sky",78]],HIZ=["dusk","lake","tomb","ridge","sky"];
 const Rpg=(()=>{
 const R=Math.random,cl=(x,a,b)=>Math.max(a,Math.min(b,x));
 const fresh=(n,s)=>({v:1,n,s,l:1,x:0,hp:52,g:30,z:"hub",px:13,py:18,b:NOMAT(),w:{t:0},a:{t:0},p:{heal:2},buf:{},q:0,qc:0,board:[],nat:null,ts:Date.now()});
@@ -94,7 +111,7 @@ const roll=(a,b,min=a)=>Math.max(min,Math.round(a+(b-a)*(R()+R())/2)),rollQ=min=
 // 升一階後至少不比原本弱
 const keepQ=o=>o.t?Math.max(QMIN,Math.ceil((o.q||100)*o.t/(o.t+1))):QMIN;
 const enchText=(e,el,v=100)=>`${ENCH[e].s}${Math.round(ENCH[e].p*el*v/10)/10}%`,enchRange=(e,el,lo)=>`${ENCH[e].s}${Math.round(ENCH[e].p*el*lo/10)/10}～${Math.round(ENCH[e].p*el*VMAX/10)/10}%`;
-const F=["y","q","e","el","v","x","nm","lk","p","mk"],pick=i=>Object.fromEntries(["k","t",...F].filter(f=>i[f]).map(f=>[f,i[f]]));
+const F=["y","q","l","e","el","v","x","nm","lk","p","mk"],pick=i=>Object.fromEntries(["k","t",...F].filter(f=>i[f]).map(f=>[f,i[f]]));
 // 打造武器時隨機的能力：階級越高越多種；已經有的會留著
 const PLO=t=>t<5?1:2,PHI=t=>t<3?1:t<5?2:3;
 function rollP(t,old=[]){const l=old.map(q=>[...q]),n=Math.max(l.length,PLO(t)+(PLO(t)<PHI(t)&&R()<.5?1:0)),left=Object.keys(AFX).filter(k=>!l.some(q=>q[0]===k));while(l.length<n&&left.length)l.push([left.splice(R()*left.length|0,1)[0],60+(R()*81|0)]);return l}
@@ -130,24 +147,26 @@ const gearCost=(k,t,y=0)=>{const[a,b]=MATS[k][y].split(" "),big=k==="w"||k==="a"
 // 成品可以交易，所以要付從頭打造的全部材料；own 是替自己升級一階
 const wareCost=(k,t,y)=>{const c={};let g=0;for(let i=1;i<=t;i++){const x=gearCost(k,i,y);g+=x.g;for(const m in x.c)c[m]=(c[m]||0)+x.c[m]}return{c,g}};
 const wearLv=t=>2*t-1;
+// 隨機的裝備等級：在 b+lo 到 b+hi 之間，中間的機率高。打造以自己的等級為準，掉落以怪物的等級為準
+const MK=[-8,5],rollL=(b,lo=MK[0],hi=MK[1])=>cl(b+Math.round(lo+(hi-lo)*(R()+R())/2),1,LMAX),spanL=(b,lo=MK[0],hi=MK[1])=>[cl(b+lo,1,LMAX),cl(b+hi,1,LMAX)],goldL=(g,l)=>Math.round(g*(1+l/25));
 const enchCost=l=>({c:{[mgr("crystal",MGR[l][0])]:2*l,...(l<4?{}:{star:l-3})},g:50*l});
 // 精煉：三份低階換一份高一階
 const REF=3,refine=(h,k,n=1)=>{const I=ITEMS[k],to=I.b+(I.g+1);if(!I.g||I.g>2||h.b[k]<REF*n)return null;h.b[k]-=REF*n;h.b[to]=(h.b[to]||0)+n;return to};
 const price=(i,lv)=>Math.ceil(ITEMS[i].p*(4.5-.35*lv));
 const can=(h,c,g)=>h.g>=g&&Object.entries(c).every(([k,n])=>h.b[k]>=n);
 function pay(h,c,g){if(!can(h,c,g))return false;h.g-=g;for(const k in c)h.b[k]-=c[k];return true}
-const ware=i=>{if(i.c==="mat")return{i:ITEMS[i.k].i,n:ITEMS[i.k].n+" ×"+i.n,cat:"mat"};if(i.c==="use"){const p=USE[i.k];return{i:p.i,n:p.n+" ×"+i.n,cat:"use",d:p.d}}return{i:G1.pic(i),n:G1.name(i)+(i.e?"・"+enchName(i):""),cat:"gear",d:`${i.nm?G1.base(i)+"・":""}${i.q?`品質 ${i.q}%・`:""}${G1.stat(i)}${G1.afx(i).map(([k,r])=>"・"+G1.atext(k,r,i.t).replace("　"," ")).join("")}・${wearLv(i.t)} 級可裝備${G1.by(i)?`・${G1.by(i).n} 打造`:""}`}};
+const ware=i=>{if(i.c==="mat")return{i:ITEMS[i.k].i,n:ITEMS[i.k].n+" ×"+i.n,cat:"mat"};if(i.c==="use"){const p=USE[i.k];return{i:p.i,n:p.n+" ×"+i.n,cat:"use",d:p.d}}return{i:G1.pic(i),n:G1.name(i)+(i.e?"・"+enchName(i):""),cat:"gear",d:`${i.l||i.q?`裝備等級 ${G1.lv(i)}・`:""}${i.nm?G1.base(i)+"・":""}${i.q?`品質 ${i.q}%・`:""}${G1.stat(i)}${G1.afx(i).map(([k,r])=>"・"+G1.atext(k,r,i.t).replace("　"," ")).join("")}${G1.by(i)?`・${G1.by(i).n} 打造`:""}`}};
 // 分解能拿回四成主要材料；掉落的階級跟著怪物等級
 const scrap=i=>Object.fromEntries(Object.entries(wareCost(i.k,i.t,i.y).c).filter(([m])=>m!=="star").map(([m,n])=>[m,Math.max(1,Math.floor(n*.4))]));
-const gearDrop=(l,p,min=1,q=QMIN)=>{if(R()>=p)return null;const ks=Object.keys(GEAR),k=ks[R()*ks.length|0],y=R()*GEAR[k].length|0,t=cl(1+Math.floor(l/4.5),min,5);return pick({k,t,y,q:roll(q,QMAX)})};
+const gearDrop=(l,p,min=1,q=QMIN,L=rollL(l,-4,3))=>{if(R()>=p)return null;const ks=Object.keys(GEAR),k=ks[R()*ks.length|0],y=R()*GEAR[k].length|0,t=cl(1+Math.floor(l/4.5),min,5);return pick({k,t,y,l:L,q:roll(q,QMAX)})};
 // 困難任務的謝禮：依職業準備三件（武器、護具、飾品），品質 112% 以上，武器帶滿能力
 const GIFT={knight:[["w0","w1","w6","w7"],["a0","a3","c0","c2","o0","o3"],["r0","r3","m0","m2","f0","f1"]],archer:[["w3","w2","w9","w10"],["a1","a4","g0","c2"],["r1","r4","f0","f2","m4"]],mage:[["w4","w11","w8"],["a2","a5","c1","c3","o1","g2"],["r2","m1","m4"]],priest:[["w5","w4","w12"],["a2","a5","o1","o2","c1"],["m0","r2","r3","m1","m3"]]};
-function gifts(c,lv){const t=cl(1+Math.floor(lv/10),2,5);return(GIFT[c]||GIFT.knight).map(l=>{const s=l[R()*l.length|0],k=s[0];let p=null;if(k==="w")do p=rollP(t);while(p.length<PHI(t));return pick({k,t,y:+s.slice(1),q:112+(R()*(QMAX-111)|0),p:p?.map(q=>[q[0],Math.max(95,q[1])])})})}
+function gifts(c,lv){const t=cl(1+Math.floor(lv/10),2,5);return(GIFT[c]||GIFT.knight).map(l=>{const s=l[R()*l.length|0],k=s[0];let p=null;if(k==="w")do p=rollP(t);while(p.length<PHI(t));return pick({k,t,y:+s.slice(1),l:rollL(lv,-2,1),q:112+(R()*(QMAX-111)|0),p:p?.map(q=>[q[0],Math.max(95,q[1])])})})}
 const worth=i=>{const v=(c,g)=>g+Object.entries(c).reduce((a,[k,n])=>a+ITEMS[k].p*1.8*n,0);if(i.c==="mat")return Math.max(1,Math.round(ITEMS[i.k].p*1.8*i.n));if(i.c==="use"){const p=USE[i.k];return Math.max(1,Math.round(v(p.c,p.g)*1.3*i.n/(AMMO[i.k]?ABATCH:1)))}const w=wareCost(i.k,i.t,i.y);let x=v(w.c,w.g);for(const[,L]of enchs(i))for(let l=1;l<=L;l++){const e=enchCost(l);x+=v(e.c,e.g)}return Math.round(x*1.2*(i.q||100)/100*(1+.08*G1.afx(i).length))};
 function take(h,i){if(i.c==="mat")h.b[i.k]=(h.b[i.k]||0)+i.n;else if(i.c==="use")h.p[i.k]=(h.p[i.k]||0)+i.n;else h.gear.push(pick(i))}
 function drop(h,i,x){if(i.c==="mat"){if(!(h.b[i.k]>=i.n))return false;h.b[i.k]-=i.n}else if(i.c==="use"){if(!(h.p[i.k]>=i.n))return false;h.p[i.k]-=i.n}else{const o=h.gear[x];if(!o||["k","t",...F].some(f=>JSON.stringify(o[f]||0)!==JSON.stringify(i[f]||0)))return false;h.gear.splice(x,1)}return true}
 const costText=(c,g)=>[...Object.entries(c).map(([k,n])=>ITEMS[k].n+" "+n),g+" 金"].join("、");
-function boardNew(h){const hi=1+Math.max(0,h.l-15)*.12,zs=["forest","mine","desert","swamp"].filter((z,i)=>h.l>=[1,4,7,11][i]),z=zs[R()*zs.length|0],Z=ZONES[z],tier=["forest","mine","desert","swamp"].indexOf(z)+1;
+function boardNew(h){const hi=1+Math.max(0,h.l-15)*.12,zs=BZL.filter(([,l])=>h.l>=l).map(q=>q[0]).slice(-4),z=zs[R()*zs.length|0],Z=ZONES[z],tier=BZL.findIndex(q=>q[0]===z)+1;
  if(R()<.55){const m=MOBS[Z.mobs[R()*3|0]],c=4+(R()*3|0);return{t:"mob",m:m.i,c,k:0,g:Math.round((m.g*c*.9+10)*hi),xp:Math.round(m.xp*c*.6*hi),z}}
  const gd=h.l<9?1:h.l<18?1+(R()*2|0):1+(R()*3|0),it=mgr(["herb","ore","crystal","hide"][Math.min(3,R()*(h.l<7?2:4)|0)],gd),c=4+(R()*4|0);return{t:"give",m:it,c,k:0,g:Math.round(ITEMS[it].p*c*2.2),xp:Math.round((12*tier+c*3)*hi),z:null}}
 const boardText=q=>q.t==="mob"?`討伐${MOBS[q.m].n} ${q.c} 隻（${ZONES[q.z].n}）`:`交付${ITEMS[q.m].n} ${q.c} 份`;
@@ -156,7 +175,7 @@ const mainK=(h,q)=>q.t==="have"?Math.min(q.c,h.b[q.m]):q.t==="nation"?+!!h.nat:M
 function onKill(h,m,z){const q=MAIN[h.q];if(q&&(q.t==="kill"&&q.z===z||q.t==="mob"&&q.m===m.i))h.qc++;h.board.forEach(b=>{if(b.t==="mob"&&b.m===m.i&&b.k<b.c)b.k++})}
 function onCraft(h,s){const q=MAIN[h.q];if(q?.t==="craft"&&q.s===s)h.qc++}
 const clean=(id,d)=>{if(!d||typeof d.n!=="string"||!SPECS[d.spec])return null;return{id,n:d.n.slice(0,10),spec:d.spec,pts:cl(+d.pts||0,0,1e6),cul:cl(d.cul|0,0,2),color:/^#[0-9a-f]{6}$/i.test(d.color)?d.color:"#888888",motto:String(d.motto||"").slice(0,30),king:{id:d.king?.id,n:String(d.king?.n||"").slice(0,12)},m:Array.isArray(d.m)?d.m.slice(0,200):[],tech:Object.fromEntries(Object.entries(d.tech||{}).filter(([k])=>Object.hasOwn(FAC,k)).map(([k,v])=>[k,cl(v|0,0,FAC[k].max)])),kings:(Array.isArray(d.kings)?d.kings:[]).slice(0,20).map(k=>({n:String(k?.n||"無名").slice(0,12),t:String(k?.t||"").slice(0,10)})),tax:cl(+d.tax||0,0,30),gold:cl(+d.gold||0,0,1e8),land:Array.isArray(d.land)?[...new Set(d.land.filter(outer))]:[],gate:(g=>g&&[g.x,g.y].every(Number.isInteger)&&g.x>2&&g.x<23&&g.y>3&&g.y<26&&(g.d===4||Number.isInteger(g.d)&&(g.d>=0&&g.d<9||outer(g.d)))?{x:g.x,y:g.y,d:g.d}:null)(d.gate),npcx:cl(d.npcx|0,0,10),qs:+d.qs||0,open:!!d.open,war:d.war?{id:d.war.id,foe:d.war.foe,st:Date.now()+d.war.st*1e3,en:Date.now()+d.war.en*1e3,down:Object.fromEntries(Object.entries(d.war.down||{}).map(([k,v])=>[k,Date.now()-v*1e3]))}:null,last:d.last||null,at:+d.at||0}};
-return{LMAX,GAP,REF,refine,EARLY,trim,gifts,rollP,rollQ,keepQ,enchs,slots,enchPlan,enchant,enchText,enchRange,pick,apt,scrap,gearDrop,wareCost,wearLv,ware,worth,take,drop,fresh,need,nlv,stats,hit,gain,loot,fee,gearCost,enchCost,price,can,pay,costText,boardNew,boardText,boardOk,mainK,onKill,onCraft,clean,capOf:n=>buildCap(n)}})();
+return{LMAX,GAP,REF,refine,EARLY,trim,gifts,rollP,rollQ,keepQ,enchs,slots,enchPlan,enchant,enchText,enchRange,pick,apt,scrap,gearDrop,wareCost,wearLv,rollL,spanL,goldL,ware,worth,take,drop,fresh,need,nlv,stats,hit,gain,loot,fee,gearCost,enchCost,price,can,pay,costText,boardNew,boardText,boardOk,mainK,onKill,onCraft,clean,capOf:n=>buildCap(n)}})();
 // 放置物上限 [物件, 場景, 任務, NPC]，需與資料庫 game.cap 一致
 // 國土：中央是主城，周圍 3×3 開國就有；之後往外買，最大 5×5。編號：內圈 0–8（4 是主城）、外圈 10–34
 const LC=(x,y)=>Math.max(Math.abs(x),Math.abs(y))<2?(y+1)*3+x+1:(y+2)*5+x+12,LP=d=>d<9?[d%3-1,(d/3|0)-1]:[(d-10)%5-2,((d-10)/5|0)-2];
