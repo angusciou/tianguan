@@ -73,7 +73,10 @@ const AMMO={arrow:{n:"破魔箭",i:114,cls:"archer",d:"弓箭手施放攻擊技�
 const DISHES={bread:{n:"旅人麵包",i:21,lv:1,d:"生命上限 +20%，十分鐘",c:{herb:2,hide:1},g:13},roast:{n:"炭烤獸排",i:22,lv:3,d:"生命上限 +30%、攻擊 +10%，十分鐘",c:{hide2:5,herb2:2},g:35},feast:{n:"豐收盛宴",i:23,lv:5,d:"生命上限 +40%、攻防 +15%，十五分鐘",c:{hide3:8,herb3:6,star:1},g:99}};
 const BUFF={bread:{hp:.2,m:10},roast:{hp:.3,atk:.1,m:10},feast:{hp:.4,atk:.15,def:.15,m:15}};
 // 國家設施的加持：每天一次
-for(let i=1;i<4;i++){BUFF["fchapel"+i]={hp:.05*i,def:.04*i,m:30};BUFF["flib"+i]={xp:.05*i,m:30};BUFF["farcane"+i]={atk:.04*i,m:30}}
+for(let i=1;i<4;i++){BUFF["fchapel"+i]={hp:.05*i,def:.04*i,m:30};BUFF["flib"+i]={xp:.05*i,m:30};BUFF["farcane"+i]={atk:.04*i,m:30};BUFF["fspa"+i]={luck:.2*i,m:30};BUFF["fbanquet"+i]={hp:.04*i,gold:.06*i,m:60}}
+// 觀星台的六種星象
+const SIGNS={atk:["獅焰座","攻擊",.08,"一頭燃燒的獅子躍過天頂。"],def:["玄龜座","防禦",.1,"巨龜馱著群島，緩緩沉入地平線。"],hp:["聖杯座","生命",.1,"杯中的星光滿了出來，落在你肩上。"],xp:["智者座","經驗",.12,"老人翻過一頁，星子跟著換了位置。"],gold:["天秤座","金幣",.15,"秤盤的兩端都放滿了光。"],luck:["流星座","掉落",.3,"一顆流星劃過，正好落在你許願的時候。"]};
+for(const k in SIGNS)BUFF["fastro"+k]={[k]:SIGNS[k][2],m:60};BUFF.fdrama={atk:.06,hp:.06,m:45};
 // 公會祝福：駐地等級越高越強，每天一次，持續 60 分鐘
 for(let i=1;i<6;i++)BUFF["guild"+i]={xp:.05*i,gold:.05*i,m:60};
 for(const k in PBASE){const b=PBASE[k];for(let l=b.lv;l<6;l++){const z=l-b.lv,f=b.fx(z),key=k+(z?l:"");POTIONS[key]={n:b.n+(z?`・${l}級`:""),base:k,lv:l,i:b.i,c:Object.fromEntries(Object.entries({...b.c,...(z?b.c2:{})}).map(([m,n],i)=>[mgr(m,MGR[l][+!!i]),Math.ceil(n*(1+.5*z))])),g:Math.round(b.g*(1+z)),...f};if(f.buff)BUFF[key]=f.buff}}
@@ -185,28 +188,36 @@ const LANDC=[[5000,320,3],[6000,360,3],[8000,400,3],[10000,460,3],[12000,520,4],
 const buildCap=n=>{const v=Rpg.nlv(n),e=6*(n.land?.length||0),x=n.npcx||0;return n.spec==="quest"?[140+50*v+e,4+v,40+10*v,3*(4+2*v)+6*x]:[40+8*v+e,0,2,4+2*v+2*x]};
 // 國家設施：g 第一級的研發費用、lv 需要的國家等級、max 最高幾級、p 外觀、z 縮放（費用和資料庫的 game.tech_cost 一致）
 const FAC={
- market:{n:"市集",ln:"商業",g:400,lv:1,max:1,p:"market",z:.85,v:"交易",d:()=>"旅行商人和玩家交易所，不必跑回帝墟"},
- tavern:{n:"旅店",ln:"商業",g:400,lv:1,max:1,p:"tavern",z:.46,v:"進入",d:()=>"休息恢復全滿，並販售旅人麵包"},
+ market:{n:"市集",ln:"商業",off:"trade",g:400,lv:1,max:1,p:"market",z:.85,v:"交易",d:()=>"旅行商人和玩家交易所，不必跑回帝墟"},
+ tavern:{n:"旅店",ln:"商業",off:"farm",g:400,lv:1,max:1,p:"tavern",z:.46,v:"進入",d:()=>"休息恢復全滿，並販售旅人麵包"},
  bank:{n:"銀行分行",ln:"商業",g:900,lv:2,max:1,p:"bank",z:.66,v:"進入",d:()=>"存錢、領錢和轉帳"},
  shaft:{n:"礦坑",ln:"生產",g:500,lv:1,max:3,p:"shaft",z:.5,v:"進入",m:"ore",d:l=>`國民每天可以領 ${l} 種等級的礦石，各 4 份`},
  garden:{n:"藥草園",ln:"生產",g:500,lv:1,max:3,p:"farm",z:.82,v:"進入",m:"herb",d:l=>`國民每天可以領 ${l} 種等級的藥草，各 4 份`},
  hunt:{n:"獵場小屋",ln:"生產",g:500,lv:1,max:3,p:"cabin",z:.52,v:"進入",m:"hide",d:l=>`國民每天可以領 ${l} 種等級的獸皮，各 4 份`},
  mend:{n:"修整鋪",ln:"工藝",g:500,lv:1,max:1,off:"forge",p:"pawn",z:.46,v:"進入",d:()=>"替自己打造的裝備改名字和外觀，另收兩成工本費給國庫"},
- smith:{n:"武器店",ln:"專屬",on:"forge",g:900,lv:2,max:3,p:"smithy",z:.5,v:"查看",d:l=>`鍛造坊做的武器品質 +${3*l}%，改造武器的弄壞機率降到 ${10-2*l}%`},
- armor:{n:"防具店",ln:"專屬",on:"forge",g:900,lv:2,max:3,p:"forgeh",z:.82,v:"查看",d:l=>`鍛造坊做的防具和飾品品質 +${3*l}%，改造時的弄壞機率降到 ${10-2*l}%`},
- still:{n:"蒸餾室",ln:"專屬",on:"potion",g:900,lv:2,max:3,p:"alchemy",z:.85,v:"查看",d:l=>`煉藥坊煉藥時，有 ${10*l}% 機率多得一瓶`},
- rune:{n:"符文塔",ln:"專屬",on:"magic",g:900,lv:2,max:3,p:"moonhouse",z:.46,v:"查看",d:l=>`魔力爐附魔失敗時，退回 ${20*l}% 材料`},
- ranch:{n:"牧場",ln:"專屬",on:"farm",g:900,lv:2,max:3,p:"lodge",z:.42,v:"查看",d:l=>`農莊烹調時，有 ${10*l}% 機率多得一份`},
- caravan:{n:"商隊驛站",ln:"專屬",on:"trade",g:900,lv:2,max:3,p:"pavil",z:.52,v:"查看",d:l=>`大市集的材料便宜 ${5*l}%`},
- bard:{n:"說書台",ln:"專屬",on:"quest",g:900,lv:2,max:3,p:"hut",z:.52,v:"查看",d:l=>`完成國內的任務，經驗 +${10*l}%`},
+// 專屬建築：每種國家兩座，玩法都不一樣。工坊的加成已經併進工坊本身，跟著國家等級走（WB）
+ swords:{n:"古劍塚",ln:"專屬",on:"forge",g:600,lv:1,max:3,p:"u_swords",z:.95,v:"拔劍",d:l=>`每天拔出一把沉睡的兵器或護具，品質至少 ${[85,95,105][l-1]}%`},
+ smelt:{n:"熔煉高爐",ln:"專屬",on:"forge",g:900,lv:2,max:3,p:"u_smelt",z:.92,v:"熔煉",d:l=>`把不要的裝備投進爐裡，拿回 ${45+10*l}% 材料（自己分解只有 40%），並有 ${10*l}% 機率煉出碎星`},
+ spa:{n:"湯屋溫泉",ln:"專屬",on:"potion",g:600,lv:1,max:3,p:"u_spa",z:.95,v:"泡湯",d:l=>`隨時免費泡到生命與魔力全滿，每天第一次還會帶來好運：30 分鐘內掉落 +${20*l}%`},
+ trans:{n:"煉金轉化台",ln:"專屬",on:"potion",g:900,lv:2,max:3,p:"u_trans",z:.95,v:"轉化",d:l=>`投入三瓶同樣的藥，${60+10*l}% 機率變成高一級的隨機藥劑，偶爾會多一瓶`},
+ astro:{n:"觀星台",ln:"專屬",on:"magic",g:600,lv:1,max:3,p:"u_astro",z:.92,v:"觀星",d:l=>`每天占卜一次星象，得到 60 分鐘的隨機加持${l>1?`，不滿意可以重占 ${l-1} 次`:""}`},
+ rift:{n:"時空裂隙",ln:"專屬",on:"magic",g:900,lv:2,max:3,p:"u_rift",z:.95,v:"穿越",d:l=>["免費前往 30 級以下的野外","免費前往 60 級以下的野外，以及去過的龍窟樓層","免費前往所有野外，以及去過的龍窟樓層"][l-1]},
+ banquet:{n:"豐收宴會棚",ln:"專屬",on:"farm",g:600,lv:1,max:3,p:"u_banquet",z:.88,v:"入席",d:l=>`每天吃一頓大餐，生命全滿，60 分鐘內生命 +${4*l}%、金幣 +${6*l}%`},
+ fish:{n:"湖畔釣場",ln:"專屬",on:"farm",g:900,lv:2,max:3,p:"u_fish",z:.95,v:"釣魚",d:l=>`每天可以甩 ${3+2*l} 竿，看準時機拉竿，釣得到魚、食材，還有沉在湖底的寶物`},
+ bazaar:{n:"珍奇黑市",ln:"專屬",on:"trade",g:600,lv:1,max:3,p:"u_bazaar",z:.95,v:"看貨",d:l=>`每天進 ${2+l} 件稀奇貨，裝備、藥劑、碎星都有，只要市價七成`},
+ ship:{n:"遠洋商船",ln:"專屬",on:"trade",g:900,lv:2,max:3,p:"u_ship",z:.92,v:"出資",d:l=>`出資讓商船出海，最多 ${500*l} 金，4 小時後回港，多半會賺，也可能遇上風浪`},
+ theater:{n:"命運劇場",ln:"專屬",on:"quest",g:600,lv:1,max:3,p:"u_theater",z:.95,v:"登台",d:l=>`每天上演一齣短劇，由你決定結局，不同的選擇有不同的獎賞${l>1?`（獎賞 +${25*(l-1)}%）`:""}`},
+ sphinx:{n:"謎語石像",ln:"專屬",on:"quest",g:900,lv:2,max:3,p:"u_sphinx",z:.92,v:"解謎",d:l=>`石像每天出 ${2+l} 道謎語，答對有經驗和金幣，全部答對另有獎賞`},
  chapel:{n:"教堂",ln:"神秘",g:900,lv:2,max:3,p:"chapel",z:.4,v:"祈禱",b:1,d:l=>`每天一次，30 分鐘內生命 +${5*l}%、防禦 +${4*l}%`},
- lib:{n:"圖書館",ln:"神秘",g:900,lv:2,max:3,p:"chronicle",z:.58,v:"閱讀",b:1,d:l=>`每天一次，30 分鐘內經驗 +${5*l}%`},
- arcane:{n:"魔法塔",ln:"神秘",g:1200,lv:2,max:3,p:"tower",z:.46,v:"充能",b:1,d:l=>`每天一次，魔力全滿，30 分鐘內攻擊 +${4*l}%`},
+ lib:{n:"圖書館",ln:"神秘",off:"quest",g:900,lv:2,max:3,p:"chronicle",z:.58,v:"閱讀",b:1,d:l=>`每天一次，30 分鐘內經驗 +${5*l}%`},
+ arcane:{n:"魔法塔",ln:"神秘",off:"magic",g:1200,lv:2,max:3,p:"tower",z:.46,v:"充能",b:1,d:l=>`每天一次，魔力全滿，30 分鐘內攻擊 +${4*l}%`},
  fort:{n:"兵營",ln:"軍事",g:1500,lv:3,max:3,p:"fort",z:.46,v:"查看",d:l=>`戰時守軍和城門守將等級 +${2*l}`},
  atower:{n:"箭塔",ln:"軍事",g:1500,lv:3,max:3,p:"fort2",z:.42,v:"查看",d:l=>`戰時自動射擊五格內的敵人，每次約 ${3*l}% 生命`},
  kings:{n:"王者紀念碑",ln:"榮耀",g:600,lv:1,max:1,p:"statue2",z:1,v:"閱讀",d:()=>"刻著歷任國王的名字和交出王位的日期"}};
 // on：只有這種國家能蓋；off：這種國家不能蓋（和資料庫的 game.tech_ok 一致）
 const facOk=(k,spec)=>{const f=FAC[k];return!!f&&(!f.on||f.on===spec)&&f.off!==spec};
+// 工坊自己的加成：國家 2、3、4 級各提升一次
+const WB=n=>Math.max(0,Math.min(3,Rpg.nlv(n)-1)),WBT={forge:b=>`作品品質 +${3*b}%，改造弄壞的機率降到 ${10-2*b}%`,potion:b=>`煉藥時有 ${10*b}% 機率多得一瓶`,magic:b=>`附魔失敗時退回 ${20*b}% 材料`,farm:b=>`烹調時有 ${10*b}% 機率多得一份`,trade:b=>`材料便宜 ${5*b}%`,quest:b=>`完成國內的任務，經驗 +${10*b}%`};
 const facCost=(k,l)=>FAC[k]&&l<FAC[k].max?[FAC[k].g*[1,3,8][l],FAC[k].lv+l]:null;
 // 官職，需與資料庫 game.may 一致
 const ROLES={pm:{n:"宰相",d:"除了任免大臣，國王能決定的事都能辦",a:"build war tax invest open scenes clear land npc tech flag"},gen:{n:"大將軍",d:"宣戰、建造",a:"build war"},int:{n:"內政大臣",d:"建造、研發、國土、場景、國民的建造權限、動用國庫建設",a:"build scenes open clear land npc tech invest"},fin:{n:"財政大臣",d:"稅率、研發、建造、動用國庫建設",a:"build tax invest tech"}};

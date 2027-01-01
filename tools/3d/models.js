@@ -294,3 +294,4 @@ B.moonarch=()=>{const g=G(),m=M('stone','#aeb4c4',1),gl=glow('#dfe9ff',2.4);for(
  for(let i=0;i<7;i++){const a=i/7*6.283;add(g,cone(.05,.22,5),gl,Math.cos(a)*1.05,.3,Math.sin(a)*1.05)}return g};
 delete B.mage;
 export const PROPS=B;
+export{st,wood,tile,wall,cren,gable,door,win,tower,eave,hall,box,cyl,sph,cone,glow,uvBox,tube};
