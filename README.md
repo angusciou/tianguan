@@ -37,6 +37,6 @@ do $$ declare r record; begin
 
 - 冒險世界的人物、怪物、建築與地面：自製 3D 模型預先算圖（`tools/3d`）
 - 道具與技能圖示：Dungeon Crawl Stone Soup tiles（CC0）
-- 音樂：Ninja Adventure，pixel-boy 與 AAA（CC0）
+- 音樂：Wildfire Games「0 A.D.」原聲帶（[wildfiregames.com](http://www.wildfiregames.com)），以 [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/) 授權使用；本遊戲做過剪短與柔化處理，改作同樣以 CC BY-SA 3.0 釋出。曲目見遊戲內「素材來源」
 - 字型：Cubic 11 俐方體（SIL OFL 1.1）
 - `vendor/supabase.js`：supabase-js（MIT）
